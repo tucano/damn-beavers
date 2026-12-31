@@ -18,9 +18,11 @@ The [deployment workflow](.github/workflows/deploy.yml) is already checked in. T
 
 | Event | Workflow behavior |
 | --- | --- |
-| Pull request targeting `main` | Install locked dependencies, lint, run Vitest and build once. |
+| Pull request targeting `main` | Install locked dependencies, lint, run Vitest, build once and smoke-test that build in Chrome. |
 | Push to `main` | Run the same checks, then publish the built `dist/` to `gh-pages` with the workflow token. |
 | Push to `devel` | No direct deployment. An open pull request targeting `main` can still trigger checks. |
+
+The smoke tests use Google Chrome on the Ubuntu runner. A failing check blocks deployment. Download the Playwright report from the failed run within seven days when available.
 
 Configure Pages to serve the root of `gh-pages`. Treat that branch as generated output. Edit source on a development branch. After a release, check the workflow result and open the published game to verify that scripts, styles and the logo load under `/damn-beavers/`.
 

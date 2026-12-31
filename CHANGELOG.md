@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.17 — deployment smoke tests
+
+Run four Chrome journeys against the freshly built bundle before publishing. Retain the report for seven days on failure.
+
 ## 0.1.16 — documentation
 
 Separated release history from upcoming work and indexed the [browser suite](e2e/README.md) by project.

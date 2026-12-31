@@ -89,7 +89,7 @@ Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use 
 
 See the [development guide](DEV.md) for browser regression checks and the [deployment guide](INSTALL.md) for production previews. Use a separate browser profile for gameplay tests. For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
 
-[GitHub Actions](.github/workflows/deploy.yml) runs lint, Vitest and the production build for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`.
+[GitHub Actions](.github/workflows/deploy.yml) runs lint, Vitest, the production build and four Chrome smoke tests for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`.
 
 ## Visual identity
 
