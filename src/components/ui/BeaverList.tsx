@@ -21,10 +21,13 @@ export function BeaverList() {
                             data-testid={`beaver-item-${index}`}
                             className="bg-gray-800/30 rounded-lg p-3 border border-gray-700/50"
                         >
-                            <div className="flex justify-between items-center mb-2">
+                            <div className="flex flex-wrap gap-x-2 justify-between items-center">
                                 <span className="font-bold text-white">{beaver.name}</span>
                                 <span className="text-xs text-gray-400">Age: {formatBeaverAge(beaver.age)}</span>
                             </div>
+                            <p className="text-xs text-gray-300 mb-2">
+                                {beaver.job === 'woodGnawer' ? 'Wood Gnawer' : 'Unemployed'}
+                            </p>
                             <div className="w-full bg-gray-700 rounded-full h-1.5 overflow-hidden">
                                 <div
                                     data-testid={`beaver-health-bar-${index}`}

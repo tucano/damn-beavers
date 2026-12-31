@@ -4,12 +4,14 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 
-import { BERRIES_PER_WOOD } from '@/config/game';
+import { harvestPerTick } from '@/utils/berryYield';
+import { useTimeStore } from '@/store/useTimeStore';
+import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY } from '@/config/game';
 import { berryFieldCost, lodgeCost } from '@/utils/buildingCosts';
 import { VillageActionButton } from './VillageActionButton';
 
 export function VillageActions() {
-    // Select specific actions and state
+    const fieldYield = useTimeStore(state => harvestPerTick(1, state.days) * TICKS_PER_DAY);
     const increaseBerries = useBerryStore((state) => state.increaseBerries);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const buildBerryField = useBerryFieldStore((state) => state.buildBerryField);
@@ -24,7 +26,7 @@ export function VillageActions() {
     const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
 
     return (
-        <section className="bg-gray-900/60 border border-gray-700 rounded-xl p-6 shadow-md h-full min-h-[400px]">
+        <section className="bg-gray-900/60 border border-gray-700 rounded-xl p-4 sm:p-6 shadow-md">
             <div className="flex items-center gap-2 mb-6 text-yellow-500">
                 <Pickaxe size={20} />
                 <h2 className="text-sm font-bold uppercase tracking-widest">Village Actions</h2>
@@ -61,8 +63,9 @@ export function VillageActions() {
                         disabled={!canAffordField}
                         label={`Berry Field (${berryFields})`}
                         subLabel={`Cost: ${nextFieldCost} Berries`}
+                        benefit={`+${fieldYield.toFixed(2)} berries/day this season`}
                         icon={Wheat}
-                        gradientClasses="from-[#228B22] to-[#006400] hover:from-[#32CD32] hover:to-[#228B22] border-[#004d00]"
+                        gradientClasses="from-green-800 to-green-950 hover:from-green-700 hover:to-green-900 border-[#004d00]"
                         variant="build"
                     />
 
@@ -71,8 +74,9 @@ export function VillageActions() {
                         disabled={!canAffordLodge}
                         label={`Lodge (${lodges})`}
                         subLabel={`Cost: ${nextLodgeWoodCost} Wood`}
+                        benefit={`Room for ${LODGE_CAPACITY} more beavers`}
                         icon={Home}
-                        gradientClasses="from-[#4682B4] to-[#2F4F4F] hover:from-[#5F9EA0] hover:to-[#4682B4] border-[#1B2E2E]"
+                        gradientClasses="from-sky-800 to-slate-900 hover:from-sky-700 hover:to-slate-800 border-[#1B2E2E]"
                         variant="build"
                     />
                 </div>

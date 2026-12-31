@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.5 aligns displayed prices and purchase checks. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.6 brings village actions into view on mobile and explains building benefits and food shortages. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -42,10 +42,15 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Run a [production browser check](verification/verify_colony.cjs) covering purchases, assignment, pause, reload and absence of Dev Controls. Pass the local preview URL as the first argument.
 - [x] Verify that individual ticks and day jumps agree when partial rations kill a worker and a replacement arrives in the same tick.
 
+### Version 0.1.6 — first actions and colony feedback
+
+- [x] Put Village Actions first on mobile and use two columns on tablets. In a 390 × 800 Chrome preview the top of Gather Berries moved from 1,164 px to 235 px. [Check visibility](verification/verify_colony.cjs) at 320, 390, 768 and 1280 px.
+- [x] Show the seasonal daily yield and housing capacity before purchase, improve contrast for costs and rates, and show each beaver’s job. Distinguish declining reserves from an imminent missed ration using the next tick’s harvest.
+
 ### Risks and inconsistencies found in code
 
 - [ ] **Developer resets.** Reset Time rewinds the calendar and resumes play while preserving ages and birthdays. Define how to handle birthdays in the future. Label the housing bypass on **+ Beaver** and make destructive resets distinguishable from ordinary test controls.
-- [ ] **UI feedback and accessibility.** Show each beaver’s job, explain field yield and lodge capacity before purchase, and distinguish a daily deficit from active starvation. Review contrast of small costs and rate labels. Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
+- [ ] **Brand assets.** Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
 - [ ] **Maintenance.** Reconcile [DEV](DEV.md) and [INSTALL](INSTALL.md) with the existing Vite setup and deployment workflow. Mark [NOTES](NOTES.md) as historical (older entries describe 365-day years) and [GAMEPLAY](GAMEPLAY.md) as reference material. Avoid building twice in CI through both the build step and npm’s predeploy hook.
 
 ### First-year playtest
@@ -76,7 +81,7 @@ The reference gives wood several competing uses early. Matching isolated numbers
 
 ### Next experiments — decisions still open
 
-- [ ] **First session.** In production at 390 × 800, Gather Berries starts about 1,164 px down the page. Put the first action within reach and test revealing jobs with housing and mud with its first use. Measure time to first field, lodge and assignment with new players.
+- [ ] **First session.** Test revealing jobs with housing and mud with its first use. Measure time to first field, lodge and assignment with new players.
 - [ ] **Wood economy.** Compare a lower first lodge cost with batch conversion that protects a food reserve. Change one variable at a time. Track clicks, days to the second lodge and winter losses for lean and field-heavy starts.
 - [ ] **Labor and hunger.** Decide whether roster order should determine who eats. With five fields in winter and no reserves, one beaver gets 0.85 and the other 0.725 every tick. The second dies after 20 days despite receiving most of a ration. Test proportional damage or shared rations. Decide whether health can recover and whether hungry colonies should keep attracting replacements.
 - [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.

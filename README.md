@@ -8,10 +8,10 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 ## Your first colony
 
-1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries.
+1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.
 2. Reinvest in fields before converting food. Each **Gnaw Wood** click spends 100 berries for 1 wood. The first **Lodge** takes 50 conversions (5,000 berries in addition to what you spend on fields).
 3. Build the lodge for 50 wood. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
-4. Use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. The second lodge costs 87 wood.
+4. Use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
 
 Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud appears in the counters and can be added in development only. It has no use yet.
 
@@ -25,7 +25,7 @@ A game day takes ten ticks (about one second at normal speed). The year starts i
 | Six fields | 18.90 | 56.70 | 37.80 | 37.80 |
 | Six fields after feeding two beavers | +1.90 | +39.70 | +20.80 | +20.80 |
 
-Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. A deficit means you are using reserves. Six fields can feed a full lodge even in winter with no reserves.
+Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. An amber message means you are using reserves. A red warning means the next harvest plus your reserves will leave at least one beaver short of food on the next tick. Six fields can feed a full lodge even in winter with no reserves.
 
 Beavers eat in list order after each harvest. A beaver receiving less than 0.85 berries in a tick loses 0.5 health, even with a partial ration. Health does not regenerate. A healthy beaver dies on the 200th hungry tick (20 days of continuous hunger). Age advances daily and has no effect on survival.
 

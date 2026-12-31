@@ -6,6 +6,7 @@ interface VillageActionButtonProps {
     disabled?: boolean;
     label: string;
     subLabel?: React.ReactNode;
+    benefit?: string;
     icon: LucideIcon;
     gradientClasses: string;
     variant?: 'gather' | 'build';
@@ -16,6 +17,7 @@ export const VillageActionButton: React.FC<VillageActionButtonProps> = ({
     disabled = false,
     label,
     subLabel,
+    benefit,
     icon: Icon,
     gradientClasses,
     variant = 'gather'
@@ -23,7 +25,7 @@ export const VillageActionButton: React.FC<VillageActionButtonProps> = ({
     const isGather = variant === 'gather';
 
     // Base classes
-    const baseClasses = "group w-full flex items-center gap-4 text-white font-bold rounded-xl shadow-lg transition-all transform border-b-4";
+    const baseClasses = "group w-full flex items-center gap-4 font-bold rounded-xl shadow-lg transition-all transform border-b-4";
 
     // Variant specific classes
     const layoutClasses = isGather
@@ -32,8 +34,8 @@ export const VillageActionButton: React.FC<VillageActionButtonProps> = ({
 
     // State classes (active vs disabled)
     const stateClasses = disabled
-        ? "from-gray-700 to-gray-800 cursor-not-allowed border-gray-900 opacity-60"
-        : `${gradientClasses} hover:-translate-y-1 active:translate-y-0`;
+        ? "from-gray-700 to-gray-800 cursor-not-allowed border-gray-900 text-gray-300"
+        : `text-white ${gradientClasses} hover:-translate-y-1 active:translate-y-0`;
 
     return (
         <button
@@ -47,7 +49,7 @@ export const VillageActionButton: React.FC<VillageActionButtonProps> = ({
                     <Icon size={24} />
                     <div className="flex flex-col items-start min-w-[120px]">
                         <span>{label}</span>
-                        <span className="text-[10px] text-white/60 font-normal">{subLabel}</span>
+                        <span className="text-xs text-white font-normal">{subLabel}</span>
                     </div>
                 </>
             ) : (
@@ -58,7 +60,8 @@ export const VillageActionButton: React.FC<VillageActionButtonProps> = ({
                     </div>
                     <div className="text-left">
                         <span className="block text-lg">{label}</span>
-                        <span className="text-xs text-white/60 font-normal">{subLabel}</span>
+                        <span className="block text-xs text-white font-medium">{subLabel}</span>
+                        {benefit && <span className="block text-xs mt-1 font-normal">{benefit}</span>}
                     </div>
                 </>
             )}

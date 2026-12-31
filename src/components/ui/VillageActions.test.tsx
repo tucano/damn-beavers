@@ -1,3 +1,5 @@
+import { useTimeStore } from '@/store/useTimeStore';
+import { TICKS_PER_DAY } from '@/config/game';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from './VillageActions';
@@ -115,4 +117,13 @@ it('rejects fractional balances below the price even when they round up', () => 
     useLodgeStore.getState().buildLodge();
     expect(useBerryStore.getState().berries).toBe(9.999);
     expect(useWoodStore.getState().wood).toBe(49.999);
+});
+
+it.each([[0, '3.15'], [100, '9.45'], [200, '6.30']])('previews benefits before buying on day %i', (days, yieldText) => {
+    useTimeStore.setState({ days, ticks: days * TICKS_PER_DAY });
+    useBerryStore.getState().reset();
+    useWoodStore.getState().reset();
+    render(<VillageActions />);
+    expect(screen.getByRole('button', { name: /Berry Field/ })).toHaveTextContent(`+${yieldText} berries/day this season`);
+    expect(screen.getByRole('button', { name: /Lodge/ })).toHaveTextContent('Room for 2 more beavers');
 });

@@ -17,6 +17,19 @@ async function verify(page) {
   const stat = name => page.getByTestId(name + '-count-stats').innerText();
   await button(/Gather Berries/).waitFor();
   assert.equal(await page.getByText('Dev Controls').count(), 0);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bounds = await button(/Gather Berries/).boundingBox();
+    assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 800, 'Gather outside viewport at ' + width);
+    assert.ok(await button(/Gather Berries/).evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }));
+    console.log('Gather visible at', width, 'px, top', Math.round(bounds.y));
+  }
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.getByText('+3.15 berries/day this season').waitFor();
+  await page.getByText('Room for 2 more beavers').waitFor();
   await click('Pause');
   for (let i = 0; i < 80; i++) await click(/Gather Berries/);
   for (let i = 0; i < 6; i++) await click(/Berry Field/);
@@ -35,6 +48,7 @@ async function verify(page) {
   for (let i = 0; i < 30 && await stat('beaver') === '0'; i++) await page.clock.runFor(5000);
   await click('Pause');
   await click('Assign 1 Wood Gnawer');
+  await page.getByTestId('beaver-item-0').getByText('Wood Gnawer').waitFor();
   await click('Resume');
   await page.clock.runFor(1000);
   await click('Pause');

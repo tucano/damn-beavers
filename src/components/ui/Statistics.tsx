@@ -19,7 +19,9 @@ export function Statistics() {
     const lodges = useLodgeStore((state) => state.lodges);
 
     const day = useTimeStore(state => state.days);
-    const harvest = harvestPerTick(berryFields, day) * TICKS_PER_DAY;
+    const crop = harvestPerTick(berryFields, day);
+    const harvest = crop * TICKS_PER_DAY;
+    const shortNextTick = berries + crop < beavers.length * BERRY_CONSUMPTION_PER_TICK;
     const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
     const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;
@@ -56,7 +58,7 @@ export function Statistics() {
                     </span>
                 </div>
                 <div className="text-sm space-y-1">
-                    <div className="flex justify-between text-gray-400">
+                    <div className="flex flex-wrap gap-x-2 justify-between text-gray-400">
                         <span>Berries / day</span>
                         <span className="font-mono">+{formatResource(harvest)} − {formatResource(demand)}</span>
                     </div>
@@ -66,9 +68,15 @@ export function Statistics() {
                             {net > 0 ? '+' : ''}{formatResource(net)}
                         </span>
                     </div>
-                    {net < 0 && <p role="alert" className="text-amber-400">
-                        Food shortage. Gather berries or plant more fields.
-                    </p>}
+                    {shortNextTick ? (
+                        <p role="alert" className="text-red-300">
+                            Food shortage. Some beavers will lose health next tick. Gather berries now.
+                        </p>
+                    ) : net < 0 && (
+                        <p role="status" className="text-amber-300">
+                            Using berry reserves. Plant more fields to cover daily demand.
+                        </p>
+                    )}
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
                     <span className="text-gray-400 text-sm">Berry Fields</span>

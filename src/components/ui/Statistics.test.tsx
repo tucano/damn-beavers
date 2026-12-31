@@ -46,10 +46,25 @@ describe('Statistics Component', () => {
 });
 
 it('shows daily production, demand and a warning when fields cannot feed the colony', () => {
+    useBerryStore.setState({ berries: 0 });
     useBerryFieldStore.setState({ berryFields: 1 });
     useBeaverStore.setState({ beavers: [{ name: 'Ash', age: 0, health: 100, birthday: 0 }] });
     render(<Statistics />);
     expect(screen.getByText('+3.15 − 8.50')).toBeInTheDocument();
     expect(screen.getByText('-5.35')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');
+});
+
+it('distinguishes reserves from a partial ration after the next harvest', () => {
+    useBerryFieldStore.setState({ berryFields: 5 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    useBerryStore.setState({ berries: 0.13 });
+    const { unmount } = render(<Statistics />);
+    expect(screen.getByRole('status')).toHaveTextContent('Using berry reserves');
+    expect(screen.queryByRole('alert')).toBeNull();
+    unmount();
+    useBerryStore.setState({ berries: 0.12 });
+    render(<Statistics />);
+    expect(screen.getByRole('alert')).toHaveTextContent('lose health next tick');
 });

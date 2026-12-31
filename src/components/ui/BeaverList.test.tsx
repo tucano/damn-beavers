@@ -54,3 +54,12 @@ describe('BeaverList Component', () => {
         expect(screen.getByText('Age: 1 year and 37 days')).toBeInTheDocument();
     });
 });
+
+it('shows the assignment of each individual beaver', () => {
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    useBeaverStore.getState().assignJob('woodGnawer', 1);
+    render(<BeaverList />);
+    expect(screen.getByTestId('beaver-item-0')).toHaveTextContent('Wood Gnawer');
+    expect(screen.getByTestId('beaver-item-1')).toHaveTextContent('Unemployed');
+});

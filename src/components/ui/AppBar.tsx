@@ -30,8 +30,8 @@ export function AppBar() {
                         />
                     </h1>
                     <div className="flex items-center gap-2">
-                        <p className="text-xs text-blue-400 font-medium">Build. Manage. Dominate.</p>
-                        <span className="text-gray-600">|</span>
+                        <p className="hidden sm:block text-xs text-blue-400 font-medium">Build. Manage. Dominate.</p>
+                        <span className="hidden sm:block text-gray-600">|</span>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-mono text-gray-400">{formatGameTime(days)}</span>
                             <button
@@ -46,19 +46,19 @@ export function AppBar() {
                 </div>
                 <div className="flex items-center justify-between gap-3 sm:gap-6">
                     <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Beavers</span>
+                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Beavers</span>
                         <span data-testid="beaver-count-header" className="text-lg font-mono font-bold text-yellow-500">{beavers.length}</span>
                     </div>
                     <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Wood</span>
+                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Wood</span>
                         <span data-testid="wood-count-header" className="text-lg font-mono font-bold text-orange-400">{formatBalance(wood)}</span>
                     </div>
                     <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Mud</span>
+                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Mud</span>
                         <span data-testid="mud-count-header" className="text-lg font-mono font-bold text-brown-500">{formatResource(mud)}</span>
                     </div>
                     <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-500 font-bold">Berries</span>
+                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Berries</span>
                         <span data-testid="berry-count-header" className="text-lg font-mono font-bold text-green-500">{formatBalance(berries)}</span>
                     </div>
                 </div>

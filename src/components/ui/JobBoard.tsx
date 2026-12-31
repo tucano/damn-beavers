@@ -71,7 +71,7 @@ export function JobBoard() {
                     <div className="flex justify-between items-center mb-2">
                         <div>
                             <span className="font-bold text-white block">Wood Gnawer</span>
-                            <span className="text-xs text-gray-500">
+                            <span className="text-xs text-gray-300">
                                 +{(woodGnawerCount * WOOD_GNAWER_PRODUCTION_PER_TICK * TICKS_PER_DAY).toFixed(2)} Wood / day
                             </span>
                         </div>
