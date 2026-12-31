@@ -2,14 +2,87 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Base Styles */
-:root {
-  background-color: #1a1a1a;
-  color: #ffffff;
+@font-face {
+  font-family: 'DM Sans Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
 }
 
-body {
-  @apply bg-[#1a1a1a] text-white;
-  margin: 0;
-  min-height: 100vh;
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2');
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    @apply bg-canvas text-ink;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 50% 0, theme('colors.raised'), transparent 48rem);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.gold');
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .game-panel {
+    @apply min-w-0 rounded-2xl border border-line bg-panel p-4 shadow-lg shadow-black/10 sm:p-5;
+  }
+
+  .panel-heading {
+    @apply mb-4 flex items-center gap-2.5 text-river;
+  }
+
+  .panel-heading h2 {
+    @apply font-display text-xl font-semibold leading-tight text-ink;
+  }
+
+  .stat-row {
+    @apply flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line/60 py-1.5;
+  }
+
+  .action {
+    @apply grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-line bg-inset p-3 text-left;
+  }
+
+  .action:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  .action:not(:disabled) {
+    @apply border-current text-[color:var(--action-color)] hover:bg-raised active:brightness-90 motion-safe:transition-colors;
+  }
+
+  .action-icon {
+    @apply grid size-10 shrink-0 place-items-center rounded-lg bg-raised text-[color:var(--action-color)];
+  }
+
+  .action[data-variant="berries"] { --action-color: theme('colors.gold'); }
+  .action[data-variant="wood"] { --action-color: theme('colors.bark'); }
+  .action[data-variant="field"] { --action-color: theme('colors.moss'); }
+  .action[data-variant="lodge"] { --action-color: theme('colors.river'); }
+
+  .action[data-variant="berries"]:not(:disabled) {
+    @apply border-gold bg-gold text-gold-ink hover:bg-ink;
+  }
+
+  .action[data-variant="berries"] .action-label,
+  .action[data-variant="berries"] .action-detail {
+    @apply text-gold-ink;
+  }
+
+  .action[data-variant="berries"] .action-icon {
+    @apply bg-black/10 text-gold-ink;
+  }
 }

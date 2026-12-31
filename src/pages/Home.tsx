@@ -11,22 +11,22 @@ function Home() {
   useGameTime();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#1a1a1a] text-white font-sans">
+    <div className="min-h-screen">
       <AppBar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6">
-        <div className="space-y-6 md:col-start-2 md:row-start-1">
+      <main className="mx-auto grid w-full max-w-7xl items-start gap-4 px-3 py-4 sm:px-6 sm:py-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
+        <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
           <VillageActions />
           <JobBoard />
         </div>
 
-        <div className="space-y-6 md:col-start-1 md:row-start-1">
+        <div className="min-w-0 space-y-4 md:col-start-1 md:row-start-1">
           <Statistics />
           <BeaverList />
           {import.meta.env.DEV && <DevControls />}
         </div>
 
-        <div className="md:col-span-2 lg:col-span-1">
+        <div className="min-w-0 md:col-span-2 lg:col-span-1">
           <ActivityLog />
         </div>
       </main>

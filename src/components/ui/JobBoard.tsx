@@ -9,10 +9,10 @@ interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 function JobButton({ variant, className, children, ...props }: JobButtonProps) {
-    const baseClasses = "flex-1 whitespace-nowrap px-2 py-1 text-xs rounded disabled:opacity-30 disabled:cursor-not-allowed";
+    const baseClasses = "flex-1 whitespace-nowrap min-h-8 px-2 text-xs font-semibold rounded-md disabled:opacity-60 disabled:cursor-not-allowed";
     const variantClasses = variant === 'assign'
-        ? "bg-green-900/40 text-green-200 hover:bg-green-800/60"
-        : "bg-red-900/40 text-red-200 hover:bg-red-800/60";
+        ? "bg-moss/10 text-moss enabled:hover:bg-moss/20"
+        : "bg-danger/10 text-danger enabled:hover:bg-danger/20";
 
     return (
         <button className={`${baseClasses} ${variantClasses} ${className || ''}`} {...props}>
@@ -54,28 +54,28 @@ export function JobBoard() {
     };
 
     return (
-        <section className="bg-gray-900/60 border border-gray-700 rounded-xl p-6 shadow-md">
-            <div className="flex items-center gap-2 mb-6 text-blue-400">
-                <Briefcase size={20} />
-                <h2 className="text-sm font-bold uppercase tracking-widest">Job Board</h2>
+        <section className="game-panel">
+            <div className="panel-heading">
+                <Briefcase size={19} aria-hidden="true" />
+                <h2>Job Board</h2>
             </div>
 
-            <div className="flex justify-between items-center mb-4 text-sm text-gray-400">
+            <div className="flex justify-between items-center mb-4 text-sm text-muted">
                 <span>Unemployed Beavers:</span>
-                <span className="text-white font-bold">{unemployedCount}</span>
+                <span className="text-ink font-bold">{unemployedCount}</span>
             </div>
 
             <div className="space-y-4">
                 {/* Wood Gnawer Row */}
-                <div role="group" aria-label="Wood Gnawer" className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                <div role="group" aria-label="Wood Gnawer" className="bg-raised rounded-lg p-4 border border-line">
                     <div className="flex justify-between items-center mb-2">
                         <div>
-                            <span className="font-bold text-white block">Wood Gnawer</span>
-                            <span className="text-xs text-gray-300">
+                            <span className="font-bold text-ink block">Wood Gnawer</span>
+                            <span className="text-xs text-muted">
                                 +{(woodGnawerCount * WOOD_GNAWER_PRODUCTION_PER_TICK * TICKS_PER_DAY).toFixed(2)} Wood / day
                             </span>
                         </div>
-                        <span className="text-xl font-mono text-white">{woodGnawerCount}</span>
+                        <span className="text-xl tabular-nums text-ink">{woodGnawerCount}</span>
                     </div>
 
                     <div className="flex flex-wrap gap-2 mt-3">

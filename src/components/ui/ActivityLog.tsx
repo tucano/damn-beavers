@@ -6,18 +6,18 @@ export function ActivityLog() {
     const { logs } = useLogStore();
 
     return (
-        <section className="bg-gray-900/40 border border-gray-800 rounded-xl p-5 shadow-sm h-full flex flex-col min-h-[400px]">
-            <div className="flex items-center gap-2 mb-4 text-gray-400">
-                <ScrollText size={18} />
-                <h2 className="text-sm font-bold uppercase tracking-widest">Activity Log</h2>
+        <section className="game-panel flex flex-col">
+            <div className="panel-heading">
+                <ScrollText size={19} aria-hidden="true" />
+                <h2>Activity Log</h2>
             </div>
-            <div className="flex-1 bg-black/20 rounded-lg p-4 font-mono text-xs space-y-2 overflow-y-auto">
+            <div className="flex-1 max-h-[28rem] space-y-2 overflow-y-auto rounded-lg bg-inset p-3 text-sm">
                 {logs.length === 0 ? (
-                    <p className="text-gray-600 italic">No activity yet...</p>
+                    <p className="text-muted italic">No activity yet...</p>
                 ) : (
                     logs.map((log) => (
-                        <p key={log.id} className="tracking-tight flex gap-2">
-                            <span className="text-gray-500 shrink-0">
+                        <p key={log.id} className="grid gap-0.5 border-b border-line/60 pb-2 last:border-0 last:pb-0">
+                            <span className="text-xs text-muted tabular-nums">
                                 [{new Date(log.timestamp).toLocaleTimeString()}]
                             </span>
                             <span className={getLogTypeColor(log.type)}>{log.message}</span>

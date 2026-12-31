@@ -27,72 +27,72 @@ export function Statistics() {
     const totalCapacity = lodges * LODGE_CAPACITY;
 
     return (
-        <section className="bg-gray-900/40 border border-gray-800 rounded-xl p-5 shadow-sm">
-            <div className="flex items-center gap-2 mb-4 text-gray-400">
-                <Settings2 size={18} />
-                <h2 className="text-sm font-bold uppercase tracking-widest">Statistics</h2>
+        <section className="game-panel">
+            <div className="panel-heading">
+                <Settings2 size={19} aria-hidden="true" />
+                <h2>Statistics</h2>
             </div>
-            <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Population</span>
-                    <span data-testid="beaver-count-stats" className="font-mono text-white">
+            <div>
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Population</span>
+                    <span data-testid="beaver-count-stats" className="tabular-nums text-ink">
                         {beavers.length}
                     </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Total Wood</span>
-                    <span data-testid="wood-count-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Total Wood</span>
+                    <span data-testid="wood-count-stats" className="tabular-nums text-ink">
                         {formatBalance(wood)}
                     </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Total Mud</span>
-                    <span data-testid="mud-count-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Total Mud</span>
+                    <span data-testid="mud-count-stats" className="tabular-nums text-ink">
                         {formatResource(mud)}
                     </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Total Berries</span>
-                    <span data-testid="berry-count-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Total Berries</span>
+                    <span data-testid="berry-count-stats" className="tabular-nums text-ink">
                         {formatBalance(berries)}
                     </span>
                 </div>
-                <div className="text-sm space-y-1">
-                    <div className="flex flex-wrap gap-x-2 justify-between text-gray-400">
+                <div className="my-3 space-y-1.5 rounded-lg bg-inset p-3 text-sm">
+                    <div className="flex flex-wrap gap-x-2 justify-between text-muted">
                         <span>Berries / day</span>
-                        <span className="font-mono">+{formatResource(harvest)} − {formatResource(demand)}</span>
+                        <span className="tabular-nums">+{formatResource(harvest)} − {formatResource(demand)}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Net / day</span>
-                        <span className={net < 0 ? 'font-mono text-amber-400' : 'font-mono text-green-400'}>
+                        <span className={net < 0 ? 'tabular-nums text-gold' : 'tabular-nums text-moss'}>
                             {net > 0 ? '+' : ''}{formatResource(net)}
                         </span>
                     </div>
                     {shortNextTick ? (
-                        <p role="alert" className="text-red-300">
+                        <p role="alert" className="rounded-md bg-danger/10 p-2 text-danger">
                             Food shortage. Some beavers will lose health next tick. Gather berries now.
                         </p>
                     ) : net < 0 && (
-                        <p role="status" className="text-amber-300">
+                        <p role="status" className="rounded-md bg-gold/10 p-2 text-gold">
                             Using berry reserves. Plant more fields to cover daily demand.
                         </p>
                     )}
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Berry Fields</span>
-                    <span data-testid="berry-field-count-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Berry Fields</span>
+                    <span data-testid="berry-field-count-stats" className="tabular-nums text-ink">
                         {berryFields}
                     </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Lodges</span>
-                    <span data-testid="lodge-count-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Lodges</span>
+                    <span data-testid="lodge-count-stats" className="tabular-nums text-ink">
                         {lodges}
                     </span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Housing Capacity</span>
-                    <span data-testid="housing-capacity-stats" className="font-mono text-white">
+                <div className="stat-row">
+                    <span className="text-muted text-sm">Housing Capacity</span>
+                    <span data-testid="housing-capacity-stats" className="tabular-nums text-ink">
                         {totalCapacity}
                     </span>
                 </div>
