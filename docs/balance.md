@@ -39,3 +39,15 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 | [Elapsed time](https://kittensgame.com/web/js/time.js) | The early redshift limit is ten years, with two seconds per day. | Players choose whether to advance up to one year. See the [benchmark](../DEV.md#offline-simulation-benchmark). |
 
 See [reference notes](../GAMEPLAY.md) for additional mechanics that remain design ideas.
+
+## Planting or protecting five fields
+
+In the Workshop-first runs, fill both lodges and compare two choices on day 390. Either buy five fields immediately or move one of four Wood Gnawers to digging for ten days and protect five fields on day 400. Return the digger to wood for winter. All four residents survived to day 500 in all six runs.
+
+| Starting fields | Berries spent planting | Extra berries left by planting vs protecting on day 500 |
+| ---: | ---: | ---: |
+| 6 | 123 | +192 |
+| 12 | 244 | +71 |
+| 20 | 611 | −296 |
+
+The five new fields earn 315 berries before winter. Both strategies then add 15.75 winter berries per day. Protecting saves the purchase price but gives up 3.60 wood. Keep both costs for now. Planting favors early expansion and protection preserves immediate reserves on larger farms.

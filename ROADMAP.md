@@ -2,12 +2,6 @@
 
 [Playable rules](README.md) · [Completed work](CHANGELOG.md) · [Balance measurements](docs/balance.md)
 
-## Next — make Wood Era choices clearer
-
-| Priority | Proposed change | How to check it |
-| --- | --- | --- |
-| 3 | Compare the cost of protecting a field with planting another. Show the difference in winter yield and the wood forgone while digging. | Replay the 6-, 12- and 20-field openings through day 500 with both strategies. Compare food remaining, lost work and survival. |
-
 ## Wood Era — decisions to test
 
 - [ ] **First-session playtest.** Give new players the [journey goals](docs/journeys/README.md) without instructions. Record time to first field, lodge, assignment and protected field. Check whether they understand the Mud counter.

@@ -83,19 +83,46 @@ async function availableWood(game: Game) {
   return units + Number((await game.stat('wood').innerText()).replace('<', ''));
 }
 
-for (const [fields, first, workshop, second] of [[6, 162, 198, 291], [12, 118, 139, 190], [20, 103, 116, 152]]) {
-  test('workshop before second lodge with ' + fields + ' fields', async ({ game, page }) => {
-    await start(game, page, fields, first);
-    await game.advanceDays(workshop - first - 13);
-    expect(await availableWood(game)).toBeLessThan(25);
-    await game.advanceDays(1);
-    await game.button(/Convert surplus/).click();
-    await game.button(/Build Workshop/).click();
-    await game.advanceDays(second - workshop - 1);
-    expect(await availableWood(game)).toBeLessThan(87);
-    await game.advanceDays(1);
-    await game.button(/Convert surplus/).click();
-    await game.button(/Lodge/).click();
-    await expect(game.stat('lodge')).toHaveText('2');
-  });
+for (const [fields, first, workshop, second, plantingCost] of [
+  [6, 162, 198, 291, 123], [12, 118, 139, 190, 244], [20, 103, 116, 152, 611],
+]) {
+  for (const strategy of ['plant', 'protect']) {
+    test(strategy + ' after the Workshop with ' + fields + ' fields', async ({ game, page }) => {
+      await start(game, page, fields, first);
+      await game.advanceDays(workshop - first - 13);
+      expect(await availableWood(game)).toBeLessThan(25);
+      await game.advanceDays(1);
+      await game.button(/Convert surplus/).click();
+      await game.button(/Build Workshop/).click();
+      await game.advanceDays(second - workshop - 1);
+      expect(await availableWood(game)).toBeLessThan(87);
+      await game.advanceDays(1);
+      await game.button(/Convert surplus/).click();
+      await game.button(/Lodge/).click();
+      await expect(game.stat('lodge')).toHaveText('2');
+      await fillLodge(game, page);
+      await game.advanceDays(390 - second - 12);
+      const balance = async (id: string) => Number((await game.stat(id).innerText()).replace('<', ''));
+      const berries = await balance('berry');
+      const wood = await balance('wood');
+      if (strategy === 'plant') {
+        for (let i = 0; i < 5; i++) await game.button(/Berry Field/).click();
+        await game.advanceDays(10);
+      } else {
+        await game.button(/^Unassign 1 Wood Gnawer$/).click();
+        await game.button(/^Assign 1 Mud Digger$/).click();
+        await game.advanceDays(10);
+        for (let i = 0; i < 5; i++) await game.button(/Protect Field/).click();
+        await game.button(/^Unassign 1 Mud Digger$/).click();
+        await game.button(/^Assign 1 Wood Gnawer$/).click();
+      }
+      await game.advanceDays(100);
+      await expect(game.stat('beaver')).toHaveText('4');
+      const cost = strategy === 'plant' ? plantingCost : 0;
+      const autumn = (fields + (strategy === 'plant' ? 5 : 0)) * 6.3 - 34;
+      const winter = (fields + 5) * 3.15 - 34;
+      expect(await balance('berry')).toBeCloseTo(berries + autumn * 10 + winter * 100 - cost);
+      expect(await balance('wood')).toBeCloseTo(wood + 110 * 1.44 - (strategy === 'plant' ? 0 : 3.6));
+    });
+  }
 }

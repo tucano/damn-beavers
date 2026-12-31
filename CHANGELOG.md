@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.30 — field choices
+
+Compare planting with winter protection and show the remaining digging time and wood trade-off. Exercise both strategies through day 500.
+
 ## 0.1.29 — purchase previews
 
 Preview the Job Board and Workshop before the first lodge and explain the role of Mud Diggers before buying the Workshop.

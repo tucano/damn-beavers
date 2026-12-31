@@ -41,6 +41,8 @@ it('unlocks digging, updates the winter balance and stops at the last field', ()
   expect(screen.getByTestId('beaver-item-0')).toHaveTextContent('Mud Digger');
   expect(screen.getByText(/Assign a Mud Digger/)).toBeVisible();
   const protect = screen.getByRole('button', { name: /Protect Field/ });
+  expect(screen.getByText(/Enough mud to protect/)).toBeVisible();
+  expect(protect).toHaveTextContent('+3.15 berries per winter day');
   fireEvent.click(protect);
   expect(screen.getByText('+6.30 − 8.50')).toBeVisible();
   expect(screen.getByText('Mud 2.50')).toBeVisible();
