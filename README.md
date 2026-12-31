@@ -36,17 +36,17 @@ A game day takes ten ticks (about one second at normal speed). The year starts i
 | Six fields | 18.90 | 56.70 | 37.80 | 37.80 |
 | Six fields after feeding two beavers | +1.90 | +39.70 | +20.80 | +20.80 |
 
-Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. An amber message means you are using reserves. A red warning shows the share of a full ration each beaver will receive next tick and the expected health loss. Six fields can feed a full lodge even in winter with no reserves.
+Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. An amber message means you are using reserves. A red warning shows the share of a full ration each beaver will receive next tick and the expected health loss. A green message shows when injured beavers can recover. Six fields can feed a full lodge even in winter with no reserves.
 
 After each harvest, the colony shares available berries equally, regardless of job or list order. A full ration is 0.85 berries per beaver per tick. Extra berries stay in storage. If food runs short, each beaver loses 0.5 health multiplied by the fraction of the ration missing.
 
-| Ration per beaver | Berries eaten per tick | Health lost per tick |
+| Ration per beaver | Berries eaten per tick | Health change per tick |
 | --- | ---: | ---: |
-| Full | 0.85 | 0 |
-| Half | 0.425 | 0.25 |
-| None | 0 | 0.5 |
+| Full | 0.85 | +0.05, capped at 100 health |
+| Half | 0.425 | −0.25 |
+| None | 0 | −0.5 |
 
-For example, five winter fields produce 15.75 berries per day. With two beavers and no reserves, each gets 7.875 berries and loses about 0.37 health per day. Full meals stop further damage. Health does not regenerate. A healthy beaver dies after 20 days with no food at all. Age has no effect on survival.
+For example, five winter fields produce 15.75 berries per day. With two beavers and no reserves, each gets 7.875 berries and loses about 0.37 health per day. With full rations, both recover up to 0.5 health per day. Stored berries work as well as fresh harvests. Healing costs no extra food and stops as soon as a ration is incomplete. A healthy beaver dies after 20 days with no food at all. Age has no effect on survival.
 
 ## Pausing and saving
 

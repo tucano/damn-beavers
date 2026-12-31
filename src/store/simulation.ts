@@ -1,6 +1,6 @@
 import {
   BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
-  LODGE_CAPACITY, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
+  LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
 import { harvestPerTick, shareMeal } from '@/utils/berryYield';
@@ -10,6 +10,9 @@ import { useBerryStore } from './useBerryStore';
 import { useLodgeStore } from './useLodgeStore';
 import { useLogStore } from './useLogStore';
 import { useWoodStore } from './useWoodStore';
+
+// Fractional health changes can leave tiny residues at either limit.
+const HEALTH_EPSILON = 1e-10;
 
 // Run the same sequence for live play and jumps. Publish only the final balances.
 export function simulateTicks(start: number, end: number) {
@@ -34,11 +37,15 @@ export function simulateTicks(start: number, end: number) {
     let workers = 0;
     for (let i = 0; i < beavers.length; i++) {
       const beaver = beavers[i];
-      if (meal.damage > 0 || newDay) {
-        const health = beaver.health - meal.damage;
+      const recovering = meal.recovery > 0 && beaver.health < MAX_BEAVER_HEALTH;
+      if (recovering || meal.damage > 0 || newDay) {
+        let health = beaver.health - meal.damage;
+        if (recovering) {
+          health += meal.recovery;
+          if (health >= MAX_BEAVER_HEALTH - HEALTH_EPSILON) health = MAX_BEAVER_HEALTH;
+        }
         if (beavers === colony.beavers) beavers = [...beavers];
-        // Fractional losses can leave a rounding residue at zero health.
-        if (meal.damage > 0 && health <= 1e-10) {
+        if (meal.damage > 0 && health <= HEALTH_EPSILON) {
           addLog(`Beaver ${beaver.name} dies for starvation`, 'error');
           beavers.splice(i--, 1);
           continue;
@@ -50,7 +57,7 @@ export function simulateTicks(start: number, end: number) {
     wood += workers * WOOD_GNAWER_PRODUCTION_PER_TICK;
     if (beavers.length < capacity && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
       if (beavers === colony.beavers) beavers = [...beavers];
-      beavers.push({ name: getRandomBeaverName(), age: 0, health: 100, birthday: day });
+      beavers.push({ name: getRandomBeaverName(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
       addLog('A new beaver has joined the colony!', 'success');
     }
   }

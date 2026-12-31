@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.11 shares berries equally and scales hunger damage with the fraction of each ration missing. See the [README](README.md) for the current rules and development commands.
+Version 0.1.12 restores health gradually on full rations. Partial rations still cause proportional damage. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -77,6 +77,12 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Show the predicted ration percentage and health loss in Statistics. Round health only for display. Existing saves retain fractional health.
 - [x] Verify roster order, partial rations, simultaneous deaths, new arrivals, reserve exhaustion and tick versus jump equivalence in the [simulation tests](src/store/simulation.test.ts) and [reserve tests](src/store/woodConversion.test.ts). Check the last winter day, reload and first spring day in [Chrome](verification/verify_hunger.cjs).
 
+### Version 0.1.12 — health recovery
+
+- [x] Restore [0.05 health per full ration](src/config/game.ts), up to 100. Use the same [meal calculation](src/utils/berryYield.ts) for workers and unemployed beavers, with no additional food cost. Partial meals still cause damage.
+- [x] Show the upcoming recovery in [Statistics](src/components/ui/Statistics.tsx) while any beaver is injured and the next meal is complete. Reserves can support recovery during a daily deficit.
+- [x] Compare live ticks and day jumps across winter shortages and spring recovery in [simulation tests](src/store/simulation.test.ts). Check the cap, interrupted recovery and fractional health through pause and reload in [Chrome](verification/verify_hunger.cjs).
+
 ### First-year playtest before batch conversion
 
 A fresh production build ran for 400 game days in isolated Chrome with a controlled browser clock and no Dev Controls. Ten immediate clicks bought the first field at day zero. The script bought at most one field per day up to 20, then converted at most once per day until the first lodge, assigned available workers daily through day 149 and made no further purchases.
@@ -107,7 +113,7 @@ The reference gives wood several competing uses early. Matching isolated numbers
 
 - [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.
 - [ ] **Wood economy.** Measure clicks, days to the second lodge and winter losses with the new batch button for lean and field-heavy starts. Evaluate the reserve duration and first lodge price separately.
-- [ ] **Recovery and arrivals.** Evaluate whether health should recover after shortages and whether hungry colonies should keep attracting replacements. Currently health does not regenerate and arrivals still depend on free housing.
+- [ ] **Arrivals during shortages.** Evaluate whether hungry colonies should keep attracting replacements. Arrivals currently depend on free housing regardless of food supply.
 - [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.
 - [ ] **Offline progress.** Benchmark long jumps before choosing a limit. The current loop visits every beaver on every tick. Compare bounded catch-up with the reference’s [elapsed-time handling](https://kittensgame.com/web/js/time.js) and verify that pausing never accrues time.
 

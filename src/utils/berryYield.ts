@@ -1,4 +1,7 @@
-import { BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD } from '@/config/game';
+import {
+  BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, HEALTH_RECOVERY_PER_TICK,
+  SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD,
+} from '@/config/game';
 import { getSeason } from './gameTimeHelper';
 
 export function harvestPerTick(fields: number, day: number) {
@@ -14,5 +17,10 @@ export function shareMeal(berries: number, population: number) {
   // Repeated subtraction can leave an exact meal a few decimal places short.
   const missing = demand - berries;
   const shortage = demand > 0 && missing > 1e-9 ? missing / demand : 0;
-  return { remaining, ration: 1 - shortage, damage: shortage * STARVATION_DAMAGE_PER_TICK };
+  return {
+    remaining,
+    ration: 1 - shortage,
+    damage: shortage * STARVATION_DAMAGE_PER_TICK,
+    recovery: population > 0 && shortage === 0 ? HEALTH_RECOVERY_PER_TICK : 0,
+  };
 }

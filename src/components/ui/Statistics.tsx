@@ -7,7 +7,7 @@ import { useLodgeStore } from '@/store/useLodgeStore';
 import { formatBalance, formatPercent, formatResource } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
 import { harvestPerTick, shareMeal } from '@/utils/berryYield';
-import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
+import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
     const berries = useBerryStore((state) => state.berries);
@@ -20,6 +20,7 @@ export function Statistics() {
     const crop = harvestPerTick(berryFields, day);
     const harvest = crop * TICKS_PER_DAY;
     const meal = shareMeal(berries + crop, beavers.length);
+    const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
     const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
     const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;
@@ -68,6 +69,11 @@ export function Statistics() {
                     ) : net < 0 && (
                         <p role="status" className="text-amber-300">
                             Using berry reserves. Plant more fields to cover daily demand.
+                        </p>
+                    )}
+                    {recovering && (
+                        <p className="text-green-300">
+                            Full rations. Injured beavers recover up to {meal.recovery} health next tick.
                         </p>
                     )}
                 </div>

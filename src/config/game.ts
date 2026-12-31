@@ -3,7 +3,9 @@ export const TICKS_PER_DAY = 10;
 
 // Resource Consumption (Per Tick)
 export const BERRY_CONSUMPTION_PER_TICK = 0.85;
+export const MAX_BEAVER_HEALTH = 100;
 export const STARVATION_DAMAGE_PER_TICK = 0.5;
+export const HEALTH_RECOVERY_PER_TICK = 0.05;
 export const WINTER_YIELD = 0.5;
 export const SPRING_YIELD = 1.5;
 

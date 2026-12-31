@@ -20,9 +20,9 @@ async function verify(page, url) {
     ] });
   });
   const click = title => page.getByTitle(title, { exact: true }).evaluate(button => button.click());
-  const checkHealth = async () => {
+  const checkHealth = async expected => {
     for (const index of [0, 1]) {
-      await page.getByTestId('beaver-item-' + index).getByText('99.63%', { exact: true }).waitFor();
+      await page.getByTestId('beaver-item-' + index).getByText(expected, { exact: true }).waitFor();
     }
   };
   await page.goto(url);
@@ -31,18 +31,27 @@ async function verify(page, url) {
   await click('Resume');
   await page.clock.runFor(1000);
   await click('Pause');
-  await checkHealth();
+  await checkHealth('99.63%');
   assert.equal(await warning.count(), 0);
+  const recovery = page.getByText(/Full rations.*recover up to 0.05 health/);
+  await recovery.waitFor();
+  await click('Resume');
+  await page.clock.runFor(400);
+  await click('Pause');
+  await checkHealth('99.83%');
   await page.reload();
   await page.getByTitle('Resume').waitFor();
-  await checkHealth();
-  await click('Resume');
   await page.clock.runFor(1000);
+  await checkHealth('99.83%');
+  await recovery.waitFor();
+  await click('Resume');
+  await page.clock.runFor(600);
   await click('Pause');
-  await checkHealth();
+  await checkHealth('100%');
+  assert.equal(await recovery.count(), 0);
   assert.equal(await page.getByTestId('berry-count-header').innerText(), '30.25');
   assert.deepEqual(errors, []);
-  console.log(url, 'shared winter rations, spring surplus and reload passed');
+  console.log(url, 'winter rations, spring healing, pause, reload and health cap passed');
 }
 
 async function main() {

@@ -68,3 +68,17 @@ it('distinguishes reserves from a partial ration after the next harvest', () => 
     render(<Statistics />);
     expect(screen.getByRole('alert')).toHaveTextContent('Each beaver will receive 99.71% of a full ration and lose 0.001 health next tick');
 });
+
+it('forecasts recovery only for injured beavers with a complete next meal', () => {
+    useBerryFieldStore.getState().reset();
+    useBeaverStore.getState().setBeavers([{ name: 'Ash', age: 0, health: 80, birthday: 0 }]);
+    useBerryStore.setState({ berries: 0.85 });
+    const { unmount } = render(<Statistics />);
+    expect(screen.getByText(/recover up to 0.05 health next tick/)).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Using berry reserves');
+    unmount();
+    useBerryStore.setState({ berries: 0.849 });
+    render(<Statistics />);
+    expect(screen.queryByText(/recover up to/)).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');
+});

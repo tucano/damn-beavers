@@ -137,13 +137,13 @@ it('matches a day jump when starvation frees a place for a same-tick arrival', (
 });
 
 it.each([
-  [0, 0.5, 0],
-  [0.425, 0.375, 0],
-  [0.85, 0.25, 0],
-  [1.275, 0.125, 0],
-  [1.7, 0, 0],
-  [2.7, 0, 1],
-])('shares %s berries equally regardless of roster order, health or job', (food, damage, leftover) => {
+  [0, -0.5, 0],
+  [0.425, -0.375, 0],
+  [0.85, -0.25, 0],
+  [1.275, -0.125, 0],
+  [1.7, 0.05, 0],
+  [2.7, 0.05, 1],
+])('shares %s berries equally regardless of roster order, health or job', (food, healthChange, leftover) => {
   const roster = [
     { name: 'Ash', age: 1, birthday: 0, health: 100, job: 'woodGnawer' },
     { name: 'Fir', age: 1, birthday: 0, health: 42 },
@@ -159,22 +159,23 @@ it.each([
     const survivors = useBeaverStore.getState().beavers;
     expect(survivors).toHaveLength(2);
     for (const beaver of survivors) {
-      expect(beaver.health).toBeCloseTo((beaver.name === 'Ash' ? 100 : 42) - damage, 10);
+      const initial = beaver.name === 'Ash' ? 100 : 42;
+      expect(beaver.health).toBeCloseTo(Math.min(100, initial + healthChange), 10);
     }
   }
 });
 
-it('matches a jump from winter shortage into spring surplus without restoring lost health', () => {
+it('matches a jump from winter shortage into spring recovery', () => {
   function run(jump: boolean) {
-    useTimeStore.setState({ ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY, days: WINTER_DAYS - 1 });
+    useTimeStore.setState({ ticks: (WINTER_DAYS - 2) * TICKS_PER_DAY, days: WINTER_DAYS - 2 });
     useLodgeStore.setState({ lodges: 1 });
     useBerryFieldStore.setState({ berryFields: 5 });
     useBerryStore.setState({ berries: 0 });
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(2);
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(2);
-    else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
+    if (jump) clock.increaseDays(3);
+    else for (let i = 0; i < 3 * TICKS_PER_DAY; i++) clock.tick();
     return {
       berries: useBerryStore.getState().berries,
       health: useBeaverStore.getState().beavers.map(b => b.health),
@@ -184,7 +185,7 @@ it('matches a jump from winter shortage into spring surplus without restoring lo
   expect(result).toEqual(run(false));
   expect(result.berries).toBeCloseTo(30.25);
   expect(result.health).toHaveLength(2);
-  for (const health of result.health) expect(health).toBeCloseTo(99.632352941, 8);
+  for (const health of result.health) expect(health).toBeCloseTo(99.764705882, 8);
 });
 
 it('applies the same lethal half-ration to all workers before production', () => {
@@ -200,4 +201,45 @@ it('applies the same lethal half-ration to all workers before production', () =>
   expect(useBeaverStore.getState().beavers).toHaveLength(0);
   expect(useWoodStore.getState().wood).toBe(0);
   expect(useBerryStore.getState().berries).toBe(0);
+});
+
+it('heals gradually from stored meals, stops on a short ration and resumes without extra food', () => {
+  useTimeStore.getState().reset();
+  useLodgeStore.getState().reset();
+  useBerryFieldStore.getState().reset();
+  useBeaverStore.getState().setBeavers([
+    { name: 'Ash', age: 0, birthday: 0, health: 50, job: 'woodGnawer' },
+    { name: 'Fir', age: 0, birthday: 0, health: 50 },
+  ]);
+  const clock = useTimeStore.getState();
+  const health = () => useBeaverStore.getState().beavers.map(b => b.health);
+  useBerryStore.setState({ berries: 2.55 });
+  clock.tick();
+  expect(health()).toEqual([50.05, 50.05]);
+  expect(useBerryStore.getState().berries).toBeCloseTo(0.85);
+  clock.tick();
+  expect(health()).toEqual([49.8, 49.8]);
+  expect(useBerryStore.getState().berries).toBe(0);
+  useBerryStore.setState({ berries: 17 });
+  clock.increaseDays(1);
+  for (const value of health()) expect(value).toBeCloseTo(50.3, 10);
+  expect(useBerryStore.getState().berries).toBeCloseTo(0);
+});
+
+it('caps recovery exactly at full health and leaves healthy beavers unchanged', () => {
+  useTimeStore.getState().reset();
+  useLodgeStore.getState().reset();
+  useBerryFieldStore.getState().reset();
+  useBerryStore.setState({ berries: 100 });
+  useBeaverStore.getState().setBeavers([99.98, 99.5, 100].map(health => ({
+    name: 'Ash', age: 0, birthday: 0, health,
+  })));
+  const clock = useTimeStore.getState();
+  clock.tick();
+  expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual([100, 99.55, 100]);
+  clock.advanceTicks(TICKS_PER_DAY - 1);
+  const roster = useBeaverStore.getState().beavers;
+  expect(roster.map(b => b.health)).toEqual([100, 100, 100]);
+  clock.tick();
+  expect(useBeaverStore.getState().beavers).toBe(roster);
 });

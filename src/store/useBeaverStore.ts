@@ -1,3 +1,4 @@
+import { MAX_BEAVER_HEALTH } from '@/config/game';
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -25,7 +26,7 @@ export const useBeaverStore = create<BeaverState>()(
             ...Array.from({ length: by }, () => ({
               name: getRandomBeaverName(),
               age: 0,
-              health: 100,
+              health: MAX_BEAVER_HEALTH,
               job: undefined,
               birthday: useTimeStore.getState().days,
             })),

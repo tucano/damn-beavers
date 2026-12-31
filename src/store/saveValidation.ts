@@ -1,3 +1,4 @@
+import { MAX_BEAVER_HEALTH } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
 
@@ -39,7 +40,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       }
       for (const entry of state.beavers) {
         if (!isRecord(entry) || typeof entry.name !== 'string' || !entry.name.trim()
-          || typeof entry.health !== 'number' || !(entry.health > 0 && entry.health <= 100)) {
+          || typeof entry.health !== 'number' || !(entry.health > 0 && entry.health <= MAX_BEAVER_HEALTH)) {
           reportDamage();
           continue;
         }
