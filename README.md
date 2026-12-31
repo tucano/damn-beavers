@@ -79,6 +79,7 @@ Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use 
 | --- | --- |
 | `npm test -- --run` | Run Vitest once with jsdom and Testing Library |
 | `npm test` | Watch tests during development |
+| `npm run coverage` | Run Vitest with V8 coverage. Each project-wide metric (statements, branches, functions and lines) must reach 90%. View the terminal summary, open `coverage/index.html` or use `coverage/lcov.info`. |
 | `npm run lint` | Run ESLint |
 | `npm run build` | Type-check and build the production bundle in `dist/` |
 | `npm run preview` | Serve the built bundle locally |

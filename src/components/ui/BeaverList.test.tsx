@@ -42,6 +42,19 @@ describe('BeaverList Component', () => {
         expect(healthBar1).toHaveStyle({ width: '100%' });
     });
 
+    it.each([
+        [51, 'bg-moss'],
+        [50, 'bg-gold'],
+        [21, 'bg-gold'],
+        [20, 'bg-danger'],
+    ] as const)('shows the correct health warning at %i%%', (health, color) => {
+        useBeaverStore.setState({ beavers: [{ name: 'Fir', age: 0, health, birthday: 0 }] });
+        render(<BeaverList />);
+
+        expect(screen.getByTestId('beaver-health-bar-0')).toHaveClass(color);
+        expect(screen.getByText(`${health}%`)).toBeVisible();
+    });
+
     it('renders age in years and days for older beavers', () => {
         const mockBeavers = [
             { name: 'Old Beaver', age: 437, health: 60, birthday: 0 },
