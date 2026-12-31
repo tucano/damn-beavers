@@ -1,3 +1,4 @@
+import { useProjectStore } from '@/store/useProjectStore';
 import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -31,6 +32,7 @@ export function DevControls() {
         useBeaverStore.getState().reset();
         useWoodStore.getState().reset();
         useMudStore.getState().reset();
+        useProjectStore.getState().reset();
         useLogStore.getState().reset();
         useTimeStore.getState().reset();
         useLodgeStore.getState().reset();

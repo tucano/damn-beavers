@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.20 — Workshop
+
+Unlock Riverbank Projects with the first lodge. Invest 30 wood to double Wood Gnawer output. Reset All clears the upgrade.
+
 ## 0.1.19 — second lodge benchmarks
 
 Compare three opening strategies through day 500, including the first four residents’ winter survival.

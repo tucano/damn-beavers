@@ -13,7 +13,7 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
 4. Once a beaver arrives, use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
 
-Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud stays hidden until it has a use. Existing saves retain their mud balances.
+The first lodge opens **Riverbank Projects**. Spend 30 wood on a permanent **Workshop** to double each Wood Gnawer’s output to 0.36 wood per day, or save for another lodge. With two workers the extra wood covers the cost in about 83 days. Berry conversions are unchanged. There are no storage caps.
 
 ## Converting surplus berries
 

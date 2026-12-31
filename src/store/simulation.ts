@@ -1,6 +1,7 @@
+import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import {
   BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
-  LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
+  LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
 import { harvestPerTick, shareMeal } from '@/utils/berryYield';
@@ -16,6 +17,7 @@ const HEALTH_EPSILON = 1e-10;
 
 // Run the same sequence for live play and jumps. Publish only the final balances.
 export function simulateTicks(start: number, end: number) {
+  const rate = woodPerTick(useProjectStore.getState());
   const colony = useBeaverStore.getState();
   const fields = useBerryFieldStore.getState().berryFields;
   const capacity = useLodgeStore.getState().lodges * LODGE_CAPACITY;
@@ -54,7 +56,7 @@ export function simulateTicks(start: number, end: number) {
       }
       if (beaver.job === 'woodGnawer') workers++;
     }
-    wood += workers * WOOD_GNAWER_PRODUCTION_PER_TICK;
+    wood += workers * rate;
     if (beavers.length < capacity && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
       if (beavers === colony.beavers) beavers = [...beavers];
       beavers.push({ name: getRandomBeaverName(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });

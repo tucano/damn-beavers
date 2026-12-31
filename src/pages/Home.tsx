@@ -1,3 +1,4 @@
+import { RiverProjects } from '@/components/ui/RiverProjects';
 import { AppBar } from '@/components/ui/AppBar';
 import { ActivityLog } from '@/components/ui/ActivityLog';
 import { DevControls } from '@/components/ui/DevControls';
@@ -20,6 +21,7 @@ function Home() {
         <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
           <VillageActions />
           {hasLodge && <JobBoard />}
+          {hasLodge && <RiverProjects />}
         </div>
 
         <div className="min-w-0 space-y-4 md:col-start-1 md:row-start-1">

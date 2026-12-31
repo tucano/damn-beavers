@@ -33,3 +33,6 @@ export const LODGE_CAPACITY = 2;
 export const BEAVER_ARRIVAL_RATE = 0.01;
 export const BEAVER_GROWTH_RATIO = 0.75;
 export const WOOD_GNAWER_PRODUCTION_PER_TICK = 0.018;
+
+export const WORKSHOP_COST = 30;
+export const WORKSHOP_MULTIPLIER = 2;

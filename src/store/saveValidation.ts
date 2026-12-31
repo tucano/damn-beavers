@@ -53,6 +53,9 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       }
       return { version, state: { beavers } };
     }
+    case 'project-storage':
+      if (typeof state.workshop !== 'boolean') reportDamage();
+      return { version, state: { workshop: state.workshop === true } };
     case 'log-storage': {
       const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, 50) : [];
       if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();

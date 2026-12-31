@@ -1,7 +1,8 @@
+import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import { useMemo } from 'react';
 import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
-import { WOOD_GNAWER_PRODUCTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
+import { TICKS_PER_DAY } from '@/config/game';
 
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -22,6 +23,7 @@ function JobButton({ variant, className, children, ...props }: JobButtonProps) {
 }
 
 export function JobBoard() {
+    const rate = useProjectStore(woodPerTick);
     const beavers = useBeaverStore((state) => state.beavers);
     const assignJob = useBeaverStore((state) => state.assignJob);
     const unassignJob = useBeaverStore((state) => state.unassignJob);
@@ -72,7 +74,7 @@ export function JobBoard() {
                         <div>
                             <span className="font-bold text-ink block">Wood Gnawer</span>
                             <span className="text-xs text-muted">
-                                +{(woodGnawerCount * WOOD_GNAWER_PRODUCTION_PER_TICK * TICKS_PER_DAY).toFixed(2)} Wood / day
+                                +{(woodGnawerCount * rate * TICKS_PER_DAY).toFixed(2)} Wood / day
                             </span>
                         </div>
                         <span className="text-xl tabular-nums text-ink">{woodGnawerCount}</span>

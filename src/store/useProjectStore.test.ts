@@ -1,0 +1,31 @@
+import { expect, it } from 'vitest';
+import { useProjectStore } from './useProjectStore';
+import { useLodgeStore } from './useLodgeStore';
+import { useWoodStore } from './useWoodStore';
+import { useBeaverStore } from './useBeaverStore';
+import { useBerryStore } from './useBerryStore';
+import { useTimeStore } from './useTimeStore';
+
+it('requires a lodge and full payment, charges once and doubles live and batched work', () => {
+  const { buildWorkshop, reset } = useProjectStore.getState();
+  useWoodStore.setState({ wood: 60 });
+  buildWorkshop();
+  expect(useProjectStore.getState().workshop).toBe(false);
+  useLodgeStore.setState({ lodges: 1 });
+  useWoodStore.setState({ wood: 29.999 });
+  buildWorkshop();
+  expect(useProjectStore.getState().workshop).toBe(false);
+  useWoodStore.setState({ wood: 60 });
+  buildWorkshop();
+  buildWorkshop();
+  expect(useWoodStore.getState().wood).toBe(30);
+  useBerryStore.setState({ berries: 100 });
+  useBeaverStore.getState().addBeavers(2);
+  useBeaverStore.getState().assignJob('woodGnawer', 2);
+  useTimeStore.getState().tick();
+  expect(useWoodStore.getState().wood).toBeCloseTo(30.072);
+  useTimeStore.getState().increaseDays(2);
+  expect(useWoodStore.getState().wood).toBeCloseTo(31.512);
+  reset();
+  expect(useProjectStore.getState().workshop).toBe(false);
+});
