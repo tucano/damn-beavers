@@ -9,7 +9,7 @@ import { useMudStore } from '@/store/useMudStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['statistics'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons

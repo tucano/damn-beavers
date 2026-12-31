@@ -19,7 +19,7 @@ async function start(game: Game, page: Page, target: number, first: number) {
   }
   expect(fields).toBe(target);
   await game.advanceDays(first - day - 1);
-  await expect(batch).toContainText(/\+[0-4]?\d Wood/);
+  if (await batch.count()) await expect(batch).toContainText(/\+[0-4]?\d Wood/);
   await game.advanceDays(1);
   await expect(batch).toContainText('+50 Wood');
   await batch.click();
@@ -64,7 +64,7 @@ for (const [fields, first, second] of [[6, 162, 306], [12, 118, 186], [20, 103, 
     expect(await availableWood(game)).toBeGreaterThanOrEqual(87);
     await batch.click();
     await game.button(/Lodge/).click();
-    await expect(game.stat('lodge')).toHaveText('2');
+    await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 2/);
     await fillLodge(game, page);
     await game.advanceDays(400 - second - 12);
     await expect(game.stat('beaver')).toHaveText('4');
@@ -80,7 +80,7 @@ for (const [fields, first, second] of [[6, 162, 306], [12, 118, 186], [20, 103, 
 async function availableWood(game: Game) {
   const batch = await game.button(/Convert surplus/).innerText();
   const units = Number(batch.match(/\+(\d+)/)![1]);
-  return units + Number((await game.stat('wood').innerText()).replace('<', ''));
+  return units + await game.balance('wood');
 }
 
 for (const [fields, first, workshop, second, plantingCost] of [
@@ -99,10 +99,10 @@ for (const [fields, first, workshop, second, plantingCost] of [
       await game.advanceDays(1);
       await game.button(/Convert surplus/).click();
       await game.button(/Lodge/).click();
-      await expect(game.stat('lodge')).toHaveText('2');
+      await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 2/);
       await fillLodge(game, page);
       await game.advanceDays(390 - second - 12);
-      const balance = async (id: string) => Number((await game.stat(id).innerText()).replace('<', ''));
+      const balance = (id: string) => game.balance(id);
       const berries = await balance('berry');
       const wood = await balance('wood');
       if (strategy === 'plant') {

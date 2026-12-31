@@ -17,7 +17,7 @@ it('toggles only its own contents with the keyboard and preserves their state', 
   await user.keyboard('{Enter}');
   expect(screen.getByRole('button', { name: 'Expand Colony', expanded: false })).toHaveFocus();
   expect(document.getElementById(toggle.getAttribute('aria-controls')!)).not.toBeVisible();
-  expect(screen.getByText('Available jobs')).not.toBeVisible();
+  expect(screen.getByText('Available jobs')).toBeVisible();
   await user.keyboard(' ');
   expect(screen.getByRole('textbox')).toHaveValue('Ash River');
 });

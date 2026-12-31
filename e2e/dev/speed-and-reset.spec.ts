@@ -39,18 +39,21 @@ test('Reset All requires confirmation and restarts an empty colony at normal spe
   for (let i = 0; i < 10; i++) await game.button(/^\+ Beaver$/).click();
   for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
   await game.button(/Lodge/).click();
+  await game.button(/^\+1000 Berries$/).click();
   await expect(game.jobs).toBeVisible();
   await game.button(/^Collapse Village Actions$/).click();
   await reset(page, 'Reset All', false);
   await expect(page.getByTestId('beaver-count-header')).toHaveText('10');
   await reset(page, 'Reset All', true);
-  await expect(page.getByTestId('beaver-count-header')).toHaveText('0');
+  await expect(page.getByTestId('beaver-count-header')).toHaveCount(0);
   await expect(game.jobs).toHaveCount(0);
+  for (const action of [/Berry Field/, /Gnaw Wood/, /Convert surplus/, /Build Lodge/]) {
+    await expect(game.button(action)).toHaveCount(0);
+  }
   await expect(game.button(/^Gather Berries/)).toBeVisible();
-  await expect(game.button(/^Expand Dev Controls$/)).toBeVisible();
-  await expect(game.button(/^Expand Statistics$/)).toBeVisible();
+  await expect(game.button(/^Collapse Debug Panel$/)).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Statistics' })).toBeVisible();
   await page.reload();
-  await game.button(/^Expand Dev Controls$/).click();
   await expect(game.button(/^100x Speed$/)).toBeVisible();
   await expect(game.button(/^Pause$/)).toBeVisible();
   await game.advanceDays(1);

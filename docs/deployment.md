@@ -10,7 +10,7 @@ npm run build
 npm run preview
 ```
 
-Open [the preview](http://localhost:4173/damn-beavers/) or the URL printed by Vite. Verify that Dev Controls are absent. Rebuild after source changes because the preview serves the generated `dist/` directory.
+Open [the preview](http://localhost:4173/damn-beavers/) or the URL printed by Vite. Verify that the Debug Panel is absent. Rebuild after source changes because the preview serves the generated `dist/` directory.
 
 ## GitHub Pages
 

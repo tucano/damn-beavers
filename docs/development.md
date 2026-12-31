@@ -6,7 +6,7 @@ Follow the [local setup](../README.md#run-locally) for a fresh checkout. For an 
 
 Use a separate browser profile. Saves persist across reloads, and only one tab per origin can own the colony. A different path on the same origin still shares storage.
 
-Dev Controls are available in development builds. They write to the same local save as ordinary actions.
+The Debug Panel is available in development builds, in a full-width row directly below the header. Game Constants opens a collapsible table with its own scroll area. Its controls write to the same local save as ordinary actions. Statistics is embedded above the developer controls. Action discoveries are stored in the colony snapshot. Reset All clears them and restores the expanded panel layout.
 
 | Control | Effect |
 | --- | --- |

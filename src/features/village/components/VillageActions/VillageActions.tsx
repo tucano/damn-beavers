@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useProgressionStore } from '@/store/useProgressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
@@ -28,9 +30,26 @@ export function VillageActions() {
     const batch = useBerryStore(state => surplusWood(state.berries, reserve));
     const nextFieldCost = berryFieldCost(berryFields);
     const nextLodgeWoodCost = lodgeCost(lodges);
+    const wood = useWoodStore(state => state.wood);
+    const hasHousing = lodges > 0 || population > 0;
+    const discoveries = useProgressionStore();
+    const showBuildingActions = discoveries.lodge || wood > 0 || hasHousing;
     const canAffordGnaw = useBerryStore((state) => state.berries >= BERRIES_PER_WOOD);
     const canAffordField = useBerryStore((state) => state.berries >= nextFieldCost);
     const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
+
+    const showField = discoveries.berryField || canAffordField || berryFields > 0;
+    const showGnaw = discoveries.gnawWood || canAffordGnaw || wood > 0 || hasHousing;
+    const showBatch = discoveries.batchWood || batch > 0;
+    const discover = discoveries.discover;
+    useEffect(() => {
+        discover({
+            berryField: showField,
+            gnawWood: showGnaw,
+            batchWood: showBatch,
+            lodge: showBuildingActions,
+        });
+    }, [discover, showField, showGnaw, showBatch, showBuildingActions]);
 
     return (
         <Panel panelId="village-actions" title="Village Actions" icon={Pickaxe}>
@@ -43,59 +62,67 @@ export function VillageActions() {
                     icon={Barrel}
                     variant="berries"
                 />
-                <VillageActionButton
-                    onClick={gnawWood}
-                    disabled={!canAffordGnaw}
-                    label="Gnaw Wood"
-                    subLabel={`+1 Wood (-${BERRIES_PER_WOOD} Berries)`}
-                    icon={TreePine}
-                    variant="wood"
-                />
-                <div className="rounded-xl border border-line bg-inset p-3">
-                    <button
-                        type="button"
+                {showGnaw && (
+                    <VillageActionButton
+                        onClick={gnawWood}
+                        disabled={!canAffordGnaw}
+                        label="Gnaw Wood"
+                        subLabel={`+1 Wood (-${BERRIES_PER_WOOD} Berries)`}
+                        icon={TreePine}
+                        variant="wood"
+                    />
+                )}
+                {showBatch && (
+                    <VillageActionButton
                         onClick={() => convertSurplus(batch)}
                         disabled={batch === 0}
-                        aria-describedby="wood-reserve"
-                        className="flex w-full flex-wrap items-center justify-between gap-1 rounded-lg bg-raised text-bark px-3 py-2 text-sm font-bold enabled:hover:bg-panel disabled:cursor-not-allowed disabled:bg-panel disabled:text-muted"
-                    >
-                        <span>Convert surplus</span>
-                        <span className="tabular-nums">+{batch} Wood</span>
-                    </button>
-                    <p id="wood-reserve" className="mt-2 text-xs leading-5 text-muted">
-                        {batch > 0
-                            ? `Spend ${batch * BERRIES_PER_WOOD} berries.`
-                            : `Requires ${reserve + BERRIES_PER_WOOD} berries.`}{' '}
-                        Keep at least {reserve} berries ({WOOD_RESERVE_DAYS} days).
-                    </p>
-                </div>
+                        label="Convert surplus"
+                        subLabel={batch > 0
+                            ? `+${batch} Wood · ${batch * BERRIES_PER_WOOD} Berries`
+                            : `Requires ${reserve + BERRIES_PER_WOOD} Berries`}
+                        tooltip={<>
+                            {batch > 0 ? `Spend ${batch * BERRIES_PER_WOOD} berries.` : `Requires ${reserve + BERRIES_PER_WOOD} berries.`}{' '}
+                            Keep at least {reserve} berries ({WOOD_RESERVE_DAYS} days).
+                        </>}
+                        icon={TreePine}
+                        variant="wood"
+                    />
+                )}
             </div>
 
-            <div className="mt-4 grid gap-2.5 border-t border-line pt-4">
-                <VillageActionButton
-                    onClick={buildBerryField}
-                    disabled={!canAffordField}
-                    label={`Berry Field (${berryFields})`}
-                    subLabel={`Cost: ${nextFieldCost} Berries`}
-                    benefit={`+${fieldYield.toFixed(2)} berries/day this season`}
-                    icon={Wheat}
-                    variant="field"
-                />
-                <VillageActionButton
-                    onClick={buildLodge}
-                    disabled={!canAffordLodge}
-                    label={`Lodge (${lodges})`}
-                    subLabel={`Cost: ${nextLodgeWoodCost} Wood`}
-                    benefit={`Room for ${LODGE_CAPACITY} more beavers`}
-                    icon={Home}
-                    variant="lodge"
-                >
-                    {lodges === 0 && (
-                        <span className="block mt-1 text-xs text-moss">Unlocks the Job Board and Workshop</span>
+            {(showField || showBuildingActions) && (
+                <div className="mt-4 grid gap-2.5 border-t border-line pt-4">
+                    {showField && (
+                        <VillageActionButton
+                            onClick={buildBerryField}
+                            disabled={!canAffordField}
+                            label="Berry Field"
+                            subLabel={`Cost: ${nextFieldCost} Berries`}
+                            tooltip={`Owned: ${berryFields} · +${fieldYield.toFixed(2)} berries/day this season`}
+                            icon={Wheat}
+                            variant="field"
+                        />
                     )}
-                    <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
-                </VillageActionButton>
-            </div>
+                    {showBuildingActions && (
+                        <VillageActionButton
+                            onClick={buildLodge}
+                            disabled={!canAffordLodge}
+                            label="Build Lodge"
+                            subLabel={`Cost: ${nextLodgeWoodCost} Wood`}
+                            tooltip={<>
+                                <span className="block">Owned: {lodges} · Adds {LODGE_CAPACITY} housing places</span>
+                                <span className="block">Total capacity after building: {(lodges + 1) * LODGE_CAPACITY}</span>
+                                {lodges === 0 && (
+                                    <span className="block mt-1 text-xs text-moss">Unlocks the Job Board and Workshop</span>
+                                )}
+                                <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
+                            </>}
+                            icon={Home}
+                            variant="lodge"
+                        />
+                    )}
+                </div>
+            )}
         </Panel>
     );
 }

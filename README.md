@@ -6,11 +6,11 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 [Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
-Only Village Actions starts expanded. Dev Controls’ **Reset All** restores this layout. Use the arrow beside a panel heading to collapse or expand it. Your browser remembers each choice after a reload.
+All available panels start expanded. Your Beavers appears while the colony has residents. The development-only Debug Panel sits in a full-width row below the header. Its **Reset All** restores this layout and clears discovered actions. Use the arrow beside a panel heading to collapse or expand it. Your browser remembers each choice after a reload.
 
 ## Your first colony
 
-1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.
+1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button first appears when you can afford a field, then stays visible with its next price. Its tooltip shows how many you own and the current season’s daily yield.
 2. Reinvest in fields before converting food. **Gnaw Wood** trades 100 berries for 1 wood. **Convert surplus** makes as much whole wood as possible in one click while keeping a food reserve. With 5,170 berries you can make 50 wood and keep 170 berries.
 3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. With free housing and enough food, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 eligible game days, with no guaranteed deadline.
 4. Once a beaver arrives, use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
@@ -19,11 +19,11 @@ Only Village Actions starts expanded. Dev Controls’ **Reset All** restores thi
 
 The first lodge opens a choice. Spend 25 wood on a permanent **Workshop** to double each Wood Gnawer’s output to 0.36 wood per day, or save for another lodge. With two workers the extra wood covers the cost in about 69 days. Berry conversions are unchanged. Loose resources have no storage cap.
 
-After building the Workshop, move an unemployed beaver to **Mud Digger**. Each digger gathers 1.25 mud per day. Use **Protect Field** to spend 2.5 mud on a permanent earthen bank. A protected field produces 6.30 berries per winter day instead of 3.15. Other seasons are unchanged. The header shows Mud after Wood from the start, including any balance from an older save.
+After building the Workshop, move an unemployed beaver to **Mud Digger**. Each digger gathers 1.25 mud per day. Use **Protect Field** to spend 2.5 mud on a permanent earthen bank. A protected field produces 6.30 berries per winter day instead of 3.15. Other seasons are unchanged. The header shows Wood and Mud only while their balances are positive, including balances from older saves. Population appears after housing is built or a beaver arrives.
 
-**Winter forecast.** Statistics uses current residents. Lodge assumes every place is filled immediately after purchase. Both compare winter needs with existing stocks and ignore purchases and harvests before winter.
+**Winter planning.** The Build Lodge tooltip labels how many lodges you own and the total housing capacity after purchase. Its food comparison assumes full housing and shows daily winter demand, field output and the shortfall or surplus. It stays independent of the current date and berry stocks. Statistics inside the development-only Debug Panel forecasts the current residents against existing stocks.
 
-The first Lodge and Workshop buttons describe their unlocks even while you are saving up.
+Berry Field, Gnaw Wood and Convert surplus first appear when affordable. Discovered actions stay visible with their costs and become disabled when resources are insufficient. Discoveries are saved with the colony and cleared by Reset All. Obtaining wood introduces Lodge. Hover or focus a Village Actions button for extra information, including housing unlocks, winter planning and the food reserve. Disabled actions can also be focused to read their tooltips. Escape dismisses them. The first Workshop button describes its unlocks.
 
 The field comparison uses your current mud balance. Starting from zero, two days spent digging instead of gnawing cost 0.72 wood. A new field also grows food outside winter.
 
@@ -42,7 +42,7 @@ After the survey, assign **Researchers** for 1.25 Science per worker per day. Ea
 
 ## Converting surplus berries
 
-A leading `<` means the displayed balance rounds up to a whole unit you cannot spend yet. The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.
+A leading `<` means the displayed balance rounds up to a whole unit you cannot spend yet. The batch button shows the wood gained and berries spent. Its tooltip explains the minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.
 
 | Housing | Protected berries | Minimum berries for a batch | Wood from 1,000 berries | Berries left |
 | --- | ---: | ---: | ---: | ---: |
@@ -61,7 +61,7 @@ A game day takes ten ticks (about one second at normal speed). The year starts i
 | Six fields | 18.90 | 56.70 | 37.80 | 37.80 |
 | Six fields after feeding two beavers | +1.90 | +39.70 | +20.80 | +20.80 |
 
-Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. An amber message means you are using reserves. A red warning shows the share of a full ration each beaver will receive next tick and the expected health loss. A green message shows when injured beavers can recover. Plan for six ordinary fields per full lodge in winter. Four residents need 34 berries a day. Twelve ordinary fields or six protected fields supply 37.8.
+Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** inside the development-only Debug Panel shows the current season’s daily balance before purchases. An amber message means you are using reserves. A red warning shows the share of a full ration each beaver will receive next tick and the expected health loss. A green message shows when injured beavers can recover. Plan for six ordinary fields per full lodge in winter. Four residents need 34 berries a day. Twelve ordinary fields or six protected fields supply 37.8.
 
 After each harvest, the colony shares available berries equally, regardless of job or list order. A full ration is 0.85 berries per beaver per tick. Extra berries stay in storage. If food runs short, each beaver loses 0.5 health multiplied by the fraction of the ration missing.
 
@@ -91,7 +91,7 @@ Use Node.js 24 and npm. From a fresh checkout, run `npm ci` and `npm run dev`. O
 
 | I want to… | Guide |
 | --- | --- |
-| Make a change or use Dev Controls | [Development](docs/development.md) |
+| Make a change or use the Debug Panel | [Development](docs/development.md) |
 | Run Chrome checks or observe a new player | [Browser tests](docs/browser-tests.md) · [Player journeys](docs/journeys/README.md) |
 | Understand prices and unlocks | [Balance and playtests](docs/balance.md) |
 | Change typography, colors or graphics | [Riverbank design](docs/design.md) |

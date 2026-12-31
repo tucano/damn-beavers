@@ -2,6 +2,14 @@
 
 See the [roadmap](../ROADMAP.md) for experiments and future work.
 
+## 0.2.3 — progressive interface and Debug Panel
+
+Reveal Village Actions when their requirements are first met, then retain disabled controls with their costs. Remember discoveries in colony saves and clear them on Reset All. Show Wood and Mud in the header only with positive balances.
+
+Start all available panels expanded and preserve saved collapse choices. Hide Your Beavers while the colony is empty. Put the development-only Debug Panel in a full-width row below the header, with embedded Statistics and a collapsible, scrollable Game Constants table. Keep Activity Log scrollable.
+
+Keep Village Actions buttons compact and put extra details in tooltips available on hover or keyboard focus. Label owned lodges and housing capacity explicitly in the Lodge tooltip. Replace the Lodge countdown forecast with a stable daily winter food comparison for full housing.
+
 ## 0.2.2 — collapsible panels
 
 Each panel can be collapsed independently. Only Village Actions starts expanded. Reloading restores your choices, and Reset All restores the initial layout.

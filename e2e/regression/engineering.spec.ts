@@ -11,7 +11,8 @@ async function fundSurvey(game: Game, remainingWood = '0.00') {
   await game.advanceDays(2);
   await game.button(/^Unassign all Mud Diggers$/).click();
   await survey.click();
-  await expect(game.stat('wood')).toHaveText(remainingWood);
+  if (remainingWood === '0.00') await expect(game.stat('wood')).toHaveCount(0);
+  else await expect(game.stat('wood')).toHaveText(remainingWood);
   await game.button(/^Assign all Surveyors$/).click();
 }
 
@@ -49,7 +50,9 @@ test.describe('research after surveying', () => {
     await expect(game.button(/Gnaw Wood/)).toBeDisabled();
     await page.reload();
     await expect(page.getByText(/Food Store · 198.50/)).toBeVisible();
-    await expect(page.getByText('+37.80 − 17.00')).toBeVisible();
+    if (test.info().project.name === 'development') {
+      await expect(page.getByText('+37.80 − 17.00')).toBeVisible();
+    }
     await game.advanceDays(1);
     await expect(game.stat('berry')).toHaveText('20.80');
     await game.button(/Withdraw all/).click();

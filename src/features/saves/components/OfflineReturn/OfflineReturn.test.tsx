@@ -7,7 +7,7 @@ import { useProjectStore } from '@/store/useProjectStore';
 import { OfflineReturn } from './OfflineReturn';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['welcome-back'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 it('shows combined food stocks and lets the player skip catch-up', () => {

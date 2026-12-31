@@ -1,8 +1,6 @@
-import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { useProjectStore } from '@/store/useProjectStore';
-import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
@@ -34,7 +32,8 @@ export function Statistics() {
     const totalCapacity = lodges * LODGE_CAPACITY;
 
     return (
-        <Panel panelId="statistics" title="Statistics" icon={Settings2}>
+        <section aria-label="Statistics">
+            <h3 className="mb-2 font-display text-lg font-semibold">Statistics</h3>
             <div>
                 <div className="stat-row">
                     <span className="text-muted text-sm">Population</span>
@@ -111,6 +110,6 @@ export function Statistics() {
                     </span>
                 </div>
             </div>
-        </Panel>
+        </section>
     );
 }

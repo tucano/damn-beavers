@@ -26,9 +26,9 @@ The **Riverbank** theme draws its forest greens, cream lettering and warm wood t
 
 ## Layout and feedback
 
-On phones, **Village Actions** appears first. From 768 px, colony details and actions sit side by side above statistics and the activity log. From 1024 px, actions occupy the wider center column, with colony details on the left and the log on the right.
+In development, **Debug Panel** occupies a full-width row below the header and contains Statistics and a collapsible, scrollable Game Constants table. Below that row, phones show **Village Actions** first. From 768 px, colony details and actions sit side by side above the activity log. From 1024 px, actions occupy the wider center column, with colony details on the left and the log on the right.
 
-**Gather Berries** has a solid gold background. **Gnaw Wood**, **Berry Field** and **Lodge** gain a colored border when you can afford them. Costs and benefits stay visible while the buttons are disabled. A gold outline marks keyboard focus.
+**Gather Berries** has a solid gold background. **Gnaw Wood**, **Berry Field** and **Lodge** gain a colored border when you can afford them. Berry Field, Gnaw Wood and Convert surplus appear when first affordable, then stay visible with their costs while disabled. Obtaining wood introduces Lodge. Village Actions keeps the name, price and immediate result on each button. Tooltips hold yields, owned buildings, unlocks, food reserves and winter housing comparisons. Hover or keyboard focus reveals them, including on disabled actions. Escape dismisses them. Wood and Mud header counters appear only with positive balances. All available panels start expanded, and the browser remembers collapse choices. Your Beavers appears only while residents are present. Activity Log has its own vertical scroll area. A gold outline marks keyboard focus.
 
 Edit the [Tailwind theme](../tailwind.config.js) for colors and font stacks, [shared styles](../src/styles/globals.css) for typography and control states, and [Home](../src/pages/Home/Home.tsx) for the responsive grid.
 

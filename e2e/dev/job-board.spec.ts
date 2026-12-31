@@ -2,13 +2,29 @@ import { test, expect } from '../fixtures/game.fixture';
 
 test('housing bypass keeps jobs locked until construction and controls support keyboards', async ({ game, page }) => {
   await game.button(/^Pause$/).click();
-  await expect(page.getByTestId('mud-count-header')).toHaveText('0.00');
+  await expect(page.getByRole('heading', { name: 'Your Beavers' })).toHaveCount(0);
+  await expect(page.getByTestId('mud-count-header')).toHaveCount(0);
   for (let i = 0; i < 10; i++) await game.button(/^\+ Beaver$/).click();
   await expect(game.stat('beaver')).toHaveText('10');
   for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
   await expect(game.jobs).toHaveCount(0);
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
+  const controlsPanel = page.getByRole('heading', { name: 'Debug Panel' }).locator('..').locator('..');
+  expect(await controlsPanel.evaluate(element => element.parentElement?.tagName === 'MAIN'
+    && element.parentElement.firstElementChild === element)).toBe(true);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const panel = await controlsPanel.boundingBox();
+    const actions = await page.getByRole('heading', { name: 'Village Actions' }).locator('..').locator('..').boundingBox();
+    expect(panel).not.toBeNull();
+    expect(actions).not.toBeNull();
+    expect(panel!.y + panel!.height).toBeLessThan(actions!.y);
+    expect(panel!.width).toBeGreaterThanOrEqual(actions!.width);
+  }
+  await expect(page.getByRole('heading', { name: 'Your Beavers' })).toBeVisible();
+  await expect(game.button(/^Collapse Job Board$/)).toBeVisible();
+  await expect(game.button(/^Collapse Riverbank Projects$/)).toBeVisible();
   await game.button(/^Assign 5 Wood Gnawers$/).click();
   const board = page.getByRole('group', { name: 'Wood Gnawer' });
   const controls = board.getByRole('button');
@@ -35,4 +51,16 @@ test('housing bypass keeps jobs locked until construction and controls support k
     await game.button(/^Unassign 5 Wood Gnawers$/).click();
     await expect(board).toContainText('+0.90 Wood / day');
   }
+});
+
+test('Game Constants opens a bounded scrollable table inside Debug Panel', async ({ game, page }) => {
+  await expect(game.button(/^Collapse Debug Panel$/)).toBeVisible();
+  const table = page.getByRole('table', { name: 'Game Constants' });
+  await expect(table).toBeHidden();
+  await page.getByText('Game Constants', { exact: true }).click();
+  await expect(table).toBeVisible();
+  const region = page.getByRole('region', { name: 'Game Constants' });
+  expect(await region.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await page.getByText('Game Constants', { exact: true }).click();
+  await expect(table).toBeHidden();
 });

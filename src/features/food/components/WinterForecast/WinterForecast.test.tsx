@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -12,7 +12,27 @@ it('counts stored food toward the final winter day for projected residents', () 
   useBerryFieldStore.setState({ berryFields: 0 });
   useBerryStore.setState({ berries: 1 });
   useProjectStore.setState({ stored: 7.5 });
-  render(<WinterForecast population={1} preview />);
-  expect(screen.getByText(/If full after purchase/)).toHaveTextContent('Winter left · 1 day');
+  render(<WinterForecast population={1} />);
+  expect(screen.getByText(/Current residents/)).toHaveTextContent('Winter left · 1 day');
   expect(screen.getByText(/8.50 berries needed/)).toHaveTextContent('covered by stocks');
+});
+
+it('keeps the hypothetical housing comparison stable as time and stocks change', () => {
+  useBerryFieldStore.setState({ berryFields: 1 });
+  useProjectStore.setState({ protectedFields: 0, irrigation: false, stored: 0 });
+  useTimeStore.setState({ ticks: 696 });
+  useBerryStore.setState({ berries: 105.8 });
+  const { container } = render(<WinterForecast population={2} preview />);
+  expect(screen.getByText(/If all 2 housing places are filled/)).toBeVisible();
+  expect(screen.getByText(/Winter food needed/)).toHaveTextContent('17.00 berries/day · Fields produce: 3.15/day');
+  expect(screen.getByText(/Daily shortfall/)).toHaveTextContent('13.85 berries');
+  const before = container.textContent;
+  act(() => {
+    useTimeStore.setState({ ticks: 1000 });
+    useBerryStore.setState({ berries: 500 });
+    useProjectStore.setState({ stored: 100 });
+  });
+  expect(container.textContent).toBe(before);
+  act(() => useBerryFieldStore.setState({ berryFields: 6 }));
+  expect(screen.getByText(/Daily surplus/)).toHaveTextContent('1.90 berries');
 });

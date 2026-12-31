@@ -5,7 +5,7 @@ import { BeaverList } from './BeaverList';
 import { useBeaverStore } from '@/store/useBeaverStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['your-beavers'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons

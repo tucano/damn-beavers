@@ -5,7 +5,7 @@ import { useLogStore } from '@/store/useLogStore';
 import { ActivityLog } from './ActivityLog';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['activity-log'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 it('replaces the empty message and lists the newest activity first', () => {

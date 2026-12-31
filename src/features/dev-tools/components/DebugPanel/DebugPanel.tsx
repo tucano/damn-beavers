@@ -1,3 +1,5 @@
+import { useProgressionStore } from '@/store/useProgressionStore';
+import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
 import { resetPanelPreferences } from '@/store/panelPreferences';
 import { Panel } from '@/components/common/Panel/Panel';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -12,7 +14,7 @@ import { useLodgeStore } from '@/store/useLodgeStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import * as gameConstants from '@/config/game';
 
-export function DevControls() {
+export function DebugPanel() {
     const addBeavers = useBeaverStore(state => state.addBeavers);
     const increaseBerries = useBerryStore(state => state.increaseBerries);
     const increaseWood = useWoodStore(state => state.increaseWood);
@@ -40,6 +42,7 @@ export function DevControls() {
         useTimeStore.getState().reset();
         useLodgeStore.getState().reset();
         useBerryFieldStore.getState().reset();
+        useProgressionStore.getState().reset();
         addLog('Welcome to your new colony, Overseer.', 'info');
         addLog('System initialized.', 'info');
     };
@@ -51,8 +54,9 @@ export function DevControls() {
     };
 
     return (
-        <Panel panelId="dev-controls" title="Dev Controls" icon={Settings2}>
+        <Panel panelId="debug-panel" title="Debug Panel" icon={Settings2}>
             <div className="space-y-4">
+                <Statistics />
                 <div>
                     <div className="flex flex-wrap gap-2">
                         <button
@@ -112,11 +116,11 @@ export function DevControls() {
                     </p>
                 </fieldset>
 
-                <div>
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">Game Constants</h3>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs text-muted">
-                            <thead className="bg-raised uppercase text-muted">
+                <details>
+                    <summary className="cursor-pointer rounded-lg py-2 text-sm font-semibold text-muted">Game Constants</summary>
+                    <div className="max-h-64 overflow-auto rounded-lg border border-line" role="region" aria-label="Game Constants" tabIndex={0}>
+                        <table className="w-full text-left text-xs text-muted" aria-label="Game Constants">
+                            <thead className="sticky top-0 bg-raised uppercase text-muted">
                                 <tr>
                                     <th className="px-3 py-2">Name</th>
                                     <th className="px-3 py-2">Value</th>
@@ -132,7 +136,7 @@ export function DevControls() {
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </details>
             </div>
         </Panel>
     );

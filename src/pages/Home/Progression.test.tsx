@@ -1,3 +1,4 @@
+import { useProgressionStore } from '@/store/useProgressionStore';
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { beforeEach, expect, it } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
@@ -12,7 +13,8 @@ import { useWoodStore } from '@/store/useWoodStore';
 import Home from './Home';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['job-board', 'statistics', 'riverbank-projects', 'your-beavers', 'welcome-back'] });
+  useProgressionStore.getState().reset();
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 beforeEach(() => {

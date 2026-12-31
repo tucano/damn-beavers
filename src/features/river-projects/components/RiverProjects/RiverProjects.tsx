@@ -29,10 +29,12 @@ export function RiverProjects() {
             <span className="text-bark">Mud {formatBalance(mud)}</span>
             <span>Protected fields {protectedFields}/{fields}</span>
           </div>
-          <VillageActionButton label="Protect Field" icon={Shield} variant="field"
-            subLabel={`Cost: ${FIELD_PROTECTION_COST} Mud · Permanent`} onClick={protectField}
-            disabled={fields <= protectedFields || mud < FIELD_PROTECTION_COST}
-            benefit={`+${winterGain.toFixed(2)} berries per winter day`} />
+          {fields > 0 && (
+            <VillageActionButton label="Protect Field" icon={Shield} variant="field"
+              subLabel={`Cost: ${FIELD_PROTECTION_COST} Mud · Permanent`} onClick={protectField}
+              disabled={fields <= protectedFields || mud < FIELD_PROTECTION_COST}
+              benefit={`+${winterGain.toFixed(2)} berries per winter day`} />
+          )}
           {fields > protectedFields && (
             <div className="space-y-1 rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
               <p>Plant for {berryFieldCost(fields)} berries · +{winterField.toFixed(2)}/day in winter and harvests all year.</p>

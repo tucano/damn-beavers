@@ -8,7 +8,7 @@ export function ActivityLog() {
 
     return (
         <Panel panelId="activity-log" title="Activity Log" icon={ScrollText}>
-            <div className="max-h-[28rem] space-y-2 overflow-y-auto rounded-lg bg-inset p-3 text-sm">
+            <div role="region" aria-label="Activity messages" tabIndex={0} className="max-h-[28rem] space-y-2 overflow-y-auto rounded-lg bg-inset p-3 text-sm">
                 {logs.length === 0 ? (
                     <p className="text-muted italic">No activity yet...</p>
                 ) : (

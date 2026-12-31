@@ -1,3 +1,4 @@
+import { useProgressionStore } from '@/store/useProgressionStore';
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
@@ -13,7 +14,8 @@ import Home from './Home';
 import { useBerryStore } from '@/store/useBerryStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['job-board', 'statistics', 'activity-log', 'riverbank-projects', 'your-beavers', 'dev-controls'] });
+  useProgressionStore.getState().reset();
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons
@@ -83,15 +85,16 @@ describe('Home Component', () => {
         it('finishes the winter harvest before showing the spring field yield', () => {
             useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: WINTER_DAYS * TICKS_PER_DAY - 1 });
             useBerryFieldStore.setState({ berryFields: 2 });
+            useBerryStore.setState({ berries: 20 });
             render(<Home />);
             const field = screen.getByRole('button', { name: /Berry Field/ });
-            expect(field).toHaveTextContent('+3.15 berries/day');
+            expect(field).toHaveAccessibleDescription(/3.15 berries\/day/);
             advanceTicks(1);
             expect(screen.getByText('Year 1 - Spring - Day 1')).toBeVisible();
-            expect(field).toHaveTextContent('+9.45 berries/day');
-            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.63$/);
+            expect(field).toHaveAccessibleDescription(/9.45 berries\/day/);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^20\.63$/);
             advanceTicks(1);
-            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^2\.52$/);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^22\.52$/);
         });
 
         it('logs an arrival and starts wood production after assignment', () => {
@@ -108,7 +111,7 @@ describe('Home Component', () => {
             expect(screen.getByText(/A new beaver has joined the colony/)).toBeVisible();
             expect(screen.getByTestId('beaver-count-header')).toHaveTextContent(/^1$/);
             expect(assign).toBeEnabled();
-            expect(screen.getByTestId('wood-count-header')).toHaveTextContent(/^0\.00$/);
+            expect(screen.queryByTestId('wood-count-header')).not.toBeInTheDocument();
             fireEvent.click(assign);
             advanceTicks(TICKS_PER_DAY);
             expect(screen.getByTestId('wood-count-header')).toHaveTextContent(/^0\.18$/);
@@ -121,9 +124,9 @@ describe('Home Component', () => {
         render(<Home />);
         expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
         const lodge = screen.getByRole('button', { name: /Lodge/ });
-        expect(lodge).toHaveTextContent('Unlocks the Job Board and Workshop');
+        expect(lodge).toHaveAccessibleDescription(/Unlocks the Job Board and Workshop/);
         fireEvent.click(lodge);
-        expect(lodge).not.toHaveTextContent('Unlocks');
+        expect(lodge).not.toHaveAccessibleDescription(/Unlocks/);
         expect(screen.getByRole('button', { name: /Build Workshop/ })).toHaveTextContent('Unlocks Mud Diggers');
         expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' })).toBeDisabled();
@@ -165,7 +168,8 @@ describe('Home Component', () => {
         ]);
     });
 
-    it('shows a wood icon in the Gnaw Wood action', () => {
+    it('shows a wood icon when conversion is affordable', () => {
+        useBerryStore.setState({ berries: 100 });
         render(<Home />);
         const action = screen.getByRole('button', { name: /Gnaw Wood/ });
         expect(within(action).getByTestId('tree-pine-icon')).toBeInTheDocument();
@@ -201,18 +205,36 @@ describe('Home Component', () => {
         expect(screen.getByTestId('berry-count-header')).toHaveTextContent('2');
     });
 
-    it('renders DevControls when in development mode', () => {
+    it('renders DebugPanel in its own row directly below AppBar in development mode', () => {
+        useLodgeStore.setState({ lodges: 1 });
+        useBeaverStore.getState().addBeavers(1);
         // In Vitest, import.meta.env.DEV is true by default
         render(<Home />);
-        const controls = screen.getByRole('heading', { name: 'Dev Controls' }).closest('section');
-        const beavers = screen.getByRole('heading', { name: 'Your Beavers' }).closest('section');
-        expect(controls?.nextElementSibling).toBe(beavers);
+        const controls = screen.getByRole('heading', { name: 'Debug Panel' }).closest('section');
+        const main = screen.getByRole('main');
+        expect(main.firstElementChild).toBe(controls);
+        expect(main.previousElementSibling).toBe(screen.getByRole('banner'));
+        expect(controls?.nextElementSibling).toContainElement(
+            screen.getByRole('heading', { name: 'Your Beavers' }),
+        );
     });
 
-    it('does not render DevControls when not in development mode', () => {
+    it('does not render DebugPanel when not in development mode', () => {
         vi.stubEnv('DEV', false);
         render(<Home />);
-        expect(screen.queryByText(/Dev Controls/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Debug Panel/i)).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Statistics' })).not.toBeInTheDocument();
         vi.unstubAllEnvs();
     });
+});
+
+it('shows Your Beavers only while the colony has residents', () => {
+    useTimeStore.getState().setPaused(true);
+    useBeaverStore.getState().reset();
+    render(<Home />);
+    expect(screen.queryByRole('heading', { name: 'Your Beavers' })).not.toBeInTheDocument();
+    act(() => useBeaverStore.getState().addBeavers(1));
+    expect(screen.getByRole('heading', { name: 'Your Beavers' })).toBeVisible();
+    act(() => useBeaverStore.getState().reset());
+    expect(screen.queryByRole('heading', { name: 'Your Beavers' })).not.toBeInTheDocument();
 });

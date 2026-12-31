@@ -1,7 +1,7 @@
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { DevControls } from './DevControls';
+import { DebugPanel } from './DebugPanel';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
@@ -13,7 +13,7 @@ import { useLodgeStore } from '@/store/useLodgeStore';
 import { useLogStore } from '@/store/useLogStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['dev-controls'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons
@@ -21,7 +21,7 @@ vi.mock('lucide-react', () => ({
     Settings2: () => <div data-testid="settings-icon" />,
 }));
 
-describe('DevControls Component', () => {
+describe('DebugPanel Component', () => {
     afterEach(() => { vi.restoreAllMocks(); });
 
     beforeEach(() => {
@@ -36,14 +36,14 @@ describe('DevControls Component', () => {
     });
 
     it('renders all buttons', () => {
-        render(<DevControls />);
+        render(<DebugPanel />);
         expect(screen.getByRole('button', { name: /\+ Beaver/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /\+10 Wood/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Reset All/i })).toBeInTheDocument();
     });
 
     it('adds beavers when "+ Beaver" button is clicked', () => {
-        render(<DevControls />);
+        render(<DebugPanel />);
         const button = screen.getByRole('button', { name: /\+ Beaver/i });
         fireEvent.click(button);
         expect(button).toHaveAccessibleDescription(/ignores housing capacity/i);
@@ -52,7 +52,7 @@ describe('DevControls Component', () => {
     });
 
     it('adds wood when "+10 Wood" button is clicked', () => {
-        render(<DevControls />);
+        render(<DebugPanel />);
         const button = screen.getByRole('button', { name: /\+10 Wood/i });
         fireEvent.click(button);
         expect(useWoodStore.getState().wood).toBe(10);
@@ -60,7 +60,7 @@ describe('DevControls Component', () => {
 
     it('hides the unused mud action even for a saved balance', () => {
         useMudStore.setState({ mud: 10 });
-        render(<DevControls />);
+        render(<DebugPanel />);
         expect(screen.queryByRole('button', { name: /mud/i })).not.toBeInTheDocument();
         expect(useMudStore.getState().mud).toBe(10);
     });
@@ -76,7 +76,7 @@ describe('DevControls Component', () => {
         useMudStore.setState({ mud: 10 });
         useBerryFieldStore.setState({ berryFields: 5 });
 
-        render(<DevControls />);
+        render(<DebugPanel />);
         const button = screen.getByRole('button', { name: /Reset All/i });
         fireEvent.click(button);
 
@@ -100,7 +100,7 @@ describe('DevControls Component', () => {
         const stores = [useTimeStore, useBeaverStore, useBerryStore, useWoodStore,
             useMudStore, useLodgeStore, useBerryFieldStore, useLogStore];
         const before = stores.map(store => store.getState());
-        render(<DevControls />);
+        render(<DebugPanel />);
         fireEvent.click(screen.getByRole('button', { name: label }));
         expect(confirm).toHaveBeenCalledOnce();
         stores.forEach((store, index) => expect(store.getState()).toBe(before[index]));
@@ -114,7 +114,7 @@ describe('DevControls Component', () => {
         useBerryStore.setState({ berries: 80 });
         useLodgeStore.setState({ lodges: 2 });
         useLogStore.getState().addLog('Old entry');
-        render(<DevControls />);
+        render(<DebugPanel />);
         fireEvent.click(screen.getByRole('button', { name: 'Reset Time' }));
         expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused, timeMultiplier: 100 });
         expect(useBeaverStore.getState().beavers).toEqual([{ ...worker, birthday: 0 }]);
@@ -124,11 +124,21 @@ describe('DevControls Component', () => {
     });
 
     it('renders the game constants table', () => {
-        render(<DevControls />);
-        expect(screen.getByText('Game Constants')).toBeInTheDocument();
+        render(<DebugPanel />);
+        expect(screen.getByRole('table')).not.toBeVisible();
+        fireEvent.click(screen.getByText('Game Constants'));
+        expect(screen.getByRole('table', { name: 'Game Constants' })).toBeVisible();
         expect(screen.getByText('TICKS_PER_DAY')).toBeInTheDocument();
         expect(screen.getAllByText('10').length).toBeGreaterThan(0); // Value for TICKS_PER_DAY and others
         expect(screen.getByText('BERRY_CONSUMPTION_PER_TICK')).toBeInTheDocument();
         expect(screen.getByText('0.85')).toBeInTheDocument();
     });
+});
+
+it('contains Statistics inside the Debug Panel without a separate collapse control', () => {
+    render(<DebugPanel />);
+    const statistics = screen.getByRole('region', { name: 'Statistics' });
+    const panel = screen.getByRole('heading', { name: 'Debug Panel' }).closest('.game-panel');
+    expect(panel).toContainElement(statistics);
+    expect(screen.queryByRole('button', { name: /Collapse Statistics/ })).not.toBeInTheDocument();
 });

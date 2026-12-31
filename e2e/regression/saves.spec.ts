@@ -50,7 +50,7 @@ test('recover a damaged roster and offer its original record for download', asyn
   await page.getByText(/Recovered your colony/).waitFor();
   const link = await page.getByText('Download original records').getAttribute('href');
   expect(JSON.parse(decodeURIComponent(link!.split(',')[1]))['beaver-storage']).toBe(raw);
-  await expect(page.getByTestId('beaver-count-header')).toHaveText('0');
+  await expect(page.getByTestId('beaver-count-header')).toHaveCount(0);
   await expect(page.getByTestId('berry-count-header')).toHaveText('3.00');
   await page.getByTitle('Resume').click();
   await page.getByTitle('Pause').waitFor();

@@ -1,3 +1,4 @@
+import { useLodgeStore } from '@/store/useLodgeStore';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
 import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
@@ -31,6 +32,7 @@ function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
 }
 
 export function AppBar() {
+    const lodges = useLodgeStore(state => state.lodges);
     const berries = useBerryStore(state => state.berries);
     const population = useBeaverStore(state => state.beavers.length);
     const mud = useMudStore(state => state.mud);
@@ -66,10 +68,10 @@ export function AppBar() {
                         {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
                     </button>
                 </div>
-                <dl className="col-span-2 grid grid-cols-4 gap-1.5 sm:gap-2 lg:col-span-1">
-                    <Resource id="beaver" label="Beavers" value={population} color="text-gold" icon={Home} />
-                    <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />
-                    <Resource id="mud" label="Mud" value={formatBalance(mud)} color="text-river" icon={Layers} />
+                <dl className="col-span-2 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-1.5 sm:gap-2 lg:col-span-1">
+                    {(lodges > 0 || population > 0) && <Resource id="beaver" label="Beavers" value={population} color="text-gold" icon={Home} />}
+                    {wood > 0 && <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />}
+                    {mud > 0 && <Resource id="mud" label="Mud" value={formatBalance(mud)} color="text-river" icon={Layers} />}
                     <Resource id="berry" label="Berries" value={formatBalance(berries)} color="text-moss" icon={Leaf} />
                 </dl>
             </div>

@@ -26,7 +26,11 @@ function createGame(page: Page) {
   const button = (name: RegExp) => page.getByRole('button', { name });
   return {
     button,
-    stat: (resource: string) => page.getByTestId(resource + '-count-stats'),
+    stat: (resource: string) => page.getByTestId(resource + '-count-header'),
+    async balance(resource: string) {
+      const counter = page.getByTestId(resource + '-count-header');
+      return await counter.count() ? Number((await counter.innerText()).replace('<', '')) : 0;
+    },
     jobs: page.getByRole('heading', { name: 'Job Board' }),
     async gather(count: number) {
       for (let i = 0; i < count; i++) await button(/Gather Berries/).click();
@@ -37,20 +41,16 @@ function createGame(page: Page) {
 
 export type Game = ReturnType<typeof createGame>;
 
-export const test = base.extend<{ game: Game; colony: Colony | undefined; expandedLayout: boolean }>({
-  expandedLayout: [true, { option: true }],
+export const test = base.extend<{ game: Game; colony: Colony | undefined }>({
   colony: [undefined, { option: true }],
   // Seed the context once so a reload always reads the game's own save.
-  storageState: async ({ baseURL, colony, expandedLayout }, provide) => {
+  storageState: async ({ baseURL, colony }, provide) => {
     await provide({
       cookies: [],
       origins: [{
         origin: new URL(baseURL!).origin,
         localStorage: [
           ...(colony ? [{ name: saveKey, value: snapshot(colony) }] : []),
-          ...(expandedLayout ? [{ name: 'damn-beavers:panel-preferences', value: JSON.stringify([
-            'dev-controls', 'activity-log', 'your-beavers', 'statistics', 'riverbank-projects', 'job-board', 'welcome-back',
-          ]) }] : []),
         ],
       }],
     });
@@ -67,7 +67,7 @@ export const test = base.extend<{ game: Game; colony: Colony | undefined; expand
     await page.goto('./');
     const game = createGame(page);
     await expect(game.button(/Gather Berries/)).toBeVisible();
-    await expect(page.getByText('Dev Controls')).toHaveCount(info.project.name === 'development' ? 1 : 0);
+    await expect(page.getByText('Debug Panel')).toHaveCount(info.project.name === 'development' ? 1 : 0);
     await provide(game);
   },
 });

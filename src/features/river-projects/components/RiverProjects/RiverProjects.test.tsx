@@ -8,7 +8,7 @@ import { WORKSHOP_COST } from '@/config/game';
 import { RiverProjects } from './RiverProjects';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['riverbank-projects'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 it('unlocks field protection and surveying with the first workshop', () => {
@@ -17,7 +17,7 @@ it('unlocks field protection and surveying with the first workshop', () => {
   useWoodStore.setState({ wood: WORKSHOP_COST });
   render(<RiverProjects />);
   fireEvent.click(screen.getByRole('button', { name: /Build Workshop/ }));
-  expect(screen.getByRole('button', { name: /Protect Field/ })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /Protect Field/ })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Survey Riverbank/ })).toBeDisabled();
   expect(useWoodStore.getState().wood).toBe(0);
 });

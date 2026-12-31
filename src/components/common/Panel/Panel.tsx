@@ -11,9 +11,7 @@ interface PanelProps {
 }
 
 export function Panel({ panelId, title, icon: Icon, heading: Heading = 'h2', children }: PanelProps) {
-  const defaultExpanded = panelId === 'village-actions';
-  const overridden = usePanelPreferences(state => state.overrides.includes(panelId));
-  const expanded = overridden ? !defaultExpanded : defaultExpanded;
+  const expanded = usePanelPreferences(state => !state.overrides.includes(panelId));
   const contentId = useId();
   const action = expanded ? 'Collapse' : 'Expand';
 

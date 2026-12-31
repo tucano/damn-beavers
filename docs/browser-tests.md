@@ -10,7 +10,7 @@ Run `npm run test:e2e -- --list` to see the individual cases without launching C
 | --- | --- |
 | `npm run test:e2e` | Both projects |
 | `npm run test:e2e -- --project=production` | Player journeys, economy and shared regressions |
-| `npm run test:e2e -- --project=development` | Dev Controls and shared regressions |
+| `npm run test:e2e -- --project=development` | Debug Panel and shared regressions |
 | `npm run test:e2e -- e2e/regression/saves.spec.ts` | Tab ownership, damaged records, quota and storage permissions in both builds |
 | `npm run test:e2e:smoke` | J01, J02, J03 and J05 |
 | `npm run test:e2e -- --grep J04` | Full winter only |

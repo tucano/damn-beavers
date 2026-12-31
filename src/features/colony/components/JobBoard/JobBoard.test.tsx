@@ -5,7 +5,7 @@ import { useBeaverStore } from '@/store/useBeaverStore';
 import { describe, it, expect, beforeEach } from 'vitest';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: ['job-board'] });
+  usePanelPreferences.setState({ overrides: [] });
 });
 
 describe('JobBoard', () => {

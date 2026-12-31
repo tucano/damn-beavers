@@ -17,12 +17,12 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   const resume = game.button(/^Resume$/);
   await expect(game.jobs).toHaveCount(0);
   await expect(mud).toHaveText('37.00');
-  await expect(page.getByText('+3.15 berries/day this season')).toBeVisible();
-  await expect(page.getByText('Room for 2 more beavers')).toBeVisible();
+  await expect(game.button(/Berry Field/)).toHaveCount(0);
+  await expect(game.button(/Lodge/)).toHaveCount(0);
   await pause.click();
   await game.gather(80);
   for (let i = 0; i < 6; i++) await game.button(/Berry Field/).click();
-  await expect(game.stat('berry-field')).toHaveText('6');
+  await expect(game.button(/Berry Field/)).toBeDisabled();
   await expect(game.stat('berry')).toHaveText('1.00');
   await resume.click();
   await game.advanceDays(200);
@@ -47,7 +47,7 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await expect(assign).toBeDisabled();
   await expect(mud).toHaveText('37.00');
   await expect(game.stat('wood')).toHaveText('23.00');
-  await expect(game.stat('lodge')).toHaveText('1');
+  await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 1/);
 
   await resume.click();
   await page.evaluate(() => { Math.random = () => 0; });
@@ -66,7 +66,7 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await game.advanceDays(2);
   await expect(game.stat('berry')).toHaveText(berries);
   await expect(game.stat('wood')).toHaveText('23.18');
-  await expect(game.stat('lodge')).toHaveText('1');
+  await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 1/);
   await expect(game.jobs).toBeVisible();
   await expect(mud).toHaveText('37.00');
   await expect(game.button(/^Unassign 1 Wood Gnawer$/)).toBeEnabled();
