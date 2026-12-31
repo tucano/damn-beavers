@@ -3,25 +3,25 @@ import { getLogTypeColor } from './logHelper';
 
 describe('logHelper', () => {
     describe('getLogTypeColor', () => {
-        it('returns green for success', () => {
-            expect(getLogTypeColor('success')).toBe('text-green-400/80');
+        it('returns moss for success', () => {
+            expect(getLogTypeColor('success')).toBe('text-moss');
         });
 
-        it('returns yellow for warning', () => {
-            expect(getLogTypeColor('warning')).toBe('text-yellow-400/80');
+        it('returns gold for warning', () => {
+            expect(getLogTypeColor('warning')).toBe('text-gold');
         });
 
-        it('returns red for error', () => {
-            expect(getLogTypeColor('error')).toBe('text-red-400/80');
+        it('returns danger color for error', () => {
+            expect(getLogTypeColor('error')).toBe('text-danger');
         });
 
-        it('returns blue for info', () => {
-            expect(getLogTypeColor('info')).toBe('text-blue-400/80');
+        it('returns river color for info', () => {
+            expect(getLogTypeColor('info')).toBe('text-river');
         });
 
-        it('returns blue for unknown type', () => {
+        it('returns river color for unknown type', () => {
             // @ts-expect-error - testing fallback for invalid types
-            expect(getLogTypeColor('unknown')).toBe('text-blue-400/80');
+            expect(getLogTypeColor('unknown')).toBe('text-river');
         });
     });
 });

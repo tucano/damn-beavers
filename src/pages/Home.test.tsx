@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -20,6 +20,8 @@ vi.mock('lucide-react', () => ({
     Pause: () => <div data-testid="pause-icon" />,
     Play: () => <div data-testid="play-icon" />,
     Wheat: () => <div data-testid="wheat-icon" />,
+    Layers: () => <div data-testid="layers-icon" />,
+    Leaf: () => <div data-testid="leaf-icon" />,
     Mountain: () => <div data-testid="mountain-icon" />,
     Home: () => <div data-testid="home-icon" />,
     Briefcase: () => <div data-testid="briefcase-icon" />,
@@ -82,9 +84,10 @@ describe('Home Component', () => {
         ]);
     });
 
-    it('renders the TreePine icon', () => {
+    it('shows a wood icon in the Gnaw Wood action', () => {
         render(<Home />);
-        expect(screen.getByTestId('tree-pine-icon')).toBeInTheDocument();
+        const action = screen.getByRole('button', { name: /Gnaw Wood/ });
+        expect(within(action).getByTestId('tree-pine-icon')).toBeInTheDocument();
     });
 
     it('renders the Gather Berries button', () => {

@@ -1,6 +1,6 @@
 import { SaveWarning } from './SaveWarning';
-import { Pause, Play } from 'lucide-react';
-import { useBerryStore } from '../../store/useBerryStore';
+import { Home, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
+import { useBerryStore } from '@/store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useTimeStore } from '@/store/useTimeStore';
@@ -9,56 +9,64 @@ import { formatBalance } from '@/utils/numberHelper';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 
+interface ResourceProps {
+    id: string;
+    label: string;
+    value: number | string;
+    color: string;
+    icon: LucideIcon;
+}
+
+function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
+    return (
+        <div className="min-w-0 rounded-lg border border-line bg-panel px-2 py-1.5 sm:px-3">
+            <dt className="flex items-center gap-1 text-[11px] font-semibold text-muted">
+                <Icon size={13} className={`shrink-0 ${color}`} aria-hidden="true" />
+                {label}
+            </dt>
+            <dd data-testid={`${id}-count-header`} className={`break-words text-sm font-bold tabular-nums sm:text-lg ${color}`}>{value}</dd>
+        </div>
+    );
+}
+
 export function AppBar() {
     const { berries } = useBerryStore();
     const { beavers } = useBeaverStore();
     const { wood } = useWoodStore();
     const { days, isPaused, togglePause } = useTimeStore();
+    const clockAction = isPaused ? 'Resume' : 'Pause';
 
     return (
-        <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm sticky top-0 z-10">
+        <header className="sticky top-0 z-10 border-b border-line bg-inset/95 backdrop-blur">
             <SaveWarning />
-            <div className="max-w-7xl mx-auto px-4 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <div>
-                    <h1>
-                        <img
-                            src={`${logo}-192.webp`}
-                            srcSet={`${logo}-192.webp 1x, ${logo}-384.webp 2x, ${logo}-576.webp 3x`}
-                            alt="Damn Beavers"
-                            width={192}
-                            height={80}
-                            className="h-auto w-36 sm:w-44"
-                        />
-                    </h1>
-                    <div className="flex items-center gap-2">
-                        <p className="hidden sm:block text-xs text-blue-400 font-medium">Build. Manage. Dominate.</p>
-                        <span className="hidden sm:block text-gray-600">|</span>
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono text-gray-400">{formatGameTime(days)}</span>
-                            <button
-                                onClick={togglePause}
-                                className="p-1 hover:bg-gray-800 rounded-md transition-colors text-gray-400 hover:text-white"
-                                title={isPaused ? "Resume" : "Pause"}
-                            >
-                                {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
-                            </button>
-                        </div>
-                    </div>
+            <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-6 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:gap-6 lg:py-3">
+                <h1>
+                    <img
+                        src={`${logo}-192.webp`}
+                        srcSet={`${logo}-192.webp 1x, ${logo}-384.webp 2x, ${logo}-576.webp 3x`}
+                        alt="Damn Beavers"
+                        width={192}
+                        height={80}
+                        className="h-auto w-36 sm:w-44"
+                    />
+                </h1>
+                <div className="flex items-center gap-2 rounded-lg border border-line bg-panel py-1 pl-2 pr-1 sm:gap-3 sm:pl-3">
+                    <span className="max-w-24 text-xs font-medium text-muted tabular-nums sm:max-w-none">{formatGameTime(days)}</span>
+                    <button
+                        type="button"
+                        onClick={togglePause}
+                        className="grid size-8 shrink-0 place-items-center rounded-md bg-raised text-gold hover:bg-gold hover:text-gold-ink sm:size-9"
+                        title={clockAction}
+                        aria-label={clockAction}
+                    >
+                        {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+                    </button>
                 </div>
-                <div className="flex items-center justify-between gap-3 sm:gap-6">
-                    <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Beavers</span>
-                        <span data-testid="beaver-count-header" className="text-lg font-mono font-bold text-yellow-500">{beavers.length}</span>
-                    </div>
-                    <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Wood</span>
-                        <span data-testid="wood-count-header" className="text-lg font-mono font-bold text-orange-400">{formatBalance(wood)}</span>
-                    </div>
-                    <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Berries</span>
-                        <span data-testid="berry-count-header" className="text-lg font-mono font-bold text-green-500">{formatBalance(berries)}</span>
-                    </div>
-                </div>
+                <dl className="col-span-2 grid grid-cols-3 gap-1.5 sm:gap-2 lg:col-span-1">
+                    <Resource id="beaver" label="Beavers" value={beavers.length} color="text-gold" icon={Home} />
+                    <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />
+                    <Resource id="berry" label="Berries" value={formatBalance(berries)} color="text-moss" icon={Leaf} />
+                </dl>
             </div>
         </header>
     );

@@ -19,9 +19,9 @@ window.addEventListener('pageshow', event => {
 function showMessage(message: string) {
   root.render(
     <main className="max-w-lg mx-auto p-8 space-y-4">
-      <h1 className="text-xl font-bold">Damn Beavers</h1>
+      <h1 className="font-display text-2xl font-semibold">Damn Beavers</h1>
       <p role="alert">{message}</p>
-      <button className="bg-blue-800 rounded px-4 py-2" onClick={() => location.reload()}>
+      <button className="rounded-lg bg-gold px-4 py-2 font-semibold text-gold-ink" onClick={() => location.reload()}>
         Try again
       </button>
     </main>,
@@ -39,7 +39,7 @@ void runSaveSession(navigator.locks, async () => {
   root.render(
     <StrictMode>
       {damaged.length > 0 && (
-        <aside role="alert" className="bg-amber-100 text-gray-900 p-3 text-center">
+        <aside role="alert" className="bg-gold text-gold-ink p-3 text-center">
           Recovered your colony. Some data could not be restored ({damaged.join(', ')}).{' '}
           <a className="underline" download="damn-beavers-recovery.json"
             href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(recoveredSaves))}>

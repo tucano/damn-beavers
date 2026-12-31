@@ -87,6 +87,12 @@ See the [development guide](DEV.md) for browser regression checks and the [deplo
 
 [GitHub Actions](.github/workflows/deploy.yml) runs lint, Vitest and the production build for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`.
 
+## Visual identity
+
+The interface uses Fraunces for section headings and DM Sans for controls, text and tabular resource counts. Both fonts are served with the game. The palette pairs a forest background (`#111A16`) and green panels (`#1C2A23`) with cream text (`#F6EAD4`). Gold (`#F4CB85`) marks the primary action, moss (`#A8D19C`) marks food production and river green (`#A5D2C7`) marks housing and information.
+
+The shared [theme tokens](tailwind.config.js) define the colors and font stacks. [Shared styles](src/index.css) define panels, headings and action states.
+
 ## Where the game runs
 
 - [Home](src/pages/Home.tsx) assembles the React dashboard from [UI components](src/components/ui) styled with Tailwind CSS and Lucide icons.
