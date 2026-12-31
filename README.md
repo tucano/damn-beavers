@@ -1,4 +1,6 @@
-# 🦫 Damn Beavers
+# Damn Beavers
+
+<img src="public/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
 
 Damn Beavers is an incremental colony game inspired by [Kittens Game](https://kittensgame.com/web/). Grow enough food to survive winter, build lodges and put your beavers to work.
 

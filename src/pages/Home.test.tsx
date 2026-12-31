@@ -25,15 +25,15 @@ describe('Home Component', () => {
         useBerryStore.setState({ berries: 0 });
     });
 
-    it('renders the main title', () => {
+    it('renders the logo as the main heading', () => {
         render(<Home />);
-        expect(screen.getByText(/Damn Beavers/i)).toBeInTheDocument();
+        const heading = screen.getByRole('heading', { level: 1, name: 'Damn Beavers' });
+        expect(heading.querySelector('img')).toHaveAttribute('src', `${import.meta.env.BASE_URL}damn-beavers-logo.png`);
     });
 
     it('renders the TreePine icon', () => {
         render(<Home />);
-        const treeIcons = screen.getAllByTestId('tree-pine-icon');
-        expect(treeIcons).toHaveLength(2);
+        expect(screen.getByTestId('tree-pine-icon')).toBeInTheDocument();
     });
 
     it('renders the Gather Berries button', () => {
