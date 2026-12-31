@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.24 — progression regression tests
+
+Cover offline choices, job changes, field protection and restoration of damaged project records in Vitest.
+
 ## 0.1.23 — Wood Era balance
 
 Reduce the Workshop price from 30 to 25 wood and the cost per protected field from 10 to 2.5 mud. Compare direct expansion with Workshop-first openings in Chrome.
