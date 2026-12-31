@@ -21,7 +21,7 @@ The **Riverbank** theme draws its forest greens, cream lettering and warm wood t
 | `gold-ink` | `#2B2116` | Text and icons on gold backgrounds |
 | `bark` | `#E8B38B` | Wood count and conversion actions |
 | `moss` | `#A8D19C` | Berries, fields and health recovery |
-| `river` | `#A5D2C7` | Lodges, panel icons and informational messages |
+| `river` | `#A5D2C7` | Mud counter, lodges, panel icons and informational messages |
 | `danger` | `#FFAC9B` | Food shortages, low health and errors |
 
 ## Layout and feedback

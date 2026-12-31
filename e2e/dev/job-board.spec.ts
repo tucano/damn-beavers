@@ -2,7 +2,7 @@ import { test, expect } from '../fixtures/game.fixture';
 
 test('housing bypass keeps jobs locked until construction and controls support keyboards', async ({ game, page }) => {
   await game.button(/^Pause$/).click();
-  await expect(page.getByText(/\bmud\b/i)).toHaveCount(0);
+  await expect(page.getByTestId('mud-count-header')).toHaveText('0.00');
   for (let i = 0; i < 10; i++) await game.button(/^\+ Beaver$/).click();
   await expect(game.stat('beaver')).toHaveText('10');
   for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();

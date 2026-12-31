@@ -1,7 +1,8 @@
 import { SaveWarning } from './SaveWarning';
-import { Home, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
+import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
+import { useMudStore } from '@/store/useMudStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
@@ -19,12 +20,12 @@ interface ResourceProps {
 
 function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
     return (
-        <div className="min-w-0 rounded-lg border border-line bg-panel px-2 py-1.5 sm:px-3">
+        <div className="min-w-0 rounded-lg border border-line bg-panel px-1 py-1.5 min-[380px]:px-2 sm:px-3">
             <dt className="flex items-center gap-1 text-[11px] font-semibold text-muted">
-                <Icon size={13} className={`shrink-0 ${color}`} aria-hidden="true" />
+                <Icon size={13} className={`hidden shrink-0 min-[360px]:block ${color}`} aria-hidden="true" />
                 {label}
             </dt>
-            <dd data-testid={`${id}-count-header`} className={`break-words text-sm font-bold tabular-nums sm:text-lg ${color}`}>{value}</dd>
+            <dd data-testid={`${id}-count-header`} className={`break-words text-xs min-[380px]:text-sm font-bold tabular-nums sm:text-lg ${color}`}>{value}</dd>
         </div>
     );
 }
@@ -32,6 +33,7 @@ function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
 export function AppBar() {
     const { berries } = useBerryStore();
     const { beavers } = useBeaverStore();
+    const mud = useMudStore(state => state.mud);
     const { wood } = useWoodStore();
     const { days, isPaused, togglePause } = useTimeStore();
     const clockAction = isPaused ? 'Resume' : 'Pause';
@@ -62,9 +64,10 @@ export function AppBar() {
                         {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
                     </button>
                 </div>
-                <dl className="col-span-2 grid grid-cols-3 gap-1.5 sm:gap-2 lg:col-span-1">
+                <dl className="col-span-2 grid grid-cols-4 gap-1.5 sm:gap-2 lg:col-span-1">
                     <Resource id="beaver" label="Beavers" value={beavers.length} color="text-gold" icon={Home} />
                     <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />
+                    <Resource id="mud" label="Mud" value={formatBalance(mud)} color="text-river" icon={Layers} />
                     <Resource id="berry" label="Berries" value={formatBalance(berries)} color="text-moss" icon={Leaf} />
                 </dl>
             </div>

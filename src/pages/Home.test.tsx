@@ -126,13 +126,12 @@ describe('Home Component', () => {
         expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
     });
 
-    it('opens jobs for existing lodges without exposing or erasing legacy mud', () => {
+    it('opens jobs for existing lodges and displays legacy mud', () => {
         useLodgeStore.setState({ lodges: 2 });
         useMudStore.setState({ mud: 37 });
         render(<Home />);
         expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
-        expect(screen.queryByText(/\bmud\b/i)).not.toBeInTheDocument();
-        expect(screen.queryByTestId('mud-count-header')).not.toBeInTheDocument();
+        expect(screen.getByTestId('mud-count-header')).toHaveTextContent('37.00');
         expect(useMudStore.getState().mud).toBe(37);
     });
 

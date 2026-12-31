@@ -25,14 +25,18 @@ test('dig mud and protect a winter field across reload', async ({ game, page }) 
   await game.button(/^Assign 1 Mud Digger$/).click();
   await expect(game.button(/Protect Field/)).toBeDisabled();
   await game.advanceDays(2);
+  const counter = page.getByTestId('mud-count-header');
+  await expect(counter).toHaveText('2.50');
   await expect(page.getByText('Mud 2.50')).toBeVisible();
   await game.button(/Protect Field/).click();
+  await expect(counter).toHaveText('0.00');
   await page.reload();
   await expect(page.getByText('Protected fields 1/6')).toBeVisible();
   await expect(page.getByText('Mud 0.00')).toBeVisible();
   await expect(page.getByText('+22.05 − 17.00')).toBeVisible();
   await expect(page.getByTestId('beaver-item-0')).toContainText('Mud Digger');
   await game.advanceDays(1);
+  await expect(counter).toHaveText('1.25');
   await expect(page.getByText('Mud 1.25')).toBeVisible();
   await expect(game.stat('berry')).toHaveText('178.85');
   await game.button(/^Unassign all Mud Diggers$/).click();

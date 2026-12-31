@@ -3,8 +3,13 @@ import { test, expect } from '../fixtures/game.fixture';
 test('Gather Berries is visible and reachable without scrolling', async ({ game, page }, info) => {
   await expect(page.getByRole('heading', { name: 'Village Actions' })).toBeVisible();
   const gather = game.button(/Gather Berries/);
-  for (const width of [320, 390, 768, 1280]) {
+  const labels = page.getByRole('banner').locator('dt');
+  await expect(labels).toHaveText(['Beavers', 'Wood', 'Mud', 'Berries']);
+  for (const width of [320, 360, 390, 768, 1024, 1280]) {
     await page.setViewportSize({ width, height: 800 });
+    expect(await labels.evaluateAll(items => items.every(item =>
+      item.scrollWidth <= item.clientWidth && item.getBoundingClientRect().right <= innerWidth
+    )), 'Header labels at ' + width + 'px').toBe(true);
     await expect(gather).toBeInViewport({ ratio: 1 });
     expect(await gather.evaluate(el => {
       const box = el.getBoundingClientRect();

@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.26 — Mud in the resource bar
+
+Show Mud between Wood and Berries from the first day. Keep legacy balances visible and update the counter as workers dig and players protect fields.
+
 ## 0.1.25 — documentation guide
 
 Separate player rules, development, release history and future work. Collect opening benchmarks in [balance notes](docs/balance.md) and visual assets in the [design guide](docs/design.md).

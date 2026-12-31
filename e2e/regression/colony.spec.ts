@@ -11,12 +11,12 @@ test.beforeEach(async ({ page }) => {
   }, saveKey);
 });
 
-test('grow a colony from legacy storage and preserve jobs and hidden mud on reload', async ({ game, page }) => {
-  const mud = page.getByText(/\bmud\b/i);
+test('grow a colony from legacy storage and preserve jobs and legacy mud on reload', async ({ game, page }) => {
+  const mud = page.getByTestId('mud-count-header');
   const pause = game.button(/^Pause$/);
   const resume = game.button(/^Resume$/);
   await expect(game.jobs).toHaveCount(0);
-  await expect(mud).toHaveCount(0);
+  await expect(mud).toHaveText('37.00');
   await expect(page.getByText('+3.15 berries/day this season')).toBeVisible();
   await expect(page.getByText('Room for 2 more beavers')).toBeVisible();
   await pause.click();
@@ -45,7 +45,7 @@ test('grow a colony from legacy storage and preserve jobs and hidden mud on relo
   await expect(game.stat('beaver')).toHaveText('0');
   const assign = game.button(/^Assign 1 Wood Gnawer$/);
   await expect(assign).toBeDisabled();
-  await expect(mud).toHaveCount(0);
+  await expect(mud).toHaveText('37.00');
   await expect(game.stat('wood')).toHaveText('23.00');
   await expect(game.stat('lodge')).toHaveText('1');
 
@@ -68,7 +68,7 @@ test('grow a colony from legacy storage and preserve jobs and hidden mud on relo
   await expect(game.stat('wood')).toHaveText('23.18');
   await expect(game.stat('lodge')).toHaveText('1');
   await expect(game.jobs).toBeVisible();
-  await expect(mud).toHaveCount(0);
+  await expect(mud).toHaveText('37.00');
   await expect(game.button(/^Unassign 1 Wood Gnawer$/)).toBeEnabled();
   const savedMud = await page.evaluate(key => {
     const snapshot = JSON.parse(localStorage.getItem(key)!);
