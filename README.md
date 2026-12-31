@@ -19,6 +19,8 @@ The first lodge opens a choice. Spend 25 wood on a permanent **Workshop** to dou
 
 After building the Workshop, move an unemployed beaver to **Mud Digger**. Each digger gathers 1.25 mud per day. Use **Protect Field** to spend 2.5 mud on a permanent earthen bank. A protected field produces 6.30 berries per winter day instead of 3.15. Other seasons are unchanged. The header shows Mud after Wood from the start, including any balance from an older save.
 
+**Winter forecast.** Statistics uses current residents. Lodge assumes every place is filled immediately after purchase. Both compare winter needs with existing stocks and ignore purchases and harvests before winter.
+
 ## Converting surplus berries
 
 A leading `<` means the displayed balance rounds up to a whole unit you cannot spend yet. The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.

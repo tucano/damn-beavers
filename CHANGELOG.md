@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.28 — winter forecast
+
+Show winter food needs for current residents and a fully occupied next lodge, counting partial days and protected fields.
+
 ## 0.1.27 — roadmap priorities
 
 Moved completed playtest findings into their release entries. Ranked winter planning, unlock guidance and field choices ahead of the proposed Engineering Era.

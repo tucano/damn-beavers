@@ -6,6 +6,7 @@ interface VillageActionButtonProps {
     label: string;
     subLabel: string;
     benefit?: string;
+    children?: React.ReactNode;
     icon: LucideIcon;
     variant: 'berries' | 'wood' | 'field' | 'lodge';
 }
@@ -16,6 +17,7 @@ export function VillageActionButton({
     label,
     subLabel,
     benefit,
+    children,
     icon: Icon,
     variant,
 }: VillageActionButtonProps) {
@@ -26,6 +28,7 @@ export function VillageActionButton({
                 <span className="block font-bold">{label}</span>
                 <span className="action-detail block text-xs text-muted tabular-nums">{subLabel}</span>
                 {benefit && <span className="mt-1 block text-xs text-[color:var(--action-color)] tabular-nums">{benefit}</span>}
+                {children}
             </span>
         </button>
     );

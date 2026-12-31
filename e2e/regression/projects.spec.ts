@@ -3,6 +3,8 @@ import { test, expect } from '../fixtures/game.fixture';
 test.use({ colony: { lodges: 1, berries: 2670, fields: 6, residents: ['Ash', 'Fir'] } });
 
 test('build a workshop once and keep its boost on reload', async ({ game, page }) => {
+  await expect(page.getByText('Current residents (2)', { exact: false })).toContainText('+190.00');
+  await expect(game.button(/Lodge/)).toContainText('1510.00 berries needed');
   const workshop = game.button(/Build Workshop/);
   await expect(workshop).toBeDisabled();
   await game.button(/Convert surplus/).click();

@@ -1,3 +1,4 @@
+import { WinterForecast } from './WinterForecast';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
@@ -91,7 +92,9 @@ export function VillageActions() {
                     benefit={`Room for ${LODGE_CAPACITY} more beavers`}
                     icon={Home}
                     variant="lodge"
-                />
+                >
+                    <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
+                </VillageActionButton>
             </div>
         </section>
     );

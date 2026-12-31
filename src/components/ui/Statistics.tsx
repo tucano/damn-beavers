@@ -1,3 +1,4 @@
+import { WinterForecast } from './WinterForecast';
 import { useProjectStore } from '@/store/useProjectStore';
 import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
@@ -63,6 +64,7 @@ export function Statistics() {
                             {net > 0 ? '+' : ''}{formatResource(net)}
                         </span>
                     </div>
+                    {beavers.length > 0 && <WinterForecast population={beavers.length} />}
                     {meal.damage > 0 ? (
                         <p role="alert" className="rounded-md bg-danger/10 p-2 text-danger">
                             Food shortage. Each beaver will receive {formatPercent(meal.ration * 100)} of a full ration

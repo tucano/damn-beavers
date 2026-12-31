@@ -2,13 +2,10 @@
 
 [Playable rules](README.md) · [Completed work](CHANGELOG.md) · [Balance measurements](docs/balance.md)
 
-## Next — help players prepare for winter
-
-**First recommendation** — Show how many berries the colony will need for winter before the player buys another lodge. In the [second-lodge trials](docs/balance.md#winter-risk), all four residents died with six ordinary fields and no replacements. All four survived with twelve. A ten-day reserve can make expansion look safer than it is.
+## Next — make Wood Era choices clearer
 
 | Priority | Proposed change | How to check it |
 | --- | --- | --- |
-| 1 | Show winter surplus or shortfall in Statistics. Preview a fully occupied colony on the next Lodge button. Label that scenario explicitly because arrivals are random. | At the start of winter, four residents and six ordinary fields need 1,510 stored berries for 100 days. Protecting five of those fields covers demand. Check the last winter day and both partial and full housing. |
 | 2 | Explain the next unlock where the player makes the purchase. Let the Lodge preview mention jobs and the Workshop. Let the Workshop preview connect Mud Diggers to field protection. | Give new players the [first three journey goals](docs/journeys/README.md) without instructions. Record time to first field, lodge, assignment and protected field. Note where they hesitate and whether they understand the Mud counter. |
 | 3 | Compare the cost of protecting a field with planting another. Show the difference in winter yield and the wood forgone while digging. | Replay the 6-, 12- and 20-field openings through day 500 with both strategies. Compare food remaining, lost work and survival. |
 
