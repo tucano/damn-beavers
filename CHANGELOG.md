@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.34 — MIT license and footer
+
+Add the MIT license with copyright attributed to tucano. Link the author, bundled license and current package version from the dashboard and return screen.
+
 ## 0.1.33 — research, irrigation and storage
 
 Complete the survey to unlock Researchers. Spend Science on irrigation and a protected Food Store in either order. Include both in forecasts and offline meals.

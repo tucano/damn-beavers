@@ -95,4 +95,8 @@ Use Node.js 24 and npm. From a fresh checkout, run `npm ci` and `npm run dev`. O
 | Change typography, colors or graphics | [Riverbank design](docs/design.md) |
 | Preview or publish a release | [Deployment](INSTALL.md) |
 
+## License
+
+Copyright © 2026 [tucano](https://github.com/tucano). Released under the [MIT License](LICENSE). The bundled [DM Sans](public/licenses/dm-sans.txt) and [Fraunces](public/licenses/fraunces.txt) fonts retain their own licenses.
+
 Created with the help of Gemini - Built for the Beaver Empire.

@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-[Playable rules](README.md) · [Completed work](CHANGELOG.md) · [Balance measurements](docs/balance.md)
+[Playable rules](README.md) · [Completed work](CHANGELOG.md) · [MIT License](LICENSE) · [Balance measurements](docs/balance.md)
 
 ## Wood Era — decisions to test
 
