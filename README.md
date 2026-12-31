@@ -8,16 +8,36 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 ## Your first colony
 
-1. Click **Gather Berries** ten times and buy your first **Berry Field**. Fields produce berries automatically. Each new field costs more than the last.
-2. Expand your fields before spending food on wood. **Gnaw Wood** trades 100 berries for 1 wood.
-3. Spend 50 wood on the first **Lodge**. Each lodge adds two places. New beavers arrive randomly while space is available.
-4. Assign a **Wood Gnawer** on the Job Board to produce 0.18 wood per game day. Every beaver eats 8.5 berries per day, including unemployed beavers. Hunger damages health and can kill a beaver.
+1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries.
+2. Reinvest in fields before converting food. Each **Gnaw Wood** click spends 100 berries for 1 wood. The first **Lodge** takes 50 conversions (5,000 berries in addition to what you spend on fields).
+3. Build the lodge for 50 wood. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
+4. Use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. The second lodge costs 87 wood.
 
-**Winter tip** — A field produces 3.15 berries per day in winter, 9.45 in spring and 6.3 in summer and autumn. A full first lodge needs 17 berries per day. Six fields produce 18.9 berries per winter day. Check **Statistics** for the daily balance. A healthy beaver survives 20 game days without food (20 seconds at normal speed).
+Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud appears in the counters and can be added in development only. It has no use yet.
 
-The game batches changes in browser local storage once per second and saves pending changes when you leave or hide the page. Reloading restores the colony and pause state. Local development and GitHub Pages have separate saves. Time does not advance while the page is closed.
+## Keeping the colony fed
 
-Mud is tracked and available through development controls. It has no player-facing production or use yet. Research, dams, power and trade are [future plans](ROADMAP.md).
+A game day takes ten ticks (about one second at normal speed). The year starts in winter and each season lasts 100 days.
+
+| Berries per game day | Winter | Spring | Summer | Autumn |
+| --- | ---: | ---: | ---: | ---: |
+| One field | 3.15 | 9.45 | 6.30 | 6.30 |
+| Six fields | 18.90 | 56.70 | 37.80 | 37.80 |
+| Six fields after feeding two beavers | +1.90 | +39.70 | +20.80 | +20.80 |
+
+Every beaver needs 8.5 berries per day, even when unemployed. **Statistics** shows the current season’s daily balance before purchases. A deficit means you are using reserves. Six fields can feed a full lodge even in winter with no reserves.
+
+Beavers eat in list order after each harvest. A beaver receiving less than 0.85 berries in a tick loses 0.5 health, even with a partial ration. Health does not regenerate. A healthy beaver dies on the 200th hungry tick (20 days of continuous hunger). Age advances daily and has no effect on survival.
+
+## Pausing and saving
+
+**Pause** stops the clock. Gathering, purchases and job changes still work. The game saves the colony as a single snapshot in browser local storage about once a second when changes are pending and flushes pending changes when you hide or leave the page. Reloading restores the colony and pause state.
+
+**One tab controls the colony at a time.** Close the active tab and click **Try again** in another tab to load the latest save. This requires a browser with Web Locks on HTTPS or localhost. Local development and GitHub Pages have separate saves. Background tabs can run slowly. There is no catch-up for time spent away.
+
+**Unsaved changes** means the latest progress exists only in this tab. Keep it open, allow site storage or free space without clearing this site’s data, then click **Retry save**. If you leave before saving succeeds, you can lose changes since the last successful save. If the game cannot read your save at startup, it stops before starting a new colony. Restore access and click **Try again**.
+
+If a recovery notice appears, use **Download original records** before leaving the page to keep a copy of the damaged data. The game keeps valid entries and falls back to defaults for unusable data.
 
 ## Run locally
 
@@ -42,7 +62,7 @@ Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use 
 | `npm run build` | Type-check and build the production bundle in `dist/` |
 | `npm run preview` | Serve the built bundle locally |
 
-For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
+Use a separate browser profile for gameplay tests. For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
 
 [GitHub Actions](.github/workflows/deploy.yml) runs lint, Vitest and the production build for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`.
 
@@ -50,7 +70,7 @@ For a quick browser check, buy a field, watch berries accumulate, pause and relo
 
 - [Home](src/pages/Home.tsx) assembles the React dashboard from [UI components](src/components/ui) styled with Tailwind CSS and Lucide icons.
 - [useGameTime](src/hooks/useGameTime.ts) advances the [clock](src/store/useTimeStore.ts) every 100 ms at normal speed. Ten ticks make one day. Four 100-day seasons make a year, starting in winter.
-- [Zustand stores](src/store) persist state separately. The [simulation](src/store/simulation.ts) processes each tick in order, from harvest through feeding and aging to wood production and new arrivals. Live ticks and day jumps use the same code.
-- [Game constants](src/config/game.ts) define timing, rates and building costs. [Calendar helpers](src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
+- [Zustand stores](src/store) share a [storage adapter](src/store/saveStorage.ts). It reads legacy keys until the first successful snapshot and then uses `damn-beavers:save:v1`. The [simulation](src/store/simulation.ts) processes each tick in order, from harvest through feeding and aging to wood production and new arrivals. Live ticks and day jumps use the same code.
+- [Game constants](src/config/game.ts) define timing, rates and building costs. [Village Actions](src/components/ui/VillageActions.tsx) currently defines the manual exchange rate. [Calendar helpers](src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
 
 Created with the help of Gemini - Built for the Beaver Empire.

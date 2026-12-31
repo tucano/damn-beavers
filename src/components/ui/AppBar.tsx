@@ -1,3 +1,4 @@
+import { SaveWarning } from './SaveWarning';
 import { Pause, Play } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -16,6 +17,7 @@ export function AppBar() {
 
     return (
         <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-sm sticky top-0 z-10">
+            <SaveWarning />
             <div className="max-w-7xl mx-auto px-4 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div>
                     <h1>

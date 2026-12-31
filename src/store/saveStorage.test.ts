@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { flushSaves } from './saveStorage';
+import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from './saveStorage';
+import { useBerryFieldStore } from './useBerryFieldStore';
+import { useLodgeStore } from './useLodgeStore';
+import { useLogStore } from './useLogStore';
 import { useTimeStore } from './useTimeStore';
 import { useBeaverStore } from './useBeaverStore';
 import { useBerryStore } from './useBerryStore';
@@ -12,11 +15,13 @@ beforeEach(() => {
   useBerryStore.getState().reset();
   flushSaves();
   localStorage.clear();
+  for (const key of Object.keys(recoveredSaves)) delete recoveredSaves[key];
 });
 
 afterEach(() => {
-  flushSaves();
   vi.restoreAllMocks();
+  useSaveError.setState(null);
+  flushSaves();
   vi.useRealTimers();
 });
 
@@ -26,7 +31,8 @@ it('saves only the clock once for ten idle ticks', () => {
   expect(write).not.toHaveBeenCalled();
   vi.advanceTimersByTime(1000);
   expect(write).toHaveBeenCalledTimes(1);
-  expect(write).toHaveBeenCalledWith('time-storage', expect.any(String));
+  expect(write).toHaveBeenCalledWith(SAVE_KEY, expect.any(String));
+  expect(Object.keys(snapshot())).toEqual(['time-storage']);
 });
 
 it('flushes the latest balances and pause state on pagehide and restores without replay', async () => {
@@ -61,7 +67,7 @@ it('migrates a days-only clock and preserves existing ages', async () => {
   expect(useTimeStore.getState()).toMatchObject({ days: 12, ticks: 12 * TICKS_PER_DAY, isPaused: true });
   expect(useBeaverStore.getState().beavers).toEqual([beaver]);
   flushSaves();
-  expect(JSON.parse(localStorage.getItem('time-storage')!)).toMatchObject({ version: 1 });
+  expect(JSON.parse(snapshot()['time-storage'])).toMatchObject({ version: 1 });
 });
 
 it('ignores malformed balances and invalid clock speeds on restore', async () => {
@@ -71,4 +77,132 @@ it('ignores malformed balances and invalid clock speeds on restore', async () =>
   await useTimeStore.persist.rehydrate();
   expect(useBerryStore.getState().berries).toBe(0);
   expect(useTimeStore.getState()).toMatchObject({ ticks: 25, days: 2, timeMultiplier: 1 });
+});
+
+it.each(['{"state":{"beavers":null},"version":0}', '{"state":', 'null', '{"state":{"beavers":{}}}'])(
+  'recovers from a damaged roster (%s) and keeps the original available', async raw => {
+    localStorage.setItem('beaver-storage', raw);
+    localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 1000 } }));
+    await useBeaverStore.persist.rehydrate();
+    await useBerryStore.persist.rehydrate();
+    expect(useBeaverStore.persist.hasHydrated()).toBe(true);
+    expect(useBeaverStore.getState().beavers).toEqual([]);
+    expect(useBerryStore.getState().berries).toBe(1000);
+    useBeaverStore.getState().addBeavers(1);
+    flushSaves();
+    expect(recoveredSaves['beaver-storage']).toBe(raw);
+    expect(useBeaverStore.getState().beavers).toHaveLength(1);
+  },
+);
+
+it('keeps healthy entries, repairs invalid jobs and dates and protects store methods', async () => {
+  const ash = { name: 'Ash', health: 99.5, age: 12, birthday: 3, job: 'woodGnawer' };
+  const raw = JSON.stringify({ state: {
+    beavers: [null, ash, { ...ash, health: 0 }, { ...ash, name: {} },
+      { name: 'Fir', health: 75, age: -1, job: 'missing' }],
+    assignJob: null, setBeavers: false,
+  } });
+  localStorage.setItem('beaver-storage', raw);
+  await useBeaverStore.persist.rehydrate();
+  expect(useBeaverStore.getState().beavers).toEqual([ash, { name: 'Fir', health: 75, age: 0, birthday: 0 }]);
+  useBeaverStore.getState().assignJob('woodGnawer', 1);
+  expect(useBeaverStore.getState().beavers[1].job).toBe('woodGnawer');
+  expect(useBeaverStore.getState().setBeavers).toBeTypeOf('function');
+  expect(recoveredSaves['beaver-storage']).toBe(raw);
+});
+
+it('rejects invalid counts and log entries without discarding valid messages', async () => {
+  const log = { id: 'ok', message: 'Hello', timestamp: 100, type: 'info' };
+  localStorage.setItem('log-storage', JSON.stringify({ state: {
+    logs: [null, log, { ...log, message: {} }, { ...log, type: 'other' }], addLog: false,
+  } }));
+  localStorage.setItem('lodge-storage', JSON.stringify({ state: { lodges: -1 } }));
+  localStorage.setItem('berry-field-storage', JSON.stringify({ state: { berryFields: 1.5 } }));
+  await useLogStore.persist.rehydrate();
+  await useLodgeStore.persist.rehydrate();
+  await useBerryFieldStore.persist.rehydrate();
+  expect(useLogStore.getState().logs).toEqual([log]);
+  expect(useLogStore.getState().addLog).toBeTypeOf('function');
+  expect(useLodgeStore.getState().lodges).toBe(0);
+  expect(useBerryFieldStore.getState().berryFields).toBe(0);
+  expect(Object.keys(recoveredSaves)).toHaveLength(3);
+});
+
+function snapshot(): Record<string, string> {
+  return JSON.parse(localStorage.getItem(SAVE_KEY)!);
+}
+
+it.each([
+  ['QuotaExceededError', 'quota'],
+  ['SecurityError', 'denied'],
+  ['UnknownError', 'write'],
+])('preserves the previous colony on %s and retries the latest changes together', (name, status) => {
+  useBerryStore.getState().increaseBerries(10);
+  useBerryFieldStore.getState().reset();
+  flushSaves();
+  const previous = localStorage.getItem(SAVE_KEY);
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('Cannot write', name);
+  });
+  useBerryFieldStore.getState().buildBerryField();
+  vi.advanceTimersByTime(1000);
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(localStorage.getItem(SAVE_KEY)).toBe(previous);
+  expect(useSaveError.getState()).toBe(status);
+  useBerryStore.getState().increaseBerries(3);
+  const leave = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(leave);
+  expect(leave.defaultPrevented).toBe(true);
+  write.mockRestore();
+  flushSaves();
+  expect(useSaveError.getState()).toBeNull();
+  expect(JSON.parse(snapshot()['berry-storage']).state.berries).toBe(3);
+  expect(JSON.parse(snapshot()['berry-field-storage']).state.berryFields).toBe(1);
+  expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
+});
+
+it('blocks all writes after a denied startup read, even when access returns', async () => {
+  localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 888 } }));
+  const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new DOMException('Blocked', 'SecurityError');
+  });
+  await useBerryStore.persist.rehydrate();
+  read.mockRestore();
+  expect(useSaveError.getState()).toBe('read');
+  useTimeStore.getState().tick();
+  useBerryStore.getState().increaseBerries(1);
+  window.dispatchEvent(new Event('pagehide'));
+  expect(localStorage.getItem(SAVE_KEY)).toBeNull();
+  expect(JSON.parse(localStorage.getItem('berry-storage')!).state.berries).toBe(888);
+});
+
+it('keeps untouched legacy records when migration runs out of space and retries', () => {
+  const roster = JSON.stringify({ state: { beavers: [] }, version: 0 });
+  localStorage.setItem('beaver-storage', roster);
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  useTimeStore.getState().setPaused(true);
+  flushSaves();
+  expect(localStorage.getItem(SAVE_KEY)).toBeNull();
+  expect(localStorage.getItem('beaver-storage')).toBe(roster);
+  write.mockRestore();
+  window.dispatchEvent(new Event('pagehide'));
+  expect(snapshot()['beaver-storage']).toBe(roster);
+  expect(JSON.parse(snapshot()['time-storage']).state.isPaused).toBe(true);
+  expect(useSaveError.getState()).toBeNull();
+});
+
+it('retries failed deletions without exposing the previous legacy value', () => {
+  localStorage.setItem('wood-storage', JSON.stringify({ state: { wood: 12 } }));
+  const storage = saveStorage();
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Denied', 'SecurityError');
+  });
+  storage.removeItem('wood-storage');
+  expect(useSaveError.getState()).toBe('denied');
+  expect(storage.getItem('wood-storage')).toBeNull();
+  flushSaves();
+  expect(storage.getItem('wood-storage')).toBeNull();
+  expect(useSaveError.getState()).toBeNull();
 });

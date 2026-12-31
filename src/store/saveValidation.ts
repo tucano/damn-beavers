@@ -1,0 +1,71 @@
+import type { Beaver } from '@/types/beaver';
+import type { LogEntry } from '@/types/log';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isLog(value: unknown): value is LogEntry {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.message === 'string'
+    && typeof value.timestamp === 'number' && Number.isFinite(new Date(value.timestamp).getTime())
+    && (value.type === 'info' || value.type === 'warning' || value.type === 'success' || value.type === 'error');
+}
+
+// Only merge data fields. Persisted values must never replace store actions.
+export function readSave(key: string, raw: string, reportDamage: () => void) {
+  let saved: unknown;
+  try {
+    saved = JSON.parse(raw);
+  } catch {
+    reportDamage();
+    return null;
+  }
+  if (!isRecord(saved) || !isRecord(saved.state)) {
+    reportDamage();
+    return null;
+  }
+  const state = saved.state;
+  const version = typeof saved.version === 'number' ? saved.version : undefined;
+  switch (key) {
+    case 'beaver-storage': {
+      const beavers: Beaver[] = [];
+      if (!Array.isArray(state.beavers)) {
+        reportDamage();
+        return null;
+      }
+      for (const entry of state.beavers) {
+        if (!isRecord(entry) || typeof entry.name !== 'string' || !entry.name.trim()
+          || typeof entry.health !== 'number' || !(entry.health > 0 && entry.health <= 100)) {
+          reportDamage();
+          continue;
+        }
+        const { name, health, age, birthday, job } = entry;
+        if (!isCount(age) || !isCount(birthday) || (job !== undefined && job !== 'woodGnawer')) reportDamage();
+        beavers.push({
+          name, health, age: isCount(age) ? age : 0, birthday: isCount(birthday) ? birthday : 0,
+          job: job === 'woodGnawer' ? job : undefined,
+        });
+      }
+      return { version, state: { beavers } };
+    }
+    case 'log-storage': {
+      const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, 50) : [];
+      if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();
+      return { version, state: { logs } };
+    }
+    case 'berry-field-storage':
+    case 'lodge-storage': {
+      const field = key === 'lodge-storage' ? 'lodges' : 'berryFields';
+      const count = state[field];
+      if (!isCount(count)) reportDamage();
+      return { version, state: { [field]: isCount(count) ? count : 0 } };
+    }
+    default:
+      // Resource and clock stores have their own field-level merge and migration.
+      return { version, state };
+  }
+}
