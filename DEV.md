@@ -1,93 +1,49 @@
-# 🛠️ Developer Guide: Damn Beavers
+# Developing Damn Beavers
 
-This guide outlines the steps to invoke and set up the development environment for the **Damn Beavers** project.
+Use Node.js 24 and npm to match [CI](.github/workflows/deploy.yml). The repository already contains the Vite, React, TypeScript, Tailwind and Vitest configuration. From the project root, install the locked dependencies with `npm ci`.
 
-## 🚀 Project Initialization
+Check [the development URL](http://localhost:5173/damn-beavers/) before starting a server. If it is offline, run `npm run dev` and use the URL Vite prints. Keep the `/damn-beavers/` path. See [INSTALL.md](INSTALL.md) for the production preview and deployment process.
 
-Since this is a fresh project, we will use **Vite** to scaffold the application with React and TypeScript.
+## Testing a colony
 
-### 1. Initialize Vite Project
+Use a separate browser profile. Saves persist across reloads, and only one tab per origin can own the colony. A different path on the same origin still shares storage.
 
-Run the following command in the root directory to create the project files (this assumes the current directory is `damn-beavers` and is currently empty or just has documentation files).
+Dev Controls are available in development builds. They write to the same local save as ordinary actions.
 
-```bash
-# Initialize Vite with React + TypeScript template in the current directory
-npm create vite@latest . -- --template react-ts
-```
+| Control | Effect |
+| --- | --- |
+| + Beaver | Adds an unemployed beaver even without housing. The beaver still consumes food. |
+| Resource buttons | Add the displayed amounts immediately, even while paused. |
+| 100x Speed / 1x Speed | Switches the clock speed. Accelerated play excludes hidden time and caps delayed batches. |
+| Reset Time | After confirmation, returns to Year 1, Winter, Day 1. Keeps the roster, ages, jobs, health, buildings, balances, speed and pause state. Sets existing birthdays to elapsed day zero and adds a log entry. |
+| Reset All | After confirmation, clears the colony and old log, creates the initial log entries and starts the clock at normal speed. |
 
-### 2. Install Dependencies
-
-Install the core libraries required for state management and UI.
-
-```bash
-# Core dependencies
-npm install zustand lucide-react
-
-# Install dev dependencies (if not already handled by create vite)
-npm install
-```
-
-### 3. Setup Tailwind CSS
-
-Install Tailwind CSS and its peer dependencies, then generate the configuration files.
+## Checks before a commit
 
 ```bash
-# Install Tailwind CSS, PostCSS, and Autoprefixer
-npm install -D tailwindcss postcss autoprefixer
-
-# Initialize Tailwind config
-npx tailwindcss init -p
+npm test -- --run
+npm run lint
+npm run build
 ```
 
-### 4. Configure Tailwind
+Use `npm test` for watch mode. Keep balance values in [game config](src/config/game.ts). One day is ten ticks. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](src/store/simulation.test.ts).
 
-Update `tailwind.config.js` to scan your source files:
+### Browser regression checks
 
-```javascript
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-```
-
-Add the Tailwind directives to your main CSS file (usually `./src/index.css`):
-
-```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
-### 5. Start Development Server
+The scripts below use Google Chrome and `playwright-core`. Each creates an isolated browser context. To run them without changing project dependencies, install the browser driver in a temporary directory in a POSIX shell.
 
 ```bash
-npm run dev
+driver_dir=$(mktemp -d)
+npm install --prefix "$driver_dir" --no-save playwright-core
+export NODE_PATH="$driver_dir/node_modules"
 ```
 
-## 📦 Dependency Overview
-
-*   **Build Tool**: [Vite](https://vitejs.dev/) - Fast, modern frontend build tool.
-*   **Framework**: [React](https://react.dev/) - UI library.
-*   **Language**: [TypeScript](https://www.typescriptlang.org/) - Typed JavaScript.
-*   **State Management**: [Zustand](https://github.com/pmndrs/zustand) - Minimalist state management (simpler than Redux).
-*   **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework.
-*   **Icons**: [Lucide React](https://lucide.dev/) - Consistent, clean icons.
-*   **Testing**: [Vitest](https://vitest.dev/) + [React Testing Library](https://testing-library.com/) - Unit and integration testing.
-
-## 🧪 Running Tests
-
-To run the test suite:
+Start the dev server and the [production preview](INSTALL.md) in separate terminals. Adjust the URLs if Vite chose different ports.
 
 ```bash
-npm run test
+node verification/verify_job_board_and_speed.cjs http://localhost:5173/damn-beavers/
+node verification/verify_colony.cjs http://localhost:4173/damn-beavers/
+node verification/verify_saves.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
 ```
 
-This will start Vitest in watch mode. Use `q` to quit.
-
+The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The browser scripts run separately from Vitest.

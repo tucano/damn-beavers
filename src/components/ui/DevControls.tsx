@@ -10,24 +10,32 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import * as gameConstants from '@/config/game';
 
 export function DevControls() {
-    const { increaseBerries, reset: resetBerries } = useBerryStore();
-    const { addBeavers, reset: resetBeavers } = useBeaverStore();
-    const { increaseWood, reset: resetWood } = useWoodStore();
-    const { increaseMud, reset: resetMud } = useMudStore();
-    const { reset: resetLogs, addLog } = useLogStore();
-    const { timeMultiplier, setTimeMultiplier, reset: resetTime } = useTimeStore();
-    const { reset: resetLodges } = useLodgeStore();
-    const { reset: resetBerryFields } = useBerryFieldStore();
+    const addBeavers = useBeaverStore(state => state.addBeavers);
+    const increaseBerries = useBerryStore(state => state.increaseBerries);
+    const increaseWood = useWoodStore(state => state.increaseWood);
+    const increaseMud = useMudStore(state => state.increaseMud);
+    const addLog = useLogStore(state => state.addLog);
+    const timeMultiplier = useTimeStore(state => state.timeMultiplier);
+    const setTimeMultiplier = useTimeStore(state => state.setTimeMultiplier);
 
-    const handleReset = () => {
-        resetBerries();
-        resetBeavers();
-        resetWood();
-        resetMud();
-        resetLogs();
-        resetTime();
-        resetLodges();
-        resetBerryFields();
+    const resetCalendar = () => {
+        if (!window.confirm('Return to the first day of winter? Existing beavers keep their ages and their birthdays move to day one.')) return;
+        const colony = useBeaverStore.getState();
+        colony.setBeavers(colony.beavers.map(beaver => ({ ...beaver, birthday: 0 })));
+        useTimeStore.setState({ ticks: 0, days: 0 });
+        addLog('Calendar reset to the first day of winter.', 'info');
+    };
+
+    const resetColony = () => {
+        if (!window.confirm('Erase this local colony, including all beavers, buildings, resources and logs? A new colony will start at 1× speed.')) return;
+        useBerryStore.getState().reset();
+        useBeaverStore.getState().reset();
+        useWoodStore.getState().reset();
+        useMudStore.getState().reset();
+        useLogStore.getState().reset();
+        useTimeStore.getState().reset();
+        useLodgeStore.getState().reset();
+        useBerryFieldStore.getState().reset();
         addLog('Welcome to your new colony, Overseer.', 'info');
         addLog('System initialized.', 'info');
     };
@@ -48,6 +56,7 @@ export function DevControls() {
                 <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => addBeavers(1)}
+                        aria-describedby="housing-bypass"
                         className="flex-1 py-2 px-4 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold rounded-lg transition-all border border-gray-700"
                     >
                         + Beaver
@@ -79,20 +88,34 @@ export function DevControls() {
                     >
                         {timeMultiplier === 100 ? '1x Speed' : '100x Speed'}
                     </button>
+                </div>
+                <p id="housing-bypass" className="mt-2 text-xs text-gray-300">
+                    + Beaver ignores housing capacity.
+                </p>
+            </div>
+
+            <fieldset className="border-t border-gray-700 pt-2">
+                <legend className="pr-2 text-xs font-bold uppercase tracking-widest text-gray-300">
+                    Local save resets
+                </legend>
+                <div className="flex flex-wrap gap-2">
                     <button
-                        onClick={resetTime}
-                        className="flex-1 py-2 px-4 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold rounded-lg transition-all border border-gray-700"
+                        onClick={resetCalendar}
+                        className="flex-auto py-2 px-3 rounded-lg border border-amber-700 text-sm font-semibold text-amber-200 hover:bg-amber-900/40"
                     >
                         Reset Time
                     </button>
                     <button
-                        onClick={handleReset}
-                        className="w-full py-2 px-4 bg-red-900/20 hover:bg-red-900/40 text-red-400 text-sm font-semibold rounded-lg transition-all border border-red-900/50"
+                        onClick={resetColony}
+                        className="flex-auto py-2 px-3 rounded-lg border border-red-700 text-sm font-semibold text-red-200 bg-red-900/20 hover:bg-red-900/40"
                     >
                         Reset All
                     </button>
                 </div>
-            </div>
+                <p className="mt-2 text-xs text-gray-300">
+                    Reset Time keeps the colony, speed and pause state. Reset All erases the colony.
+                </p>
+            </fieldset>
 
             <div>
                 <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Game Constants</h3>

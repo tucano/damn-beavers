@@ -1,6 +1,6 @@
-# 🦫 Project Diary: Damn Beavers
+# Damn Beavers — historical development notes
 
-This document serves as a dev log and scratchpad for the **Damn Beavers** project.
+These entries describe earlier builds. The 365-day calendar and other past rules may differ from the current game. See the [README](README.md) for playable features and the [roadmap](ROADMAP.md) for plans.
 
 ## 🪵 Log Entries
 

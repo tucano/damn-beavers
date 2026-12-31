@@ -35,7 +35,21 @@ async function verify(page) {
     console.log('Job controls passed at', width);
   }
 
-  await button('Reset All').click();
+  async function reset(label, accept) {
+    let prompted = false;
+    page.once('dialog', async dialog => {
+      prompted = dialog.type() === 'confirm';
+      if (accept) await dialog.accept();
+      else await dialog.dismiss();
+    });
+    await button(label).click();
+    assert.ok(prompted, label + ' needs confirmation');
+  }
+
+  await reset('Reset All', false);
+  assert.equal(await page.getByTestId('beaver-count-header').innerText(), '10');
+  await reset('Reset All', true);
+  assert.equal(await page.getByTestId('beaver-count-header').innerText(), '0');
   await page.getByTitle('Pause').click();
   await button('100x Speed').click();
   const result = await page.evaluate(async () => {
@@ -54,9 +68,26 @@ async function verify(page) {
   const elapsedDays = day(result.end) - day(result.start);
   console.log('100x Speed:', elapsedDays, 'days in', result.ms, 'ms');
   assert.ok(Math.abs(elapsedDays - result.ms / 10) < 6);
+  await button('+ Beaver').click();
+  await button('Assign 1 Wood Gnawer').click();
+  await button('+1000 Berries').click();
+  await reset('Reset Time', false);
+  await page.getByText(result.end, { exact: true }).waitFor();
+  await reset('Reset Time', true);
+  await page.reload();
+  await page.getByTitle('Resume').waitFor();
+  await page.getByText('Year 1 - Winter - Day 1', { exact: true }).waitFor();
+  assert.equal(await page.getByTestId('berry-count-header').innerText(), '1000.00');
+  assert.ok(await button('Unassign 1 Wood Gnawer').isEnabled());
+  const worker = await page.evaluate(() => {
+    const snapshot = JSON.parse(localStorage.getItem('damn-beavers:save:v1'));
+    return JSON.parse(snapshot['beaver-storage']).state.beavers[0];
+  });
+  assert.equal(worker.birthday, 0);
+  console.log('Both reset confirmations, cancellation and reload passed');
   await button('1x Speed').click();
   await page.waitForTimeout(150);
-  await page.getByText(result.end, { exact: true }).waitFor();
+  await page.getByText('Year 1 - Winter - Day 1', { exact: true }).waitFor();
 }
 
 async function main() {

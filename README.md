@@ -52,6 +52,8 @@ npm run dev
 
 Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use the port printed by Vite. Keep the `/damn-beavers/` base path. **Dev Controls** are available in development only. They affect the local save. **100x Speed** targets 100 game days per second while the tab is visible. It skips hidden time and limits catch-up after long browser stalls.
 
+**+ Beaver** bypasses housing limits. Both resets require confirmation. **Reset Time** rewinds the calendar and sets existing birthdays to the first day while preserving ages, jobs, health, resources, buildings, speed and pause state. **Reset All** erases the local colony and starts a new one at normal speed.
+
 ## Check a change
 
 | Command | Purpose |
@@ -62,7 +64,7 @@ Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use 
 | `npm run build` | Type-check and build the production bundle in `dist/` |
 | `npm run preview` | Serve the built bundle locally |
 
-Use a separate browser profile for gameplay tests. For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
+See the [development guide](DEV.md) for browser regression checks and the [deployment guide](INSTALL.md) for production previews. Use a separate browser profile for gameplay tests. For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
 
 [GitHub Actions](.github/workflows/deploy.yml) runs lint, Vitest and the production build for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`.
 

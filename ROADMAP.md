@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.6 brings village actions into view on mobile and explains building benefits and food shortages. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.7 separates development resets from routine controls and reuses the verified production build in CI. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -47,11 +47,15 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Put Village Actions first on mobile and use two columns on tablets. In a 390 × 800 Chrome preview the top of Gather Berries moved from 1,164 px to 235 px. [Check visibility](verification/verify_colony.cjs) at 320, 390, 768 and 1280 px.
 - [x] Show the seasonal daily yield and housing capacity before purchase, improve contrast for costs and rates, and show each beaver’s job. Distinguish declining reserves from an imminent missed ration using the next tick’s harvest.
 
-### Risks and inconsistencies found in code
+### Version 0.1.7 — development resets and maintenance
 
-- [ ] **Developer resets.** Reset Time rewinds the calendar and resumes play while preserving ages and birthdays. Define how to handle birthdays in the future. Label the housing bypass on **+ Beaver** and make destructive resets distinguishable from ordinary test controls.
+- [x] Separate and confirm both [development resets](src/components/ui/DevControls.tsx). Reset Time keeps the colony, pause state and speed, moves existing birthdays to elapsed day zero and preserves age. Reset All starts a fresh colony at 1×. Label the housing bypass on **+ Beaver**.
+- [x] Test cancellation, preserved and cleared state, birthdays and the housing bypass in [Vitest](src/components/ui/DevControls.test.tsx). Exercise confirmation and reload in [Chrome](verification/verify_job_board_and_speed.cjs).
+- [x] Update [development](DEV.md) and [deployment](INSTALL.md) instructions. Identify [historical notes](NOTES.md) and [reference mechanics](GAMEPLAY.md). Skip the duplicate predeploy build in [CI](.github/workflows/deploy.yml) while retaining the manual build hook.
+
+### Remaining maintenance
+
 - [ ] **Brand assets.** Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
-- [ ] **Maintenance.** Reconcile [DEV](DEV.md) and [INSTALL](INSTALL.md) with the existing Vite setup and deployment workflow. Mark [NOTES](NOTES.md) as historical (older entries describe 365-day years) and [GAMEPLAY](GAMEPLAY.md) as reference material. Avoid building twice in CI through both the build step and npm’s predeploy hook.
 
 ### First-year playtest
 
