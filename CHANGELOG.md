@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.23 — Wood Era balance
+
+Reduce the Workshop price from 30 to 25 wood and the cost per protected field from 10 to 2.5 mud. Compare direct expansion with Workshop-first openings in Chrome.
+
 ## 0.1.22 — returning to the colony
 
 Offer a choice to simulate elapsed time or skip it. Resolve the decision once per absence and preserve paused and legacy saves.

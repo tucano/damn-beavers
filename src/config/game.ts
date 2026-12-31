@@ -37,6 +37,6 @@ export const BEAVER_GROWTH_RATIO = 0.75;
 export const WOOD_GNAWER_PRODUCTION_PER_TICK = 0.018;
 
 export const MUD_PER_TICK = 0.125;
-export const FIELD_PROTECTION_COST = 10;
-export const WORKSHOP_COST = 30;
+export const FIELD_PROTECTION_COST = 2.5;
+export const WORKSHOP_COST = 25;
 export const WORKSHOP_MULTIPLIER = 2;

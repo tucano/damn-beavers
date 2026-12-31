@@ -58,6 +58,20 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 
 The reference gives wood several competing uses early. Matching isolated numbers misses that relationship. At the base exchange rate, the first home costs five wood there and fifty here. Batch conversion reduces clicks while keeping the resource cost unchanged.
 
+### Timing the first decision
+
+The [base exchange](https://kittensgame.com/web/js/workshop.js) costs 100 food per wood in both games. For the reference estimate, start with one field and zero food. Each day add 1.875 food per field in spring and 1.25 in summer. Buy at most one field per day at 10 × 1.12 raised to the number owned, keeping fractional prices. After reaching the target, save 500 food for five conversions. Multiply elapsed days by two seconds. Ignore caps, weather, bonuses and input time. The Damn Beavers columns are measured in production Chrome, with one second per game day and the batch reserve included.
+
+| Fields | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 122 | 162 | 198 | 306 | 291 |
+| 12 | 100 | 118 | 139 | 186 | 190 |
+| 20 | 114 | 103 | 116 | 146 | 152 |
+
+The 50-wood lodge stays because the two larger openings reach housing within 18 seconds of the simplified reference model. With 6 fields the gap is 40 seconds. The [reference library](https://kittensgame.com/web/js/buildings.js) costs 25 wood and opens research. Our Workshop opens a second job. At 25 instead of 30 wood, its payback with two workers drops from 83.3 to 69.4 days. Building it first now advances the second lodge by 15 days with six fields and delays it by four to six days with larger farms. These runs keep both workers on wood.
+
+One protected field adds the winter output of one more bare field. At the old price a digger gave up eight days of boosted wood, worth 288 berries at the manual exchange rate. At 2.5 mud the trade costs two days, equivalent to 72 berries. Field 19 costs 76 berries. New fields still produce in every season. Protection preserves food stocks when wood and labor are available.
+
 ### Next experiments — decisions still open
 
 - [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.

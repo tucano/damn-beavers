@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, berries: 3170, fields: 6, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { lodges: 1, berries: 2670, fields: 6, residents: ['Ash', 'Fir'] } });
 
 test('build a workshop once and keep its boost on reload', async ({ game, page }) => {
   const workshop = game.button(/Build Workshop/);
@@ -24,8 +24,8 @@ test('dig mud and protect a winter field across reload', async ({ game, page }) 
   await game.button(/Build Workshop/).click();
   await game.button(/^Assign 1 Mud Digger$/).click();
   await expect(game.button(/Protect Field/)).toBeDisabled();
-  await game.advanceDays(8);
-  await expect(page.getByText('Mud 10.00')).toBeVisible();
+  await game.advanceDays(2);
+  await expect(page.getByText('Mud 2.50')).toBeVisible();
   await game.button(/Protect Field/).click();
   await page.reload();
   await expect(page.getByText('Protected fields 1/6')).toBeVisible();
@@ -34,7 +34,7 @@ test('dig mud and protect a winter field across reload', async ({ game, page }) 
   await expect(page.getByTestId('beaver-item-0')).toContainText('Mud Digger');
   await game.advanceDays(1);
   await expect(page.getByText('Mud 1.25')).toBeVisible();
-  await expect(game.stat('berry')).toHaveText('190.25');
+  await expect(game.stat('berry')).toHaveText('178.85');
   await game.button(/^Unassign all Mud Diggers$/).click();
   await expect(game.button(/^Assign all Wood Gnawers$/)).toBeEnabled();
 });

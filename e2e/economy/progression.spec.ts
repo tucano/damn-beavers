@@ -59,13 +59,9 @@ for (const [fields, first, second] of [[6, 162, 306], [12, 118, 186], [20, 103, 
     await start(game, page, fields, first);
     await game.advanceDays(second - first - 12 - 1);
     const batch = game.button(/Convert surplus/);
-    const available = async () => {
-      const units = Number((await batch.innerText()).match(/\+(\d+)/)![1]);
-      return units + Number((await game.stat('wood').innerText()).replace('<', ''));
-    };
-    expect(await available()).toBeLessThan(87);
+    expect(await availableWood(game)).toBeLessThan(87);
     await game.advanceDays(1);
-    expect(await available()).toBeGreaterThanOrEqual(87);
+    expect(await availableWood(game)).toBeGreaterThanOrEqual(87);
     await batch.click();
     await game.button(/Lodge/).click();
     await expect(game.stat('lodge')).toHaveText('2');
@@ -78,5 +74,28 @@ for (const [fields, first, second] of [[6, 162, 306], [12, 118, 186], [20, 103, 
     if (fields > 6) {
       for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText('100%');
     }
+  });
+}
+
+async function availableWood(game: Game) {
+  const batch = await game.button(/Convert surplus/).innerText();
+  const units = Number(batch.match(/\+(\d+)/)![1]);
+  return units + Number((await game.stat('wood').innerText()).replace('<', ''));
+}
+
+for (const [fields, first, workshop, second] of [[6, 162, 198, 291], [12, 118, 139, 190], [20, 103, 116, 152]]) {
+  test('workshop before second lodge with ' + fields + ' fields', async ({ game, page }) => {
+    await start(game, page, fields, first);
+    await game.advanceDays(workshop - first - 13);
+    expect(await availableWood(game)).toBeLessThan(25);
+    await game.advanceDays(1);
+    await game.button(/Convert surplus/).click();
+    await game.button(/Build Workshop/).click();
+    await game.advanceDays(second - workshop - 1);
+    expect(await availableWood(game)).toBeLessThan(87);
+    await game.advanceDays(1);
+    await game.button(/Convert surplus/).click();
+    await game.button(/Lodge/).click();
+    await expect(game.stat('lodge')).toHaveText('2');
   });
 }
