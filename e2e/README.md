@@ -9,8 +9,8 @@ Install Google Chrome and run `npm ci` at the repository root. Leave port 4173 f
 | [Player journeys](journeys/) | 5 | — |
 | [Shared regressions](regression/) | 10 | 10 |
 | [Development controls](dev/) | — | 4 |
-| [Economy](economy/) | 1 | — |
-| Total | 16 | 14 |
+| [Economy](economy/) | 4 | — |
+| Total | 19 | 14 |
 
 Run `npm run test:e2e -- --list` to see the individual cases without launching Chrome.
 

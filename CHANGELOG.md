@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.19 — second lodge benchmarks
+
+Compare three opening strategies through day 500, including the first four residents’ winter survival.
+
 ## 0.1.18 — first-year playtest
 
 Replay the first 400 days with one batch conversion and two controlled arrivals in production Chrome.

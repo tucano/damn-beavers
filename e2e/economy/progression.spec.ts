@@ -1,28 +1,35 @@
-import { test, expect } from '../fixtures/game.fixture';
+import type { Page } from '@playwright/test';
+import { test, expect, type Game } from '../fixtures/game.fixture';
 import { GAME_TICK_TIME, TICKS_PER_DAY } from '../../src/config/game';
 
-test('first year with twenty fields and one batch conversion', async ({ game, page }) => {
+async function start(game: Game, page: Page, target: number, first: number) {
   const field = game.button(/Berry Field/);
   const batch = game.button(/Convert surplus/);
   await game.gather(10);
   await field.click();
   let fields = 1;
-  for (let day = 1; day <= 26; day++) {
+  let day = 0;
+  while (fields < target && day < first) {
+    day++;
     await game.advanceDays(1);
     if (await field.isEnabled()) {
       await field.click();
       fields++;
     }
   }
-  expect(fields).toBe(20);
-  await game.advanceDays(102 - 26);
-  await expect(batch).not.toContainText('+50 Wood');
+  expect(fields).toBe(target);
+  await game.advanceDays(first - day - 1);
+  await expect(batch).toContainText(/\+[0-4]?\d Wood/);
   await game.advanceDays(1);
   await expect(batch).toContainText('+50 Wood');
   await batch.click();
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
 
+  await fillLodge(game, page);
+}
+
+async function fillLodge(game: Game, page: Page) {
   // Fix each arrival at the end of day six after the previous milestone.
   for (let i = 0; i < 2; i++) {
     await page.evaluate(() => { Math.random = () => 0.5; });
@@ -31,6 +38,11 @@ test('first year with twenty fields and one batch conversion', async ({ game, pa
     await page.clock.runFor(GAME_TICK_TIME);
     await game.button(/^Assign 1 Wood Gnawer$/).click();
   }
+  await page.evaluate(() => { Math.random = () => 0.5; });
+}
+
+test('first year with twenty fields and one batch conversion', async ({ game, page }) => {
+  await start(game, page, 20, 103);
   await game.advanceDays(400 - 115);
   await expect(game.stat('berry')).toHaveText('38893.65');
   await expect(game.stat('wood')).toHaveText('103.68');
@@ -41,3 +53,30 @@ test('first year with twenty fields and one batch conversion', async ({ game, pa
   await expect(game.stat('berry')).toHaveText('38893.65');
   await expect(game.stat('wood')).toHaveText('103.68');
 });
+
+for (const [fields, first, second] of [[6, 162, 306], [12, 118, 186], [20, 103, 146]]) {
+  test('second lodge and next winter with ' + fields + ' fields', async ({ game, page }) => {
+    await start(game, page, fields, first);
+    await game.advanceDays(second - first - 12 - 1);
+    const batch = game.button(/Convert surplus/);
+    const available = async () => {
+      const units = Number((await batch.innerText()).match(/\+(\d+)/)![1]);
+      return units + Number((await game.stat('wood').innerText()).replace('<', ''));
+    };
+    expect(await available()).toBeLessThan(87);
+    await game.advanceDays(1);
+    expect(await available()).toBeGreaterThanOrEqual(87);
+    await batch.click();
+    await game.button(/Lodge/).click();
+    await expect(game.stat('lodge')).toHaveText('2');
+    await fillLodge(game, page);
+    await game.advanceDays(400 - second - 12);
+    await expect(game.stat('beaver')).toHaveText('4');
+    // No replacement arrivals. Count the original residents who survive winter.
+    await game.advanceDays(100);
+    await expect(game.stat('beaver')).toHaveText(fields === 6 ? '0' : '4');
+    if (fields > 6) {
+      for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText('100%');
+    }
+  });
+}

@@ -35,7 +35,9 @@ function createGame(page: Page) {
   };
 }
 
-export const test = base.extend<{ game: ReturnType<typeof createGame>; colony: Colony | undefined }>({
+export type Game = ReturnType<typeof createGame>;
+
+export const test = base.extend<{ game: Game; colony: Colony | undefined }>({
   colony: [undefined, { option: true }],
   // Seed the context once so a reload always reads the game's own save.
   storageState: async ({ baseURL, colony }, provide) => {

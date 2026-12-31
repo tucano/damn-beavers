@@ -20,6 +20,18 @@ Run `npm run test:e2e -- e2e/economy` to repeat the [production playtest](e2e/ec
 
 On day 400 both workers had full health, 103.68 wood and 38,893.65 berries. Pause and reload preserved the balances. One batch replaced 50 single conversions. The two-day difference from the older run also reflects the old one-conversion-per-day rule. This is a scripted comparison, not a measure of how quickly players discover the controls.
 
+### Second lodge and winter survival
+
+The [production tests](e2e/economy/progression.spec.ts) compare three field targets. Buy a field once a day when affordable until the target is reached. Use one batch as soon as it funds each lodge at a daily check. Assign a worker six and twelve days after each purchase. Stop spending after the second lodge and suppress further arrivals to count losses among the original four.
+
+| Fields | First lodge | Second lodge | Days between | Clicks through second purchase | Survivors at day 500 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 6 | 162 | 306 | 144 | 22 | 0 |
+| 12 | 118 | 186 | 68 | 28 | 4 |
+| 20 | 103 | 146 | 43 | 36 | 4 |
+
+Clicks include ten gathers, all fields, two batches, two lodges and the first two assignments. Six fields leave a winter deficit of 15.1 berries a day with four residents. Twelve produce a surplus of 3.8. The ten-day batch reserve alone cannot bridge an entire winter.
+
 ### First-year playtest before batch conversion
 
 A fresh production build ran for 400 game days in isolated Chrome with a controlled browser clock and no Dev Controls. Ten immediate clicks bought the first field at day zero. The script bought at most one field per day up to 20, then converted at most once per day until the first lodge, assigned available workers daily through day 149 and made no further purchases.
@@ -49,7 +61,7 @@ The reference gives wood several competing uses early. Matching isolated numbers
 ### Next experiments — decisions still open
 
 - [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.
-- [ ] **Wood economy.** Measure clicks, days to the second lodge and winter losses with the new batch button for lean and field-heavy starts. Evaluate the reserve duration and first lodge price separately.
+- [ ] **Wood economy.** Evaluate the reserve duration and first lodge price separately.
 - [ ] **Arrivals during shortages.** Evaluate whether hungry colonies should keep attracting replacements. Arrivals currently depend on free housing regardless of food supply.
 - [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.
 - [ ] **Offline progress.** Benchmark long jumps before choosing a limit. The current loop visits every beaver on every tick. Compare bounded catch-up with the reference’s [elapsed-time handling](https://kittensgame.com/web/js/time.js) and verify that pausing never accrues time.
