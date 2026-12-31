@@ -6,7 +6,9 @@ import { useMudStore } from '@/store/useMudStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { formatResource } from '@/utils/numberHelper';
-import { LODGE_CAPACITY } from '@/config/game';
+import { useTimeStore } from '@/store/useTimeStore';
+import { harvestPerTick } from '@/utils/berryYield';
+import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
     const berries = useBerryStore((state) => state.berries);
@@ -16,6 +18,10 @@ export function Statistics() {
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const lodges = useLodgeStore((state) => state.lodges);
 
+    const day = useTimeStore(state => state.days);
+    const harvest = harvestPerTick(berryFields, day) * TICKS_PER_DAY;
+    const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
+    const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;
 
     return (
@@ -48,6 +54,21 @@ export function Statistics() {
                     <span data-testid="berry-count-stats" className="font-mono text-white">
                         {formatResource(berries)}
                     </span>
+                </div>
+                <div className="text-sm space-y-1">
+                    <div className="flex justify-between text-gray-400">
+                        <span>Berries / day</span>
+                        <span className="font-mono">+{formatResource(harvest)} − {formatResource(demand)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span>Net / day</span>
+                        <span className={net < 0 ? 'font-mono text-amber-400' : 'font-mono text-green-400'}>
+                            {net > 0 ? '+' : ''}{formatResource(net)}
+                        </span>
+                    </div>
+                    {net < 0 && <p role="alert" className="text-amber-400">
+                        Food shortage. Gather berries or plant more fields.
+                    </p>}
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
                     <span className="text-gray-400 text-sm">Berry Fields</span>

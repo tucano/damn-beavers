@@ -1,14 +1,11 @@
+import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useTimeStore } from './useTimeStore';
 import { useBerryStore } from './useBerryStore';
 import {
     BERRY_FIELD_BASE_COST,
-    BERRY_FIELD_PRICE_RATIO,
-    BERRY_FIELD_PRODUCTION_PER_TICK,
-    TICKS_PER_DAY
+    BERRY_FIELD_PRICE_RATIO
 } from '@/config/game';
-import { getSeason } from '@/utils/gameTimeHelper';
 
 interface BerryFieldState {
     berryFields: number;
@@ -34,46 +31,7 @@ export const useBerryFieldStore = create<BerryFieldState>()(
         }),
         {
             name: 'berry-field-storage',
+            storage: saveStorage<BerryFieldState>(),
         }
     )
-);
-
-// Subscribe to game tick
-useTimeStore.subscribe(
-    (state) => state.ticks,
-    (ticks, prevTicks) => {
-        if (ticks > prevTicks) {
-            const ticksPassed = ticks - prevTicks;
-            const { berryFields } = useBerryFieldStore.getState();
-
-            if (berryFields > 0) {
-                let totalProduction = 0;
-
-                for(let i=0; i<ticksPassed; i++) {
-                    const currentTick = prevTicks + i + 1;
-                    const currentDay = Math.floor(currentTick / TICKS_PER_DAY);
-                    const season = getSeason(currentDay);
-                    let modifier = 1.0;
-
-                    switch (season) {
-                        case 'Spring':
-                            modifier = 1.5;
-                            break;
-                        case 'Summer':
-                        case 'Autumn':
-                            modifier = 1.0;
-                            break;
-                        case 'Winter':
-                            modifier = 0.25;
-                            break;
-                    }
-                    totalProduction += berryFields * BERRY_FIELD_PRODUCTION_PER_TICK * modifier;
-                }
-
-                if (totalProduction > 0) {
-                    useBerryStore.getState().increaseBerries(totalProduction);
-                }
-            }
-        }
-    }
 );

@@ -1,3 +1,4 @@
+import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useWoodStore } from './useWoodStore';
@@ -31,6 +32,7 @@ export const useLodgeStore = create<LodgeState>()(
         }),
         {
             name: 'lodge-storage',
+            storage: saveStorage<LodgeState>(),
         }
     )
 );

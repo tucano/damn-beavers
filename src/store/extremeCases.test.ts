@@ -31,8 +31,8 @@ describe('Extreme Cases Store Logic', () => {
         const beavers = useBeaverStore.getState().beavers;
         expect(beavers.length).toBe(50);
         beavers.forEach(b => {
-            // Damage is 2.5 per tick.
-            expect(b.health).toBe(97.5);
+            // Damage is 0.5 per tick.
+            expect(b.health).toBe(99.5);
         });
     });
 

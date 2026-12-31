@@ -12,5 +12,5 @@ Read [README.md](README.md) for playable features and [ROADMAP.md](ROADMAP.md) f
 - The development URL is <http://localhost:5173/damn-beavers/>. Check for an existing server before running `npm run dev`. Use a separate browser profile for gameplay tests because saves persist in local storage.
 - Pushes to `main` trigger deployment. The `gh-pages` branch contains generated output.
 - Keep shared balance values in `src/config/game.ts`. Check units carefully. One day is ten ticks. Update tests beside the stores or components affected by a change.
-- When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. See the known discrepancy in the roadmap.
+- When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. Keep the equivalence checks in `src/store/simulation.test.ts` passing.
 - For code changes, run `npm test -- --run`, `npm run lint` and `npm run build`. For gameplay changes, also exercise the affected interactions in the browser.

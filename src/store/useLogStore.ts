@@ -1,3 +1,4 @@
+import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { LogEntry, LogType } from '../types/log';
@@ -28,6 +29,7 @@ export const useLogStore = create<LogState>()(
         }),
         {
             name: 'log-storage',
+            storage: saveStorage<LogState>(),
         }
     )
 );

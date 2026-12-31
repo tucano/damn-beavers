@@ -44,3 +44,12 @@ describe('Statistics Component', () => {
         expect(screen.getByTestId('berry-field-count-stats')).toHaveTextContent('5');
     });
 });
+
+it('shows daily production, demand and a warning when fields cannot feed the colony', () => {
+    useBerryFieldStore.setState({ berryFields: 1 });
+    useBeaverStore.setState({ beavers: [{ name: 'Ash', age: 0, health: 100, birthday: 0 }] });
+    render(<Statistics />);
+    expect(screen.getByText('+3.15 − 8.50')).toBeInTheDocument();
+    expect(screen.getByText('-5.35')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');
+});

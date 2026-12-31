@@ -19,7 +19,6 @@ describe('useTimeStore Security', () => {
             useTimeStore.getState().increaseDays(-5);
         });
 
-        // This is expected to fail before the fix
         expect(useTimeStore.getState().days).toBe(10);
     });
 

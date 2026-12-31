@@ -30,24 +30,10 @@ describe('VillageActions Component', () => {
         expect(screen.getByText('+1 Berry')).toBeInTheDocument();
     });
 
-    it('calls increaseBerries and addLog when "Gather Berries" is clicked', () => {
-        // Create spies for the store actions
-        const increaseBerriesSpy = vi.fn();
-
-        // Inject spies into the stores
-        const originalIncreaseBerries = useBerryStore.getState().increaseBerries;
-
-        useBerryStore.setState({ increaseBerries: increaseBerriesSpy });
-
+    it('updates balances after "Gather Berries"', () => {
         render(<VillageActions />);
-
-        const button = screen.getByRole('button', { name: /gather berries/i });
-        fireEvent.click(button);
-
-        expect(increaseBerriesSpy).toHaveBeenCalledWith(1);
-
-        // Restore original actions
-        useBerryStore.setState({ increaseBerries: originalIncreaseBerries });
+        fireEvent.click(screen.getByRole('button', { name: /Gather Berries/i }));
+        expect(useBerryStore.getState().berries).toBe(1);
     });
 
     it('disables "Gnaw Wood" button when berries are insufficient', () => {
@@ -64,27 +50,12 @@ describe('VillageActions Component', () => {
         expect(button).not.toBeDisabled();
     });
 
-    it('calls increaseBerries(-100), increaseWood(1) and addLog when "Gnaw Wood" is clicked', () => {
-        const increaseBerriesSpy = vi.fn();
-        const increaseWoodSpy = vi.fn();
-
-        const originalIncreaseBerries = useBerryStore.getState().increaseBerries;
-        const originalIncreaseWood = useWoodStore.getState().increaseWood;
-
-        useBerryStore.setState({ berries: 100, increaseBerries: increaseBerriesSpy });
-        useWoodStore.setState({ increaseWood: increaseWoodSpy });
-
+    it('updates balances after "Gnaw Wood"', () => {
+        useBerryStore.setState({ berries: 100 });
         render(<VillageActions />);
-
-        const button = screen.getByRole('button', { name: /gnaw wood/i });
-        fireEvent.click(button);
-
-        expect(increaseBerriesSpy).toHaveBeenCalledWith(-100);
-        expect(increaseWoodSpy).toHaveBeenCalledWith(1);
-
-        // Restore original actions
-        useBerryStore.setState({ increaseBerries: originalIncreaseBerries });
-        useWoodStore.setState({ increaseWood: originalIncreaseWood });
+        fireEvent.click(screen.getByRole('button', { name: /Gnaw Wood/i }));
+        expect(useBerryStore.getState().berries).toBe(0);
+        expect(useWoodStore.getState().wood).toBe(1);
     });
 
     it('disables "Berry Field" button when berries are insufficient', () => {
@@ -101,21 +72,12 @@ describe('VillageActions Component', () => {
         expect(button).not.toBeDisabled();
     });
 
-    it('calls buildBerryField when "Berry Field" is clicked', () => {
-        const buildBerryFieldSpy = vi.fn();
-        const originalBuildBerryField = useBerryFieldStore.getState().buildBerryField;
-
+    it('updates balances after "Berry Field"', () => {
         useBerryStore.setState({ berries: 10 });
-        useBerryFieldStore.setState({ buildBerryField: buildBerryFieldSpy });
-
         render(<VillageActions />);
-
-        const button = screen.getByRole('button', { name: /berry field/i });
-        fireEvent.click(button);
-
-        expect(buildBerryFieldSpy).toHaveBeenCalled();
-
-        useBerryFieldStore.setState({ buildBerryField: originalBuildBerryField });
+        fireEvent.click(screen.getByRole('button', { name: /Berry Field/i }));
+        expect(useBerryStore.getState().berries).toBe(0);
+        expect(useBerryFieldStore.getState().berryFields).toBe(1);
     });
 
     it('disables "Lodge" button when wood is insufficient', () => {
@@ -132,20 +94,11 @@ describe('VillageActions Component', () => {
         expect(button).not.toBeDisabled();
     });
 
-    it('calls buildLodge when "Lodge" is clicked', () => {
-        const buildLodgeSpy = vi.fn();
-        const originalBuildLodge = useLodgeStore.getState().buildLodge;
-
+    it('updates balances after "Lodge"', () => {
         useWoodStore.setState({ wood: 50 });
-        useLodgeStore.setState({ buildLodge: buildLodgeSpy });
-
         render(<VillageActions />);
-
-        const button = screen.getByRole('button', { name: /lodge/i });
-        fireEvent.click(button);
-
-        expect(buildLodgeSpy).toHaveBeenCalled();
-
-        useLodgeStore.setState({ buildLodge: originalBuildLodge });
+        fireEvent.click(screen.getByRole('button', { name: /Lodge/i }));
+        expect(useWoodStore.getState().wood).toBe(0);
+        expect(useLodgeStore.getState().lodges).toBe(1);
     });
 });

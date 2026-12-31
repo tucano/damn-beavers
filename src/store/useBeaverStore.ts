@@ -1,20 +1,9 @@
+import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Beaver } from '@/types/beaver';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
 import { useTimeStore } from './useTimeStore';
-import { useBerryStore } from './useBerryStore';
-import { useLogStore } from './useLogStore';
-import { useLodgeStore } from './useLodgeStore';
-import { useWoodStore } from './useWoodStore';
-import {
-  BERRY_CONSUMPTION_PER_TICK,
-  BEAVER_ARRIVAL_RATE,
-  BEAVER_GROWTH_RATIO,
-  LODGE_CAPACITY,
-  WOOD_GNAWER_PRODUCTION_PER_TICK,
-  TICKS_PER_DAY
-} from '@/config/game';
 
 interface BeaverState {
   beavers: Beaver[];
@@ -71,99 +60,7 @@ export const useBeaverStore = create<BeaverState>()(
     }),
     {
       name: 'beaver-storage',
+      storage: saveStorage<BeaverState>(),
     },
   ),
-);
-
-// Subscribe to game tick
-useTimeStore.subscribe(
-  (state) => state.ticks,
-  (ticks, prevTicks) => {
-    if (ticks > prevTicks) {
-      const ticksPassed = ticks - prevTicks;
-      const beaverStore = useBeaverStore.getState();
-      const berryStore = useBerryStore.getState();
-      const woodStore = useWoodStore.getState();
-      const logStore = useLogStore.getState();
-      const lodgeStore = useLodgeStore.getState();
-
-      let currentBerries = berryStore.berries;
-      let totalConsumed = 0;
-      let totalWoodProduced = 0;
-      let currentBeavers = [...beaverStore.beavers];
-
-      // Process each tick individually
-      for (let i = 0; i < ticksPassed; i++) {
-        const currentTick = prevTicks + i + 1;
-        const ticksInDay = TICKS_PER_DAY;
-        const dayPassed = Math.floor(currentTick / ticksInDay) > Math.floor((currentTick - 1) / ticksInDay);
-
-        const updatedBeavers = currentBeavers.map((beaver) => {
-          // Consumption Logic
-          let health = beaver.health;
-          let consumed = 0;
-
-          if (currentBerries >= BERRY_CONSUMPTION_PER_TICK) {
-            consumed = BERRY_CONSUMPTION_PER_TICK;
-          } else {
-            // Starvation damage
-            health -= 2.5;
-            consumed = Math.max(0, currentBerries);
-          }
-
-          currentBerries -= consumed;
-          totalConsumed += consumed;
-
-          // Aging Logic
-          const age = beaver.age + (dayPassed ? 1 : 0);
-
-          return {
-            ...beaver,
-            age,
-            health,
-          };
-        });
-
-        // Filter out dead beavers
-        const survivors = updatedBeavers.filter((beaver) => {
-          if (beaver.health <= 0) {
-            logStore.addLog(`Beaver ${beaver.name} dies for starvation`, 'error');
-            return false;
-          }
-          return true;
-        });
-
-        // Job Production
-        const woodGnawers = survivors.filter((b) => b.job === 'woodGnawer').length;
-        if (woodGnawers > 0) {
-          totalWoodProduced += woodGnawers * WOOD_GNAWER_PRODUCTION_PER_TICK;
-        }
-
-        // Arrival logic
-        const lodges = lodgeStore.lodges;
-        const capacity = lodges * LODGE_CAPACITY;
-
-        if (survivors.length < capacity) {
-          if (Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
-            survivors.push({
-              name: getRandomBeaverName(),
-              age: 0,
-              health: 100,
-              birthday: useTimeStore.getState().days,
-            });
-            logStore.addLog('A new beaver has joined the colony!', 'success');
-          }
-        }
-
-        currentBeavers = survivors;
-      }
-
-      // Update stores with final state
-      berryStore.increaseBerries(-totalConsumed);
-      if (totalWoodProduced > 0) {
-        woodStore.increaseWood(totalWoodProduced);
-      }
-      beaverStore.setBeavers(currentBeavers);
-    }
-  }
 );

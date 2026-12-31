@@ -1,0 +1,81 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { useBeaverStore } from './useBeaverStore';
+import { useBerryFieldStore } from './useBerryFieldStore';
+import { useTimeStore } from './useTimeStore';
+import { useLodgeStore } from './useLodgeStore';
+import { useBerryStore } from './useBerryStore';
+import { useWoodStore } from './useWoodStore';
+import { DAYS_IN_YEAR, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
+
+afterEach(() => { vi.restoreAllMocks(); });
+
+function simulate(start: number, days: number, jump: boolean, lodges = 0) {
+  useTimeStore.setState({ ticks: start * TICKS_PER_DAY, days: start });
+  useLodgeStore.setState({ lodges });
+  useBerryFieldStore.setState({ berryFields: 6 });
+  useBerryStore.setState({ berries: 0 });
+  useWoodStore.setState({ wood: 0 });
+  useBeaverStore.getState().setBeavers([
+    { name: 'Ash', age: 0, birthday: start, health: 100, job: 'woodGnawer' },
+  ]);
+  const clock = useTimeStore.getState();
+  if (jump) clock.increaseDays(days);
+  else for (let i = 0; i < days * TICKS_PER_DAY; i++) clock.tick();
+  return {
+    beavers: useBeaverStore.getState().beavers,
+    berries: useBerryStore.getState().berries,
+    wood: useWoodStore.getState().wood,
+    days: useTimeStore.getState().days,
+  };
+}
+
+it('matches ten winter ticks with no food in reserve', () => {
+  expect(simulate(0, 1, true)).toEqual(simulate(0, 1, false));
+});
+
+it.each([WINTER_DAYS, DAYS_IN_YEAR])('matches individual ticks across day %i', boundary => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const result = simulate(boundary - 1, 2, true, 1);
+  expect(result).toEqual(simulate(boundary - 1, 2, false, 1));
+  expect(result.beavers[1]).toMatchObject({ birthday: boundary - 1, age: 2 });
+});
+
+it('dates arrivals from the simulated day, even on a five-day jump', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const result = simulate(WINTER_DAYS, 5, true, 1);
+  expect(result.beavers[1]).toMatchObject({ birthday: WINTER_DAYS, age: 5 });
+});
+
+it('feeds a full lodge through the first year with six fields and no reserves', () => {
+  useTimeStore.getState().reset();
+  useBeaverStore.getState().reset();
+  useBeaverStore.getState().addBeavers(2);
+  useBerryStore.getState().reset();
+  useBerryFieldStore.setState({ berryFields: 6 });
+  useTimeStore.getState().increaseDays(DAYS_IN_YEAR);
+  expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual([100, 100]);
+});
+
+it('allows twenty days to find food before a healthy beaver dies', () => {
+  useLodgeStore.getState().reset();
+  useBerryFieldStore.getState().reset();
+  useBerryStore.getState().reset();
+  useBeaverStore.getState().reset();
+  useBeaverStore.getState().addBeavers(1);
+  useTimeStore.getState().increaseDays(19);
+  expect(useBeaverStore.getState().beavers[0].health).toBe(5);
+  useTimeStore.getState().increaseDays(1);
+  expect(useBeaverStore.getState().beavers).toHaveLength(0);
+});
+
+it('credits a full final winter day before applying the spring yield', () => {
+  useLodgeStore.getState().reset();
+  useBeaverStore.getState().reset();
+  useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY });
+  useBerryStore.getState().reset();
+  useBerryFieldStore.setState({ berryFields: 1 });
+  useTimeStore.getState().increaseDays(1);
+  expect(useBerryStore.getState().berries).toBeCloseTo(3.15);
+  useTimeStore.getState().increaseDays(1);
+  expect(useBerryStore.getState().berries).toBeCloseTo(3.15 + 9.45);
+});

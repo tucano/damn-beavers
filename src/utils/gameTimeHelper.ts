@@ -21,7 +21,7 @@ export const formatGameTime = (totalDays: number): string => {
     const dayOfYear = totalDays % DAYS_IN_YEAR;
     const season = getSeason(totalDays);
 
-    let seasonDay = 0;
+    let seasonDay: number;
 
     if (season === 'Winter') {
         seasonDay = dayOfYear + 1;

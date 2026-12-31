@@ -62,21 +62,21 @@ describe('useBeaverStore', () => {
       });
 
       act(() => {
-        // Advance 1 day (10 ticks). Damage is 2.5 per tick * 10 = 25.
+        // Advance 1 day (10 ticks). Damage is 0.5 per tick * 10 = 5.
         useTimeStore.getState().increaseDays(1);
       });
 
       const beavers = useBeaverStore.getState().beavers;
-      expect(beavers[0].health).toBe(75);
+      expect(beavers[0].health).toBe(95);
     });
 
     it('should kill beaver when health reaches 0', () => {
       act(() => {
-        useBeaverStore.getState().setBeavers([{ name: 'Starving Beaver', age: 0, health: 25, birthday: 0, job: undefined }]);
+        useBeaverStore.getState().setBeavers([{ name: 'Starving Beaver', age: 0, health: 5, birthday: 0, job: undefined }]);
       });
 
       act(() => {
-        // Advance 1 day (10 ticks). Damage 25. Health 25 -> 0.
+        // Advance 1 day (10 ticks). Damage 5. Health 5 -> 0.
         useTimeStore.getState().increaseDays(1);
       });
 

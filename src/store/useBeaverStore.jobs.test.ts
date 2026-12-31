@@ -88,11 +88,11 @@ describe('useBeaverStore Jobs', () => {
         const { result } = renderHook(() => useBeaverStore());
 
         act(() => {
-            // Add a beaver with very low health so it dies in 1 tick (damage is 2.5)
-            result.current.setBeavers([{ name: 'Dying Worker', age: 10, health: 1, job: 'woodGnawer', birthday: 0 }]);
+            // Add a beaver with very low health so it dies in 1 tick (damage is 0.5)
+            result.current.setBeavers([{ name: 'Dying Worker', age: 10, health: 0.5, job: 'woodGnawer', birthday: 0 }]);
         });
 
-        // Tick 1: Starves and health drops to -1.5, dies.
+        // Tick 1: Starves and health drops to 0, dies.
         // Production logic happens AFTER filtering survivors.
         // So if it dies this tick, it produces nothing.
 

@@ -71,9 +71,9 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().increaseDays(1);
     });
 
-    // Winter modifier is 0.25
+    // Winter modifier is 0.5
     // Daily production = PER_TICK * TICKS_PER_DAY
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 0.25);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 0.5);
   });
 
   it('should use Spring modifier (1.5x)', () => {

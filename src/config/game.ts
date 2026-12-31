@@ -5,6 +5,9 @@ export const DAYS_IN_YEAR = 400;
 
 // Resource Consumption (Per Tick)
 export const BERRY_CONSUMPTION_PER_TICK = 0.85;
+export const STARVATION_DAMAGE_PER_TICK = 0.5;
+export const WINTER_YIELD = 0.5;
+export const SPRING_YIELD = 1.5;
 
 // Season lengths
 export const WINTER_DAYS = 100;

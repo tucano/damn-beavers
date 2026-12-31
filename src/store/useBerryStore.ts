@@ -1,3 +1,4 @@
+import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -13,15 +14,20 @@ export const useBerryStore = create<BerryState>()(
       berries: 0,
       increaseBerries: (amount: number) =>
         set((state) => {
-          if (typeof amount !== 'number' || isNaN(amount)) {
-            return state;
-          }
-          return { berries: Math.max(0, state.berries + amount) };
+          const next = state.berries + amount;
+          if (!Number.isFinite(next)) return state;
+          return { berries: Math.max(0, next) };
         }),
       reset: () => set({ berries: 0 }),
     }),
     {
       name: 'berry-storage',
+      storage: saveStorage<BerryState>(),
+      merge: (saved, current) => {
+          const value = (saved as Partial<BerryState> | undefined)?.berries;
+          return typeof value === 'number' && Number.isFinite(value)
+              ? { ...current, berries: Math.max(0, value) } : current;
+      },
     }
   )
 );
