@@ -81,5 +81,7 @@ it('matches individual ticks and still damages a beaver for a real food deficit'
     expect(run(true)).toEqual(run(false));
     useBerryStore.setState({ berries: 3.399 });
     useTimeStore.getState().tick();
-    expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual([100, 100, 100, 99.5]);
+    for (const beaver of useBeaverStore.getState().beavers) {
+        expect(beaver.health).toBeCloseTo(100 - 0.5 * (0.001 / 3.4), 10);
+    }
 });

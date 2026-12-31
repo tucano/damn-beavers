@@ -116,7 +116,7 @@ it('matches a day jump when starvation frees a place for a same-tick arrival', (
     useWoodStore.setState({ wood: 0 });
     useBeaverStore.getState().setBeavers([
       { name: 'Ash', age: 0, birthday: 0, health: 100 },
-      { name: 'Fir', age: 0, birthday: 0, health: 0.5, job: 'woodGnawer' },
+      { name: 'Fir', age: 0, birthday: 0, health: 0.03, job: 'woodGnawer' },
     ]);
     const clock = useTimeStore.getState();
     if (jump) clock.increaseDays(1);
@@ -130,5 +130,74 @@ it('matches a day jump when starvation frees a place for a same-tick arrival', (
   const result = run(true);
   expect(result).toEqual(run(false));
   expect(result.wood).toBe(0);
-  expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1, health: 95.5 });
+  const damage = 0.5 * (1 - 1.575 / 1.7);
+  expect(result.beavers[0].health).toBeCloseTo(100 - 10 * damage, 10);
+  expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1 });
+  expect(result.beavers[1].health).toBeCloseTo(100 - 9 * damage, 10);
+});
+
+it.each([
+  [0, 0.5, 0],
+  [0.425, 0.375, 0],
+  [0.85, 0.25, 0],
+  [1.275, 0.125, 0],
+  [1.7, 0, 0],
+  [2.7, 0, 1],
+])('shares %s berries equally regardless of roster order, health or job', (food, damage, leftover) => {
+  const roster = [
+    { name: 'Ash', age: 1, birthday: 0, health: 100, job: 'woodGnawer' },
+    { name: 'Fir', age: 1, birthday: 0, health: 42 },
+  ];
+  for (const order of [roster, [...roster].reverse()]) {
+    useTimeStore.getState().reset();
+    useLodgeStore.getState().reset();
+    useBerryFieldStore.getState().reset();
+    useBerryStore.setState({ berries: food });
+    useBeaverStore.getState().setBeavers(order);
+    useTimeStore.getState().tick();
+    expect(useBerryStore.getState().berries).toBeCloseTo(leftover, 10);
+    const survivors = useBeaverStore.getState().beavers;
+    expect(survivors).toHaveLength(2);
+    for (const beaver of survivors) {
+      expect(beaver.health).toBeCloseTo((beaver.name === 'Ash' ? 100 : 42) - damage, 10);
+    }
+  }
+});
+
+it('matches a jump from winter shortage into spring surplus without restoring lost health', () => {
+  function run(jump: boolean) {
+    useTimeStore.setState({ ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY, days: WINTER_DAYS - 1 });
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryFieldStore.setState({ berryFields: 5 });
+    useBerryStore.setState({ berries: 0 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    const clock = useTimeStore.getState();
+    if (jump) clock.increaseDays(2);
+    else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
+    return {
+      berries: useBerryStore.getState().berries,
+      health: useBeaverStore.getState().beavers.map(b => b.health),
+    };
+  }
+  const result = run(true);
+  expect(result).toEqual(run(false));
+  expect(result.berries).toBeCloseTo(30.25);
+  expect(result.health).toHaveLength(2);
+  for (const health of result.health) expect(health).toBeCloseTo(99.632352941, 8);
+});
+
+it('applies the same lethal half-ration to all workers before production', () => {
+  useTimeStore.getState().reset();
+  useLodgeStore.getState().reset();
+  useBerryFieldStore.getState().reset();
+  useBerryStore.setState({ berries: 0.85 });
+  useWoodStore.setState({ wood: 0 });
+  useBeaverStore.getState().setBeavers(['Ash', 'Fir'].map(name => ({
+    name, birthday: 0, age: 0, health: 0.25, job: 'woodGnawer',
+  })));
+  useTimeStore.getState().tick();
+  expect(useBeaverStore.getState().beavers).toHaveLength(0);
+  expect(useWoodStore.getState().wood).toBe(0);
+  expect(useBerryStore.getState().berries).toBe(0);
 });

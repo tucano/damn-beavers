@@ -1,3 +1,4 @@
+import { formatPercent } from '@/utils/numberHelper';
 import { Users } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { formatBeaverAge } from '@/utils/gameTimeHelper';
@@ -38,7 +39,7 @@ export function BeaverList() {
                             </div>
                             <div className="flex justify-between mt-1">
                                 <span className="text-[10px] text-gray-500 uppercase font-bold">Health</span>
-                                <span className="text-[10px] text-gray-400 font-mono">{beaver.health}%</span>
+                                <span className="text-[10px] text-gray-400 font-mono">{formatPercent(beaver.health)}</span>
                             </div>
                         </div>
                     ))

@@ -66,5 +66,5 @@ it('distinguishes reserves from a partial ration after the next harvest', () => 
     unmount();
     useBerryStore.setState({ berries: 0.12 });
     render(<Statistics />);
-    expect(screen.getByRole('alert')).toHaveTextContent('lose health next tick');
+    expect(screen.getByRole('alert')).toHaveTextContent('Each beaver will receive 99.71% of a full ration and lose 0.001 health next tick');
 });

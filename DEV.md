@@ -45,9 +45,10 @@ node verification/verify_job_board_and_speed.cjs http://localhost:5173/damn-beav
 node verification/verify_colony.cjs http://localhost:4173/damn-beavers/
 node verification/verify_saves.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
 node verification/verify_brand.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
+node verification/verify_hunger.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
 ```
 
-The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The fourth checks the favicon, page title, logo dimensions and density-specific downloads. The browser scripts run separately from Vitest.
+The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The fourth checks the favicon, page title, logo dimensions and density-specific downloads. The fifth checks shared rations, health after reloading and the winter-to-spring transition. The browser scripts run separately from Vitest.
 
 ## Header graphics
 

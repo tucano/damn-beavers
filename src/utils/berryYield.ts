@@ -1,4 +1,4 @@
-import { BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, SPRING_YIELD, WINTER_YIELD } from '@/config/game';
+import { BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD } from '@/config/game';
 import { getSeason } from './gameTimeHelper';
 
 export function harvestPerTick(fields: number, day: number) {
@@ -7,7 +7,12 @@ export function harvestPerTick(fields: number, day: number) {
   return fields * BERRY_FIELD_PRODUCTION_PER_TICK * modifier;
 }
 
-// Repeated subtraction of fractional meals can leave an exact ration just short.
-export function isFoodShort(berries: number, population: number) {
-  return population * BERRY_CONSUMPTION_PER_TICK - berries > 1e-9;
+// Everyone present before feeding receives the same fraction of a full ration.
+export function shareMeal(berries: number, population: number) {
+  const demand = population * BERRY_CONSUMPTION_PER_TICK;
+  const remaining = Math.max(0, berries - demand);
+  // Repeated subtraction can leave an exact meal a few decimal places short.
+  const missing = demand - berries;
+  const shortage = demand > 0 && missing > 1e-9 ? missing / demand : 0;
+  return { remaining, ration: 1 - shortage, damage: shortage * STARVATION_DAMAGE_PER_TICK };
 }

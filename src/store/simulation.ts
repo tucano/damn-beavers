@@ -1,9 +1,9 @@
 import {
-  BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO, BERRY_CONSUMPTION_PER_TICK,
-  LODGE_CAPACITY, STARVATION_DAMAGE_PER_TICK, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
+  BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
+  LODGE_CAPACITY, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
-import { harvestPerTick, isFoodShort } from '@/utils/berryYield';
+import { harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { useBeaverStore } from './useBeaverStore';
 import { useBerryFieldStore } from './useBerryFieldStore';
 import { useBerryStore } from './useBerryStore';
@@ -27,16 +27,18 @@ export function simulateTicks(start: number, end: number) {
     // The boundary tick finishes the old day's harvest before the calendar rolls over.
     berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY));
 
+    const meal = shareMeal(berries, beavers.length);
+    berries = meal.remaining;
+
     // Copy the roster only when health, age or membership actually changes.
     let workers = 0;
     for (let i = 0; i < beavers.length; i++) {
       const beaver = beavers[i];
-      const hungry = isFoodShort(berries, 1);
-      berries = Math.max(0, berries - BERRY_CONSUMPTION_PER_TICK);
-      const health = beaver.health - (hungry ? STARVATION_DAMAGE_PER_TICK : 0);
-      if (hungry || newDay) {
+      if (meal.damage > 0 || newDay) {
+        const health = beaver.health - meal.damage;
         if (beavers === colony.beavers) beavers = [...beavers];
-        if (health <= 0) {
+        // Fractional losses can leave a rounding residue at zero health.
+        if (meal.damage > 0 && health <= 1e-10) {
           addLog(`Beaver ${beaver.name} dies for starvation`, 'error');
           beavers.splice(i--, 1);
           continue;

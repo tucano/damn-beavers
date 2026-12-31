@@ -4,9 +4,9 @@ import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
-import { formatBalance, formatResource } from '@/utils/numberHelper';
+import { formatBalance, formatPercent, formatResource } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
-import { harvestPerTick, isFoodShort } from '@/utils/berryYield';
+import { harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
@@ -19,7 +19,7 @@ export function Statistics() {
     const day = useTimeStore(state => state.days);
     const crop = harvestPerTick(berryFields, day);
     const harvest = crop * TICKS_PER_DAY;
-    const shortNextTick = isFoodShort(berries + crop, beavers.length);
+    const meal = shareMeal(berries + crop, beavers.length);
     const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
     const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;
@@ -60,9 +60,10 @@ export function Statistics() {
                             {net > 0 ? '+' : ''}{formatResource(net)}
                         </span>
                     </div>
-                    {shortNextTick ? (
+                    {meal.damage > 0 ? (
                         <p role="alert" className="text-red-300">
-                            Food shortage. Some beavers will lose health next tick. Gather berries now.
+                            Food shortage. Each beaver will receive {formatPercent(meal.ration * 100)} of a full ration
+                            and lose {meal.damage < 0.001 ? '<0.001' : Number(meal.damage.toFixed(3))} health next tick. Gather berries now.
                         </p>
                     ) : net < 0 && (
                         <p role="status" className="text-amber-300">
