@@ -3,7 +3,7 @@ import {
   LODGE_CAPACITY, STARVATION_DAMAGE_PER_TICK, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
-import { harvestPerTick } from '@/utils/berryYield';
+import { harvestPerTick, isFoodShort } from '@/utils/berryYield';
 import { useBeaverStore } from './useBeaverStore';
 import { useBerryFieldStore } from './useBerryFieldStore';
 import { useBerryStore } from './useBerryStore';
@@ -31,7 +31,7 @@ export function simulateTicks(start: number, end: number) {
     let workers = 0;
     for (let i = 0; i < beavers.length; i++) {
       const beaver = beavers[i];
-      const hungry = berries < BERRY_CONSUMPTION_PER_TICK;
+      const hungry = isFoodShort(berries, 1);
       berries = Math.max(0, berries - BERRY_CONSUMPTION_PER_TICK);
       const health = beaver.health - (hungry ? STARVATION_DAMAGE_PER_TICK : 0);
       if (hungry || newDay) {

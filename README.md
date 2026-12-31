@@ -9,11 +9,22 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 ## Your first colony
 
 1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.
-2. Reinvest in fields before converting food. Each **Gnaw Wood** click spends 100 berries for 1 wood. The first **Lodge** takes 50 conversions (5,000 berries in addition to what you spend on fields).
+2. Reinvest in fields before converting food. **Gnaw Wood** trades 100 berries for 1 wood. **Convert surplus** makes as much whole wood as possible in one click while keeping a food reserve. With 5,170 berries you can make 50 wood and keep 170 berries.
 3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
 4. Once a beaver arrives, use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
 
 Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud stays hidden until it has a use. Existing saves retain their mud balances.
+
+## Converting surplus berries
+
+The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.
+
+| Housing | Protected berries | Minimum berries for a batch | Wood from 1,000 berries | Berries left |
+| --- | ---: | ---: | ---: | ---: |
+| No lodge or one lodge | 170 | 270 | 8 | 200 |
+| Two lodges | 340 | 440 | 6 | 400 |
+
+Only **Convert surplus** protects this reserve. Single conversions and field purchases can still spend it. Building another lodge increases the target for future batches.
 
 ## Keeping the colony fed
 

@@ -1,7 +1,7 @@
 import { useTimeStore } from '@/store/useTimeStore';
 import { TICKS_PER_DAY } from '@/config/game';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from './VillageActions';
 import { useBerryStore } from '@/store/useBerryStore';
 import { useWoodStore } from '@/store/useWoodStore';
@@ -58,6 +58,33 @@ describe('VillageActions Component', () => {
         fireEvent.click(screen.getByRole('button', { name: /Gnaw Wood/i }));
         expect(useBerryStore.getState().berries).toBe(0);
         expect(useWoodStore.getState().wood).toBe(1);
+    });
+
+    it('shows the cost and protected balance, then converts the surplus in one click', () => {
+        useBerryStore.setState({ berries: 5170.25 });
+        render(<VillageActions />);
+        const button = screen.getByRole('button', { name: /Convert surplus/ });
+        expect(button).toHaveTextContent('+50 Wood');
+        expect(button).toHaveAccessibleDescription(/Spend 5000 berries.*170 berries/);
+        fireEvent.click(button);
+        expect(useWoodStore.getState().wood).toBe(50);
+        expect(useBerryStore.getState().berries).toBe(170.25);
+        expect(button).toBeDisabled();
+        expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
+    });
+
+    it('updates the threshold for additional housing and fractional balances', () => {
+        useBerryStore.setState({ berries: 439.999 });
+        render(<VillageActions />);
+        const button = screen.getByRole('button', { name: /Convert surplus/ });
+        expect(button).toHaveTextContent('+2 Wood');
+        act(() => { useLodgeStore.setState({ lodges: 2 }); });
+        expect(button).toBeDisabled();
+        expect(button).toHaveAccessibleDescription(/Requires 440 berries.*340 berries/);
+        act(() => { useBerryStore.setState({ berries: 440 }); });
+        expect(button).toBeEnabled();
+        fireEvent.click(button);
+        expect(useBerryStore.getState().berries).toBe(340);
     });
 
     it('disables "Berry Field" button when berries are insufficient', () => {

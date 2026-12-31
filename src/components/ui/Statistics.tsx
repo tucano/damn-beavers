@@ -6,7 +6,7 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { formatBalance, formatResource } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
-import { harvestPerTick } from '@/utils/berryYield';
+import { harvestPerTick, isFoodShort } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
@@ -19,7 +19,7 @@ export function Statistics() {
     const day = useTimeStore(state => state.days);
     const crop = harvestPerTick(berryFields, day);
     const harvest = crop * TICKS_PER_DAY;
-    const shortNextTick = berries + crop < beavers.length * BERRY_CONSUMPTION_PER_TICK;
+    const shortNextTick = isFoodShort(berries + crop, beavers.length);
     const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
     const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;

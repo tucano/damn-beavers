@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.9 unlocks the Job Board with the first lodge and hides mud until it has a use. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.10 adds batch wood conversion with a ten-day food reserve. The exchange rate and lodge prices are unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -65,7 +65,13 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Remove mud from the header, statistics and development buttons. Preserve existing mud balances in local saves.
 - [x] Test the unlock, first assignment, reload and hidden legacy balances in the [production browser check](verification/verify_colony.cjs). Verify that adding development beavers bypasses housing capacity but does not unlock jobs in the [development check](verification/verify_job_board_and_speed.cjs).
 
-### First-year playtest
+### Version 0.1.10 — wood economy
+
+- [x] Add **Convert surplus** to [Village Actions](src/components/ui/VillageActions.tsx). Show the cost, yield and reserve. Convert whole units at 100 berries per wood and leave any remainder. Keep single conversions available.
+- [x] Protect [ten days](src/config/game.ts) of food for the larger of housing capacity and population, with a minimum of two beavers. [Recheck the batch](src/store/woodConversion.ts) at click time. The first lodge can now be funded with one click at 5,170 berries.
+- [x] Check fractional balances, stale previews, repeat clicks, full lodges without harvests and elapsed ticks versus day jumps in [regression tests](src/store/woodConversion.test.ts). Ignore floating-point noise when checking the final ration. Verify conversion, construction and reload in the [browser](verification/verify_colony.cjs).
+
+### First-year playtest before batch conversion
 
 A fresh production build ran for 400 game days in isolated Chrome with a controlled browser clock and no Dev Controls. Ten immediate clicks bought the first field at day zero. The script bought at most one field per day up to 20, then converted at most once per day until the first lodge, assigned available workers daily through day 149 and made no further purchases.
 
@@ -76,7 +82,7 @@ A fresh production build ran for 400 game days in isolated Chrome with a control
 | 106 | First worker assigned (arrival time varies) |
 | 400 | Two healthy workers, 104.50 wood and 38,791.10 berries. Pause and reload preserved the colony. |
 
-This measures the economy under one strategy. Human click times and comprehension still need testing. Six fields cover winter demand for two, but twenty fields help pay for housing. Once the lodge fills, those fields produce a winter surplus of 46 berries per day. In spring the surplus reaches 172 per day, enough for 1.72 wood through manual conversion versus 0.36 from both workers. The player can keep clicking to outperform the only automated job. Leaving a beaver idle saves no food.
+This measures the economy under one strategy. Human click times and comprehension still need testing. Six fields cover winter demand for two, but twenty fields help pay for housing. Once the lodge fills, those fields produce a winter surplus of 46 berries per day. In spring the surplus reaches 172 per day, enough for 1.72 wood through manual conversion versus 0.36 from both workers. Batch conversion now makes that surplus easier to spend. Leaving a beaver idle saves no food.
 
 ### What Kittens Game changes about the pacing
 
@@ -89,12 +95,12 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 | [Population and work](https://kittensgame.com/web/js/village.js) | Arrival progress accumulates at 0.01 per tick. Base food demand is 0.85 and wood output is 0.018 per worker per tick. | One random arrival roll per tick with room. Same base demand and worker output per tick, twice the nominal rate per second. |
 | [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All four village actions are visible initially. The first lodge reveals jobs. Wood Gnawer is the only assignment. |
 
-The reference gives wood several competing uses early. Matching isolated numbers misses that relationship. At the base exchange rate, the first home takes five conversions there and fifty here. The click count alone cannot predict elapsed time.
+The reference gives wood several competing uses early. Matching isolated numbers misses that relationship. At the base exchange rate, the first home costs five wood there and fifty here. Batch conversion reduces clicks while keeping the resource cost unchanged.
 
 ### Next experiments — decisions still open
 
 - [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.
-- [ ] **Wood economy.** Compare a lower first lodge cost with batch conversion that protects a food reserve. Change one variable at a time. Track clicks, days to the second lodge and winter losses for lean and field-heavy starts.
+- [ ] **Wood economy.** Measure clicks, days to the second lodge and winter losses with the new batch button for lean and field-heavy starts. Evaluate the reserve duration and first lodge price separately.
 - [ ] **Labor and hunger.** Decide whether roster order should determine who eats. With five fields in winter and no reserves, one beaver gets 0.85 and the other 0.725 every tick. The second dies after 20 days despite receiving most of a ration. Test proportional damage or shared rations. Decide whether health can recover and whether hungry colonies should keep attracting replacements.
 - [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.
 - [ ] **Offline progress.** Benchmark long jumps before choosing a limit. The current loop visits every beaver on every tick. Compare bounded catch-up with the reference’s [elapsed-time handling](https://kittensgame.com/web/js/time.js) and verify that pausing never accrues time.

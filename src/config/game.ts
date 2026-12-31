@@ -20,6 +20,7 @@ export const GAME_TICK_TIME = 1000 / TICKS_PER_DAY;
 
 // Buildings & Production
 export const BERRIES_PER_WOOD = 100;
+export const WOOD_RESERVE_DAYS = 10;
 export const BERRY_FIELD_BASE_COST = 10;
 export const BERRY_FIELD_PRICE_RATIO = 1.12;
 export const BERRY_FIELD_PRODUCTION_PER_TICK = 0.63;
