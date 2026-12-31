@@ -7,6 +7,12 @@ async function verify(page) {
   page.on('pageerror', error => errors.push(error.message));
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   await page.clock.pauseAt(new Date('2026-01-01T10:00:05Z'));
+  // A legacy development save can have mud even before the first lodge.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('damn-beavers:save:v1')) {
+      localStorage.setItem('mud-storage', JSON.stringify({ state: { mud: 37 }, version: 0 }));
+    }
+  });
   await page.goto(process.argv[2] || 'http://localhost:4173/damn-beavers/');
   const button = name => page.getByRole('button', { name, exact: typeof name === 'string' });
   const click = async name => {
@@ -15,7 +21,11 @@ async function verify(page) {
     await target.evaluate(element => element.click());
   };
   const stat = name => page.getByTestId(name + '-count-stats').innerText();
+  const jobs = page.getByRole('heading', { name: 'Job Board' });
+  const mud = page.getByText(/\bmud\b/i);
   await button(/Gather Berries/).waitFor();
+  assert.equal(await jobs.count(), 0);
+  assert.equal(await mud.count(), 0);
   assert.equal(await page.getByText('Dev Controls').count(), 0);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -41,7 +51,12 @@ async function verify(page) {
   assert.equal(await stat('berry'), '7561.00');
   for (let i = 0; i < 50; i++) await click(/Gnaw Wood/);
   assert.equal(await stat('wood'), '50.00');
+  assert.equal(await jobs.count(), 0);
   await click(/Lodge/);
+  await jobs.waitFor();
+  assert.equal(await stat('beaver'), '0');
+  assert.ok(await button('Assign 1 Wood Gnawer').isDisabled());
+  assert.equal(await mud.count(), 0);
   assert.equal(await stat('wood'), '0.00');
   assert.equal(await stat('lodge'), '1');
   await click('Resume');
@@ -60,7 +75,14 @@ async function verify(page) {
   assert.equal(await stat('berry'), berries);
   assert.equal(await stat('wood'), '0.18');
   assert.equal(await stat('lodge'), '1');
+  assert.ok(await jobs.isVisible());
+  assert.equal(await mud.count(), 0);
   assert.ok(await button('Unassign 1 Wood Gnawer').isEnabled());
+  const savedMud = await page.evaluate(() => {
+    const snapshot = JSON.parse(localStorage.getItem('damn-beavers:save:v1'));
+    return JSON.parse(snapshot['mud-storage']).state.mud;
+  });
+  assert.equal(savedMud, 37);
   assert.deepEqual(errors, []);
   console.log('Production colony checks passed');
 }

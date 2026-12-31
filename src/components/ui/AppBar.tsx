@@ -3,10 +3,9 @@ import { Pause, Play } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
-import { formatBalance, formatResource } from '@/utils/numberHelper';
+import { formatBalance } from '@/utils/numberHelper';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 
@@ -14,7 +13,6 @@ export function AppBar() {
     const { berries } = useBerryStore();
     const { beavers } = useBeaverStore();
     const { wood } = useWoodStore();
-    const { mud } = useMudStore();
     const { days, isPaused, togglePause } = useTimeStore();
 
     return (
@@ -55,10 +53,6 @@ export function AppBar() {
                     <div className="flex flex-col items-end">
                         <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Wood</span>
                         <span data-testid="wood-count-header" className="text-lg font-mono font-bold text-orange-400">{formatBalance(wood)}</span>
-                    </div>
-                    <div className="flex flex-col items-end">
-                        <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Mud</span>
-                        <span data-testid="mud-count-header" className="text-lg font-mono font-bold text-brown-500">{formatResource(mud)}</span>
                     </div>
                     <div className="flex flex-col items-end">
                         <span className="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Berries</span>

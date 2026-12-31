@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.8 adds a beaver favicon and reduces header image downloads. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.9 unlocks the Job Board with the first lodge and hides mud until it has a use. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -59,6 +59,12 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Keep the [original transparent PNG](assets/damn-beavers-logo.png) outside the production build. Serve one WebP logo per display density (9.4, 22.9 or 37.8 kB instead of 1.27 MB) without changing the displayed header dimensions.
 - [x] Check [logo markup](src/pages/Home.test.tsx) and [browser asset loading](verification/verify_brand.cjs) on development and production URLs at 1×, 2× and 3×.
 
+### Version 0.1.9 — early progression
+
+- [x] Show the [Job Board](src/pages/Home.tsx) as soon as the first lodge is built, even before a beaver arrives. Use the existing lodge count so saved colonies unlock immediately. Reset Time preserves the board and Reset All hides it.
+- [x] Remove mud from the header, statistics and development buttons. Preserve existing mud balances in local saves.
+- [x] Test the unlock, first assignment, reload and hidden legacy balances in the [production browser check](verification/verify_colony.cjs). Verify that adding development beavers bypasses housing capacity but does not unlock jobs in the [development check](verification/verify_job_board_and_speed.cjs).
+
 ### First-year playtest
 
 A fresh production build ran for 400 game days in isolated Chrome with a controlled browser clock and no Dev Controls. Ten immediate clicks bought the first field at day zero. The script bought at most one field per day up to 20, then converted at most once per day until the first lodge, assigned available workers daily through day 149 and made no further purchases.
@@ -81,13 +87,13 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 | [Clock](https://kittensgame.com/web/game.js) and [seasons](https://kittensgame.com/web/js/calendar.js) | 5 ticks/s, 10 ticks/day, spring first, winter yield 25% | 10 ticks/s, 10 ticks/day, winter first, winter yield 50% |
 | [Fields and housing](https://kittensgame.com/web/js/buildings.js) | Field costs 10 and grows by ×1.12, producing 0.125 per tick before seasonal effects. A hut costs 5 wood and grows by ×2.5. | Same starting field cost and ratio, 0.63 per tick. Lodge costs 50 wood and grows by ×1.75, matching the reference’s storage barn pricing. Both huts and lodges add two places. |
 | [Population and work](https://kittensgame.com/web/js/village.js) | Arrival progress accumulates at 0.01 per tick. Base food demand is 0.85 and wood output is 0.018 per worker per tick. | One random arrival roll per tick with room. Same base demand and worker output per tick, twice the nominal rate per second. |
-| [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All four actions, the job panel and unused mud appear immediately. Housing adds workers but no competing use for their labor. |
+| [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All four village actions are visible initially. The first lodge reveals jobs. Wood Gnawer is the only assignment. |
 
 The reference gives wood several competing uses early. Matching isolated numbers misses that relationship. At the base exchange rate, the first home takes five conversions there and fifty here. The click count alone cannot predict elapsed time.
 
 ### Next experiments — decisions still open
 
-- [ ] **First session.** Test revealing jobs with housing and mud with its first use. Measure time to first field, lodge and assignment with new players.
+- [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.
 - [ ] **Wood economy.** Compare a lower first lodge cost with batch conversion that protects a food reserve. Change one variable at a time. Track clicks, days to the second lodge and winter losses for lean and field-heavy starts.
 - [ ] **Labor and hunger.** Decide whether roster order should determine who eats. With five fields in winter and no reserves, one beaver gets 0.85 and the other 0.725 every tick. The second dies after 20 days despite receiving most of a ration. Test proportional damage or shared rations. Decide whether health can recover and whether hungry colonies should keep attracting replacements.
 - [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.

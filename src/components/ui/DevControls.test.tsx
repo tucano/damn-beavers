@@ -34,7 +34,6 @@ describe('DevControls Component', () => {
         render(<DevControls />);
         expect(screen.getByRole('button', { name: /\+ Beaver/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /\+10 Wood/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /\+10 Mud/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Reset All/i })).toBeInTheDocument();
     });
 
@@ -54,10 +53,10 @@ describe('DevControls Component', () => {
         expect(useWoodStore.getState().wood).toBe(10);
     });
 
-    it('adds mud when "+10 Mud" button is clicked', () => {
+    it('hides the unused mud action even for a saved balance', () => {
+        useMudStore.setState({ mud: 10 });
         render(<DevControls />);
-        const button = screen.getByRole('button', { name: /\+10 Mud/i });
-        fireEvent.click(button);
+        expect(screen.queryByRole('button', { name: /mud/i })).not.toBeInTheDocument();
         expect(useMudStore.getState().mud).toBe(10);
     });
 

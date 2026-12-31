@@ -2,7 +2,6 @@ import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { formatBalance, formatResource } from '@/utils/numberHelper';
@@ -14,7 +13,6 @@ export function Statistics() {
     const berries = useBerryStore((state) => state.berries);
     const beavers = useBeaverStore((state) => state.beavers);
     const wood = useWoodStore((state) => state.wood);
-    const mud = useMudStore((state) => state.mud);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const lodges = useLodgeStore((state) => state.lodges);
 
@@ -43,12 +41,6 @@ export function Statistics() {
                     <span className="text-gray-400 text-sm">Total Wood</span>
                     <span data-testid="wood-count-stats" className="font-mono text-white">
                         {formatBalance(wood)}
-                    </span>
-                </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
-                    <span className="text-gray-400 text-sm">Total Mud</span>
-                    <span data-testid="mud-count-stats" className="font-mono text-white">
-                        {formatResource(mud)}
                     </span>
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">

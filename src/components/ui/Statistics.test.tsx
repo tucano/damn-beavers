@@ -13,7 +13,7 @@ vi.mock('lucide-react', () => ({
 }));
 
 describe('Statistics Component', () => {
-    it('renders all resource counters', () => {
+    it('shows usable resources and hides stored mud', () => {
         // Set initial states
         useBerryStore.setState({ berries: 10 });
         useBeaverStore.setState({ beavers: [{ name: 'Justin', age: 2, health: 100, birthday: 0 }] });
@@ -31,8 +31,8 @@ describe('Statistics Component', () => {
         expect(screen.getByText('Total Wood')).toBeInTheDocument();
         expect(screen.getByTestId('wood-count-stats')).toHaveTextContent('50');
 
-        expect(screen.getByText('Total Mud')).toBeInTheDocument();
-        expect(screen.getByTestId('mud-count-stats')).toHaveTextContent('20');
+        expect(screen.queryByText(/mud/i)).not.toBeInTheDocument();
+        expect(screen.queryByTestId('mud-count-stats')).not.toBeInTheDocument();
 
         expect(screen.getByText('Berry Fields')).toBeInTheDocument();
         expect(screen.getByTestId('berry-field-count-stats')).toHaveTextContent('0');

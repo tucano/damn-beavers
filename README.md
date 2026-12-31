@@ -10,10 +10,10 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.
 2. Reinvest in fields before converting food. Each **Gnaw Wood** click spends 100 berries for 1 wood. The first **Lodge** takes 50 conversions (5,000 berries in addition to what you spend on fields).
-3. Build the lodge for 50 wood. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
-4. Use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
+3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
+4. Once a beaver arrives, use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
 
-Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud appears in the counters and can be added in development only. It has no use yet.
+Wood Gnawer is the only job. Once you have workers, you can expand the same colony with more fields and lodges. There are no storage caps or further unlocks yet. Mud stays hidden until it has a use. Existing saves retain their mud balances.
 
 ## Keeping the colony fed
 
@@ -52,7 +52,7 @@ npm run dev
 
 Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use the port printed by Vite. Keep the `/damn-beavers/` base path. **Dev Controls** are available in development only. They affect the local save. **100x Speed** targets 100 game days per second while the tab is visible. It skips hidden time and limits catch-up after long browser stalls.
 
-**+ Beaver** bypasses housing limits. Both resets require confirmation. **Reset Time** rewinds the calendar and sets existing birthdays to the first day while preserving ages, jobs, health, resources, buildings, speed and pause state. **Reset All** erases the local colony and starts a new one at normal speed.
+**+ Beaver** bypasses housing limits. You still need a lodge to unlock the Job Board. Both resets require confirmation. **Reset Time** rewinds the calendar and sets existing birthdays to the first day while preserving ages, jobs, health, resources, buildings, speed and pause state. **Reset All** erases the local colony and starts a new one at normal speed.
 
 ## Check a change
 

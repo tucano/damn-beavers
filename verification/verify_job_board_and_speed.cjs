@@ -6,7 +6,16 @@ async function verify(page) {
   await page.goto(process.argv[2] || 'http://localhost:5173/damn-beavers/');
   await page.getByTitle('Pause').click();
   const button = name => page.getByRole('button', { name, exact: true });
+  const jobs = page.getByRole('heading', { name: 'Job Board' });
+  async function buildFirstLodge() {
+    for (let i = 0; i < 5; i++) await button('+10 Wood').click();
+    assert.equal(await jobs.count(), 0);
+    await page.getByRole('button', { name: /Lodge/ }).click();
+    await jobs.waitFor();
+  }
+  assert.equal(await page.getByText(/\bmud\b/i).count(), 0);
   for (let i = 0; i < 10; i++) await button('+ Beaver').click();
+  await buildFirstLodge();
   await button('Assign 5 Wood Gnawers').click();
   const board = page.getByRole('group', { name: 'Wood Gnawer' });
   const controls = board.getByRole('button');
@@ -51,6 +60,7 @@ async function verify(page) {
   await reset('Reset All', true);
   assert.equal(await page.getByTestId('beaver-count-header').innerText(), '0');
   await page.getByTitle('Pause').click();
+  assert.equal(await jobs.count(), 0);
   await button('100x Speed').click();
   const result = await page.evaluate(async () => {
     const calendar = () => document.querySelector('header .font-mono').textContent;
@@ -69,6 +79,7 @@ async function verify(page) {
   console.log('100x Speed:', elapsedDays, 'days in', result.ms, 'ms');
   assert.ok(Math.abs(elapsedDays - result.ms / 10) < 6);
   await button('+ Beaver').click();
+  await buildFirstLodge();
   await button('Assign 1 Wood Gnawer').click();
   await button('+1000 Berries').click();
   await reset('Reset Time', false);

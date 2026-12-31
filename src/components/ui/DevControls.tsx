@@ -13,7 +13,6 @@ export function DevControls() {
     const addBeavers = useBeaverStore(state => state.addBeavers);
     const increaseBerries = useBerryStore(state => state.increaseBerries);
     const increaseWood = useWoodStore(state => state.increaseWood);
-    const increaseMud = useMudStore(state => state.increaseMud);
     const addLog = useLogStore(state => state.addLog);
     const timeMultiplier = useTimeStore(state => state.timeMultiplier);
     const setTimeMultiplier = useTimeStore(state => state.setTimeMultiplier);
@@ -72,12 +71,6 @@ export function DevControls() {
                         className="flex-1 py-2 px-4 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold rounded-lg transition-all border border-gray-700"
                     >
                         +10 Wood
-                    </button>
-                    <button
-                        onClick={() => increaseMud(10)}
-                        className="flex-1 py-2 px-4 bg-gray-800 hover:bg-gray-700 text-gray-200 text-sm font-semibold rounded-lg transition-all border border-gray-700"
-                    >
-                        +10 Mud
                     </button>
                     <button
                         onClick={toggleSpeed}

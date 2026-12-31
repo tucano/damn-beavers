@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { useLodgeStore } from '@/store/useLodgeStore';
+import { useWoodStore } from '@/store/useWoodStore';
+import { useBeaverStore } from '@/store/useBeaverStore';
+import { useMudStore } from '@/store/useMudStore';
+import { useTimeStore } from '@/store/useTimeStore';
+import { LODGE_BASE_COST_WOOD } from '@/config/game';
 import Home from './Home';
 import { useBerryStore } from '../store/useBerryStore';
 
@@ -22,7 +28,37 @@ vi.mock('lucide-react', () => ({
 describe('Home Component', () => {
     // Reset store before each test
     beforeEach(() => {
+        useTimeStore.getState().setPaused(true);
+        useLodgeStore.getState().reset();
+        useWoodStore.getState().reset();
+        useBeaverStore.getState().reset();
+        useMudStore.getState().reset();
         useBerryStore.setState({ berries: 0 });
+    });
+
+    it('unlocks jobs on buying the first lodge, before the first arrival', () => {
+        useWoodStore.setState({ wood: LODGE_BASE_COST_WOOD });
+        render(<Home />);
+        expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: /Lodge/ }));
+        expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' })).toBeDisabled();
+    });
+
+    it('keeps jobs locked for development beavers without housing', () => {
+        useBeaverStore.getState().addBeavers(1);
+        render(<Home />);
+        expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
+    });
+
+    it('opens jobs for existing lodges without exposing or erasing legacy mud', () => {
+        useLodgeStore.setState({ lodges: 2 });
+        useMudStore.setState({ mud: 37 });
+        render(<Home />);
+        expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
+        expect(screen.queryByText(/\bmud\b/i)).not.toBeInTheDocument();
+        expect(screen.queryByTestId('mud-count-header')).not.toBeInTheDocument();
+        expect(useMudStore.getState().mud).toBe(37);
     });
 
     it('renders the logo as the main heading', () => {
