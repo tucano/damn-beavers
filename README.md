@@ -89,9 +89,37 @@ See the [development guide](DEV.md) for browser regression checks and the [deplo
 
 ## Visual identity
 
-The interface uses Fraunces for section headings and DM Sans for controls, text and tabular resource counts. Both fonts are served with the game. The palette pairs a forest background (`#111A16`) and green panels (`#1C2A23`) with cream text (`#F6EAD4`). Gold (`#F4CB85`) marks the primary action, moss (`#A8D19C`) marks food production and river green (`#A5D2C7`) marks housing and information.
+The **Riverbank** theme draws its forest greens, cream lettering and warm wood tones from the [beaver logo](assets/damn-beavers-logo.png). The sticky header keeps the calendar, pause control and resource counts visible while you scroll.
 
-The shared [theme tokens](tailwind.config.js) define the colors and font stacks. [Shared styles](src/index.css) define panels, headings and action states.
+### Typography
+
+**Fraunces** gives panel headings their distinctive serif lettering. **DM Sans** covers controls, descriptions and statistics. The clock and resource counters use tabular figures so each digit takes up the same width as values change. The game serves both variable fonts locally as WOFF2 files.
+
+### Color palette
+
+| Theme token | Hex | Interface role |
+| --- | --- | --- |
+| `canvas` | `#111A16` | Page background |
+| `panel` | `#1C2A23` | Dashboard panels and resource counters |
+| `inset` | `#16221C` | Daily food balance, action backgrounds and activity log |
+| `raised` | `#25372D` | Icon backgrounds and hover states |
+| `line` | `#384D40` | Borders and dividers |
+| `ink` | `#F6EAD4` | Headings, labels and values |
+| `muted` | `#B5C2B3` | Costs, timestamps and secondary text |
+| `gold` | `#F4CB85` | Gather Berries, keyboard focus, population and reserve warnings |
+| `gold-ink` | `#2B2116` | Text and icons on gold backgrounds |
+| `bark` | `#E8B38B` | Wood count and conversion actions |
+| `moss` | `#A8D19C` | Berries, fields and health recovery |
+| `river` | `#A5D2C7` | Lodges, panel icons and informational messages |
+| `danger` | `#FFAC9B` | Food shortages, low health and errors |
+
+### Layout and feedback
+
+On phones, **Village Actions** appears first. From 768 px, statistics and actions sit side by side above the activity log. From 1024 px, actions occupy the wider center column, with colony details on the left and the log on the right.
+
+**Gather Berries** has a solid gold background. **Gnaw Wood**, **Berry Field** and **Lodge** gain a colored border when you can afford them. Costs and benefits stay visible while the buttons are disabled. A gold outline marks keyboard focus.
+
+Edit the [Tailwind theme](tailwind.config.js) for colors and font stacks, [shared styles](src/index.css) for typography and control states, and [Home](src/pages/Home.tsx) for the responsive grid.
 
 ## Where the game runs
 

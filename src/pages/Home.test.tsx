@@ -1,11 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, render, screen, fireEvent, within } from '@testing-library/react';
+import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useLogStore } from '@/store/useLogStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useMudStore } from '@/store/useMudStore';
 import { useTimeStore } from '@/store/useTimeStore';
-import { LODGE_BASE_COST_WOOD } from '@/config/game';
+import { GAME_TICK_TIME, LODGE_BASE_COST_WOOD, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import Home from './Home';
 import { useBerryStore } from '../store/useBerryStore';
 
@@ -30,12 +32,82 @@ vi.mock('lucide-react', () => ({
 describe('Home Component', () => {
     // Reset store before each test
     beforeEach(() => {
+        useTimeStore.getState().reset();
         useTimeStore.getState().setPaused(true);
+        useBerryFieldStore.getState().reset();
+        useLogStore.getState().reset();
         useLodgeStore.getState().reset();
         useWoodStore.getState().reset();
         useBeaverStore.getState().reset();
         useMudStore.getState().reset();
         useBerryStore.setState({ berries: 0 });
+    });
+
+    describe('live colony', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+            useTimeStore.getState().setPaused(false);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+            vi.restoreAllMocks();
+        });
+
+        function advanceTicks(count: number) {
+            act(() => { vi.advanceTimersByTime(count * GAME_TICK_TIME); });
+        }
+
+        it('allows manual purchases while paused and resumes without catching up', () => {
+            useBerryStore.setState({ berries: 9 });
+            render(<Home />);
+            fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+            fireEvent.click(screen.getByRole('button', { name: /Gather Berries/ }));
+            fireEvent.click(screen.getByRole('button', { name: /Berry Field/ }));
+            advanceTicks(3 * TICKS_PER_DAY);
+            expect(screen.getByText('Year 1 - Winter - Day 1')).toBeVisible();
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.00$/);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+            advanceTicks(TICKS_PER_DAY);
+            expect(screen.getByText('Year 1 - Winter - Day 2')).toBeVisible();
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^3\.15$/);
+        });
+
+        it('finishes the winter harvest before showing the spring field yield', () => {
+            useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: WINTER_DAYS * TICKS_PER_DAY - 1 });
+            useBerryFieldStore.setState({ berryFields: 2 });
+            render(<Home />);
+            const field = screen.getByRole('button', { name: /Berry Field/ });
+            expect(field).toHaveTextContent('+3.15 berries/day');
+            advanceTicks(1);
+            expect(screen.getByText('Year 1 - Spring - Day 1')).toBeVisible();
+            expect(field).toHaveTextContent('+9.45 berries/day');
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.63$/);
+            advanceTicks(1);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^2\.52$/);
+        });
+
+        it('logs an arrival and starts wood production after assignment', () => {
+            useLodgeStore.setState({ lodges: 1 });
+            useBerryStore.setState({ berries: 10 });
+            render(<Home />);
+            const assign = screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' });
+            expect(assign).toBeDisabled();
+            expect(screen.getByText(/No activity yet/)).toBeVisible();
+
+            vi.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValue(0.5);
+            advanceTicks(1);
+            expect(screen.queryByText(/No activity yet/)).not.toBeInTheDocument();
+            expect(screen.getByText(/A new beaver has joined the colony/)).toBeVisible();
+            expect(screen.getByTestId('beaver-count-header')).toHaveTextContent(/^1$/);
+            expect(assign).toBeEnabled();
+            expect(screen.getByTestId('wood-count-header')).toHaveTextContent(/^0\.00$/);
+            fireEvent.click(assign);
+            advanceTicks(TICKS_PER_DAY);
+            expect(screen.getByTestId('wood-count-header')).toHaveTextContent(/^0\.18$/);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^1\.50$/);
+        });
     });
 
     it('unlocks jobs on buying the first lodge, before the first arrival', () => {
