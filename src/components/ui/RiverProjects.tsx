@@ -37,7 +37,7 @@ export function RiverProjects() {
         <div className="grid">
           <VillageActionButton label="Build Workshop" icon={Hammer} variant="wood"
             subLabel={`Cost: ${WORKSHOP_COST} Wood`} disabled={!affordable} onClick={buildWorkshop}
-            benefit={`${WORKSHOP_MULTIPLIER}× wood from every Wood Gnawer · Unlocks field protection`} />
+            benefit={`${WORKSHOP_MULTIPLIER}× wood from every Wood Gnawer · Unlocks Mud Diggers to protect fields in winter`} />
         </div>
       )}
     </section>

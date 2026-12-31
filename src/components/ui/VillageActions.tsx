@@ -93,6 +93,9 @@ export function VillageActions() {
                     icon={Home}
                     variant="lodge"
                 >
+                    {lodges === 0 && (
+                        <span className="block mt-1 text-xs text-moss">Unlocks the Job Board and Workshop</span>
+                    )}
                     <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
                 </VillageActionButton>
             </div>

@@ -21,6 +21,8 @@ After building the Workshop, move an unemployed beaver to **Mud Digger**. Each d
 
 **Winter forecast.** Statistics uses current residents. Lodge assumes every place is filled immediately after purchase. Both compare winter needs with existing stocks and ignore purchases and harvests before winter.
 
+The first Lodge and Workshop buttons describe their unlocks even while you are saving up.
+
 ## Converting surplus berries
 
 A leading `<` means the displayed balance rounds up to a whole unit you cannot spend yet. The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.

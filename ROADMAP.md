@@ -6,10 +6,11 @@
 
 | Priority | Proposed change | How to check it |
 | --- | --- | --- |
-| 2 | Explain the next unlock where the player makes the purchase. Let the Lodge preview mention jobs and the Workshop. Let the Workshop preview connect Mud Diggers to field protection. | Give new players the [first three journey goals](docs/journeys/README.md) without instructions. Record time to first field, lodge, assignment and protected field. Note where they hesitate and whether they understand the Mud counter. |
 | 3 | Compare the cost of protecting a field with planting another. Show the difference in winter yield and the wood forgone while digging. | Replay the 6-, 12- and 20-field openings through day 500 with both strategies. Compare food remaining, lost work and survival. |
 
 ## Wood Era — decisions to test
+
+- [ ] **First-session playtest.** Give new players the [journey goals](docs/journeys/README.md) without instructions. Record time to first field, lodge, assignment and protected field. Check whether they understand the Mud counter.
 
 - [ ] **Food reserve.** Keep the first lodge price fixed. Compare the ten-day reserve with an optional winter reserve. Measure purchases blocked, winter losses and whether single conversions still give players enough control.
 - [ ] **Housing price.** Keep the reserve fixed. Test a lower first price only if new players stall before accessing jobs. Track time to first assignment and survival after the second lodge.

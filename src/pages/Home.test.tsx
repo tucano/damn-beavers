@@ -115,7 +115,11 @@ describe('Home Component', () => {
         useWoodStore.setState({ wood: LODGE_BASE_COST_WOOD });
         render(<Home />);
         expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: /Lodge/ }));
+        const lodge = screen.getByRole('button', { name: /Lodge/ });
+        expect(lodge).toHaveTextContent('Unlocks the Job Board and Workshop');
+        fireEvent.click(lodge);
+        expect(lodge).not.toHaveTextContent('Unlocks');
+        expect(screen.getByRole('button', { name: /Build Workshop/ })).toHaveTextContent('Unlocks Mud Diggers');
         expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' })).toBeDisabled();
     });

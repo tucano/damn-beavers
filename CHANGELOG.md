@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.29 — purchase previews
+
+Preview the Job Board and Workshop before the first lodge and explain the role of Mud Diggers before buying the Workshop.
+
 ## 0.1.28 — winter forecast
 
 Show winter food needs for current residents and a fully occupied next lodge, counting partial days and protected fields.
