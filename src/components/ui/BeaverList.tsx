@@ -1,3 +1,4 @@
+import { isJob, jobNames } from '@/types/beaver';
 import { formatPercent } from '@/utils/numberHelper';
 import { Users } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -27,7 +28,7 @@ export function BeaverList() {
                                 <span className="text-xs text-muted">Age: {formatBeaverAge(beaver.age)}</span>
                             </div>
                             <p className="text-xs text-muted mb-2">
-                                {beaver.job === 'woodGnawer' ? 'Wood Gnawer' : beaver.job === 'mudDigger' ? 'Mud Digger' : 'Unemployed'}
+                                {isJob(beaver.job) ? jobNames[beaver.job] : 'Unemployed'}
                             </p>
                             <div className="w-full bg-line rounded-full h-1.5 overflow-hidden">
                                 <div

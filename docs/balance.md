@@ -51,3 +51,7 @@ In the Workshop-first runs, fill both lodges and compare two choices on day 390.
 | 20 | 611 | −296 |
 
 The five new fields earn 315 berries before winter. Both strategies then add 15.75 winter berries per day. Protecting saves the purchase price but gives up 3.60 wood. Keep both costs for now. Planting favors early expansion and protection preserves immediate reserves on larger farms.
+
+## Survey or housing
+
+A second lodge costs 87 wood. Starting a survey with an existing Workshop costs 15 wood and 5 mud. Starting from zero mud takes four digger-days, then ten surveyor-days. With two beavers the project takes seven days. Replacing two boosted Wood Gnawers for that time gives up 5.04 wood. The combined cost is 20.04 wood toward the next lodge, before further conversions.

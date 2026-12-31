@@ -1,4 +1,5 @@
-import { MAX_BEAVER_HEALTH } from '@/config/game';
+import { isJob } from '@/types/beaver';
+import { MAX_BEAVER_HEALTH, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
 
@@ -45,21 +46,25 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
           continue;
         }
         const { name, health, age, birthday, job } = entry;
-        if (!isCount(age) || !isCount(birthday) || (job !== undefined && job !== 'woodGnawer' && job !== 'mudDigger')) reportDamage();
+        if (!isCount(age) || !isCount(birthday) || (job !== undefined && !isJob(job))) reportDamage();
         beavers.push({
           name, health, age: isCount(age) ? age : 0, birthday: isCount(birthday) ? birthday : 0,
-          job: job === 'woodGnawer' || job === 'mudDigger' ? job : undefined,
+          job: isJob(job) ? job : undefined,
         });
       }
       return { version, state: { beavers } };
     }
-    case 'project-storage':
+    case 'project-storage': {
+      const validSurvey = isCount(state.survey) && state.survey <= SURVEY_WORK && state.workshop === true;
+      if (state.survey != null && !validSurvey) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();
       if (state.protectedFields !== undefined && !isCount(state.protectedFields)) reportDamage();
       return { version, state: {
+        survey: validSurvey ? state.survey : null,
         workshop: state.workshop === true,
         protectedFields: state.workshop === true && isCount(state.protectedFields) ? state.protectedFields : 0,
       } };
+    }
     case 'log-storage': {
       const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, 50) : [];
       if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();

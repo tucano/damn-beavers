@@ -27,6 +27,10 @@ The field comparison uses your current mud balance. Starting from zero, two days
 
 **Arrivals pause** after a missed ration. The next meal must also cover the newcomer, counting the next harvest and stored berries. Once both checks pass the usual random roll resumes.
 
+## Riverbank survey
+
+After the Workshop, fund **Survey Riverbank** with 15 wood and 5 mud. Assign Surveyors to complete ten worker-days. Two finish in five days. Reassigning them pauses work without losing progress. On completion they return to the unemployed pool.
+
 ## Converting surplus berries
 
 A leading `<` means the displayed balance rounds up to a whole unit you cannot spend yet. The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.

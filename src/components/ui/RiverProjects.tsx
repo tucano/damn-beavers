@@ -1,3 +1,4 @@
+import { Survey } from './Survey';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useMudStore } from '@/store/useMudStore';
 import { formatBalance } from '@/utils/numberHelper';
@@ -46,6 +47,7 @@ export function RiverProjects() {
           <p className="text-xs text-muted">{fields <= protectedFields
             ? 'Plant another field to protect more crops.'
             : 'Assign a Mud Digger on the Job Board to build earthen banks.'}</p>
+          <Survey />
         </div>
       ) : (
         <div className="grid">

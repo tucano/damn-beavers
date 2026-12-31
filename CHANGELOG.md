@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.32 — riverbank survey
+
+Fund a survey with wood and mud. Assign Surveyors, pause work by reassigning them and recover the workforce automatically on completion.
+
 ## 0.1.31 — arrivals during hunger
 
 Skip the arrival roll after an incomplete meal or when the next harvest and stocks cannot feed one more resident. Show the reason in Statistics.

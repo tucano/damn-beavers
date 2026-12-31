@@ -308,3 +308,24 @@ it('does not refill an empty lodge after starvation without food', () => {
   expect(useBeaverStore.getState().beavers).toHaveLength(0);
   expect(useLogStore.getState().logs.map(entry => entry.type)).toEqual(['error']);
 });
+
+it('completes a survey once across a season change and releases surviving workers', () => {
+  function run(jump: boolean) {
+    useProjectStore.setState({ workshop: true, survey: 78 });
+    useTimeStore.setState({ ticks: 990, days: 99 });
+    useBerryFieldStore.setState({ berryFields: 6 });
+    useLodgeStore.setState({ lodges: 1 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    useBeaverStore.getState().assignJob('surveyor', 2);
+    useLogStore.getState().reset();
+    if (jump) useTimeStore.getState().increaseDays(2);
+    else for (let i = 0; i < 20; i++) useTimeStore.getState().tick();
+    expect(useProjectStore.getState().survey).toBe(100);
+    expect(useLogStore.getState().logs).toHaveLength(1);
+    expect(useBeaverStore.getState().beavers.every(b => !b.job)).toBe(true);
+  }
+  run(false);
+  run(true);
+  useProjectStore.getState().reset();
+});

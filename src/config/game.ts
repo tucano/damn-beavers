@@ -40,3 +40,7 @@ export const MUD_PER_TICK = 0.125;
 export const FIELD_PROTECTION_COST = 2.5;
 export const WORKSHOP_COST = 25;
 export const WORKSHOP_MULTIPLIER = 2;
+
+export const SURVEY_WOOD = 15;
+export const SURVEY_MUD = 5;
+export const SURVEY_WORK = 10 * TICKS_PER_DAY;

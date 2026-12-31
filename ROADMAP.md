@@ -13,10 +13,9 @@
 
 In Kittens Game, the [Library](https://kittensgame.com/web/js/buildings.js) opens research. [Calendar leads to Agriculture](https://kittensgame.com/web/js/science.js), which unlocks both the Farmer and the Barn. The useful pattern is a discovery that changes what workers can do and what the colony can build.
 
-1. **Prototype one river project.** After the Workshop, offer a survey of the riverbank that costs wood, mud and worker time. Compare completing it with saving for another lodge.
-2. **Give the survey a practical payoff.** Test a choice between assigning a worker to tend irrigation channels and constructing a food store. Measure whether each option helps a different opening survive winter.
-3. **Decide on research and storage.** Expand to a Science resource and research tree only if the survey creates a useful choice. Before adding storage limits, verify that players can still afford the first lodge and that existing saves keep their balances.
-4. **Introduce seasonal events and milestones.** Prototype Spring Flood or Dry Season with visible duration, effects and a way to prepare. Tie narrative milestones to the first successful river project.
+1. **Give the survey a practical payoff.** Test a choice between assigning a worker to tend irrigation channels and constructing a food store. Measure whether each option helps a different opening survive winter.
+2. **Decide on research and storage.** Expand to a Science resource and research tree only if the survey creates a useful choice. Before adding storage limits, verify that players can still afford the first lodge and that existing saves keep their balances.
+3. **Introduce seasonal events and milestones.** Prototype Spring Flood or Dry Season with visible duration, effects and a way to prepare. Tie narrative milestones to the first successful river project.
 
 ## Industrial Era — longer-term ideas
 

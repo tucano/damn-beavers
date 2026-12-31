@@ -51,3 +51,24 @@ it('protects only unprotected fields with sufficient mud and a workshop', () => 
   reset();
   expect(useProjectStore.getState().protectedFields).toBe(0);
 });
+
+it('charges for survey work once, only after the Workshop and sufficient stocks', () => {
+  const { startSurvey, reset } = useProjectStore.getState();
+  reset();
+  useWoodStore.setState({ wood: 30 });
+  useMudStore.setState({ mud: 10 });
+  startSurvey();
+  expect(useProjectStore.getState().survey).toBeNull();
+  useProjectStore.setState({ workshop: true });
+  useMudStore.setState({ mud: 4.99 });
+  startSurvey();
+  expect(useWoodStore.getState().wood).toBe(30);
+  useMudStore.setState({ mud: 10 });
+  startSurvey();
+  startSurvey();
+  expect(useWoodStore.getState().wood).toBe(15);
+  expect(useMudStore.getState().mud).toBe(5);
+  expect(useProjectStore.getState().survey).toBe(0);
+  reset();
+  expect(useProjectStore.getState().survey).toBeNull();
+});
