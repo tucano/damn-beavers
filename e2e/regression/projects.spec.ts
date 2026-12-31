@@ -16,3 +16,25 @@ test('build a workshop once and keep its boost on reload', async ({ game, page }
   await game.advanceDays(1);
   await expect(game.stat('wood')).toHaveText('0.72');
 });
+
+test('dig mud and protect a winter field across reload', async ({ game, page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(game.button(/^Assign 1 Mud Digger$/)).toHaveCount(0);
+  await game.button(/Convert surplus/).click();
+  await game.button(/Build Workshop/).click();
+  await game.button(/^Assign 1 Mud Digger$/).click();
+  await expect(game.button(/Protect Field/)).toBeDisabled();
+  await game.advanceDays(8);
+  await expect(page.getByText('Mud 10.00')).toBeVisible();
+  await game.button(/Protect Field/).click();
+  await page.reload();
+  await expect(page.getByText('Protected fields 1/6')).toBeVisible();
+  await expect(page.getByText('Mud 0.00')).toBeVisible();
+  await expect(page.getByText('+22.05 − 17.00')).toBeVisible();
+  await expect(page.getByTestId('beaver-item-0')).toContainText('Mud Digger');
+  await game.advanceDays(1);
+  await expect(page.getByText('Mud 1.25')).toBeVisible();
+  await expect(game.stat('berry')).toHaveText('190.25');
+  await game.button(/^Unassign all Mud Diggers$/).click();
+  await expect(game.button(/^Assign all Wood Gnawers$/)).toBeEnabled();
+});

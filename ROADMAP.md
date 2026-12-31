@@ -54,7 +54,7 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 | [Clock](https://kittensgame.com/web/game.js) and [seasons](https://kittensgame.com/web/js/calendar.js) | 5 ticks/s, 10 ticks/day, spring first, winter yield 25% | 10 ticks/s, 10 ticks/day, winter first, winter yield 50% |
 | [Fields and housing](https://kittensgame.com/web/js/buildings.js) | Field costs 10 and grows by ×1.12, producing 0.125 per tick before seasonal effects. A hut costs 5 wood and grows by ×2.5. | Same starting field cost and ratio, 0.63 per tick. Lodge costs 50 wood and grows by ×1.75, matching the reference’s storage barn pricing. Both huts and lodges add two places. |
 | [Population and work](https://kittensgame.com/web/js/village.js) | Arrival progress accumulates at 0.01 per tick. Base food demand is 0.85 and wood output is 0.018 per worker per tick. | One random arrival roll per tick with room. Same base demand and worker output per tick, twice the nominal rate per second. |
-| [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All five village actions are visible initially. The first lodge reveals jobs and the Workshop. Wood Gnawer is the only assignment. |
+| [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All five village actions are visible initially. The first lodge reveals jobs and the Workshop. The Workshop unlocks Mud Diggers. |
 
 The reference gives wood several competing uses early. Matching isolated numbers misses that relationship. At the base exchange rate, the first home costs five wood there and fifty here. Batch conversion reduces clicks while keeping the resource cost unchanged.
 
@@ -63,7 +63,7 @@ The reference gives wood several competing uses early. Matching isolated numbers
 - [ ] **First session.** Measure time to first field, lodge and assignment with new players. Check whether they notice the Job Board after building a lodge.
 - [ ] **Wood economy.** Evaluate the reserve duration and first lodge price separately.
 - [ ] **Arrivals during shortages.** Evaluate whether hungry colonies should keep attracting replacements. Arrivals currently depend on free housing regardless of food supply.
-- [ ] **Next use for labor.** Define a purpose for mud before adding a gathering job. Test a riverbank project that competes with lodge expansion for wood and workers. Treat it as a design option.
+- [ ] **Winter preparation.** Compare protecting fields with planting more of them before winter.
 - [ ] **Offline progress.** Benchmark long jumps before choosing a limit. The current loop visits every beaver on every tick. Compare bounded catch-up with the reference’s [elapsed-time handling](https://kittensgame.com/web/js/time.js) and verify that pausing never accrues time.
 
 ## 3. Engineering Era — planned

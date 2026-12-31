@@ -1,3 +1,5 @@
+import { useBerryFieldStore } from './useBerryFieldStore';
+import { useMudStore } from './useMudStore';
 import { expect, it } from 'vitest';
 import { useProjectStore } from './useProjectStore';
 import { useLodgeStore } from './useLodgeStore';
@@ -28,4 +30,24 @@ it('requires a lodge and full payment, charges once and doubles live and batched
   expect(useWoodStore.getState().wood).toBeCloseTo(31.512);
   reset();
   expect(useProjectStore.getState().workshop).toBe(false);
+});
+
+it('protects only unprotected fields with sufficient mud and a workshop', () => {
+  const { protectField, reset } = useProjectStore.getState();
+  reset();
+  useBerryFieldStore.setState({ berryFields: 1 });
+  useMudStore.setState({ mud: 20 });
+  protectField();
+  expect(useMudStore.getState().mud).toBe(20);
+  useProjectStore.setState({ workshop: true });
+  useMudStore.setState({ mud: 9.99 });
+  protectField();
+  expect(useProjectStore.getState().protectedFields).toBe(0);
+  useMudStore.setState({ mud: 20 });
+  protectField();
+  protectField();
+  expect(useMudStore.getState().mud).toBe(10);
+  expect(useProjectStore.getState().protectedFields).toBe(1);
+  reset();
+  expect(useProjectStore.getState().protectedFields).toBe(0);
 });

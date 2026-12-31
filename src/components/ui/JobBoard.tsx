@@ -1,8 +1,7 @@
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
-import { useMemo } from 'react';
 import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
-import { TICKS_PER_DAY } from '@/config/game';
+import { MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -28,32 +27,12 @@ export function JobBoard() {
     const assignJob = useBeaverStore((state) => state.assignJob);
     const unassignJob = useBeaverStore((state) => state.unassignJob);
 
-    const { unemployedCount, woodGnawerCount } = useMemo(() => {
-        return beavers.reduce(
-            (acc, b) => {
-                if (!b.job) acc.unemployedCount++;
-                else if (b.job === 'woodGnawer') acc.woodGnawerCount++;
-                return acc;
-            },
-            { unemployedCount: 0, woodGnawerCount: 0 }
-        );
-    }, [beavers]);
-
-    const handleAssign = (job: string, count: number) => {
-        if (count === -1) { // All
-            assignJob(job, unemployedCount);
-        } else {
-            assignJob(job, count);
-        }
-    };
-
-    const handleUnassign = (job: string, count: number) => {
-        if (count === -1) { // All
-            unassignJob(job, woodGnawerCount);
-        } else {
-            unassignJob(job, count);
-        }
-    };
+    const workshop = useProjectStore(state => state.workshop);
+    const unemployed = beavers.filter(b => !b.job).length;
+    const jobs = [
+        { id: 'woodGnawer', label: 'Wood Gnawer', resource: 'Wood', production: rate },
+        { id: 'mudDigger', label: 'Mud Digger', resource: 'Mud', production: MUD_PER_TICK },
+    ];
 
     return (
         <section className="game-panel">
@@ -61,65 +40,54 @@ export function JobBoard() {
                 <Briefcase size={19} aria-hidden="true" />
                 <h2>Job Board</h2>
             </div>
-
             <div className="flex justify-between items-center mb-4 text-sm text-muted">
                 <span>Unemployed Beavers:</span>
-                <span className="text-ink font-bold">{unemployedCount}</span>
+                <span className="text-ink font-bold">{unemployed}</span>
             </div>
-
             <div className="space-y-4">
-                {/* Wood Gnawer Row */}
-                <div role="group" aria-label="Wood Gnawer" className="bg-raised rounded-lg p-4 border border-line">
-                    <div className="flex justify-between items-center mb-2">
-                        <div>
-                            <span className="font-bold text-ink block">Wood Gnawer</span>
-                            <span className="text-xs text-muted">
-                                +{(woodGnawerCount * rate * TICKS_PER_DAY).toFixed(2)} Wood / day
-                            </span>
+                {jobs.map(({ id, label, resource, production }) => {
+                    const workers = beavers.filter(b => b.job === id).length;
+                    // Allow a stranded worker to leave a job if its unlock record was damaged.
+                    const locked = id === 'mudDigger' && !workshop;
+                    if (locked && !workers) return null;
+                    return (
+                        <div key={id} role="group" aria-label={label} className="bg-raised rounded-lg p-4 border border-line">
+                            <div className="flex justify-between items-center mb-2">
+                                <div>
+                                    <span className="font-bold text-ink block">{label}</span>
+                                    <span className="text-xs text-muted">
+                                        +{(locked ? 0 : workers * production * TICKS_PER_DAY).toFixed(2)} {resource} / day
+                                    </span>
+                                </div>
+                                <span className="text-xl tabular-nums text-ink">{workers}</span>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mt-3">
+                                {(['unassign', 'assign'] as const).map(variant => {
+                                    const adding = variant === 'assign';
+                                    const available = adding ? unemployed : workers;
+                                    const change = adding ? assignJob : unassignJob;
+                                    const verb = adding ? 'Assign' : 'Unassign';
+                                    return (
+                                        <div key={variant} className="flex flex-auto gap-1">
+                                            {(adding ? [1, 5, 'all'] : ['all', 5, 1]).map(count => {
+                                                const amount = count === 'all' ? available : Number(count);
+                                                return (
+                                                    <JobButton key={count} variant={variant}
+                                                        aria-label={`${verb} ${count} ${label}${count === 1 ? '' : 's'}`}
+                                                        onClick={() => change(id, amount)}
+                                                        disabled={(adding && locked) || !amount || amount > available}
+                                                        title={count === 'all' ? verb + ' All' : undefined}>
+                                                        {adding ? '+' : '-'}{count === 1 ? '' : count === 'all' ? 'All' : count}
+                                                    </JobButton>
+                                                );
+                                            })}
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
-                        <span className="text-xl tabular-nums text-ink">{woodGnawerCount}</span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 mt-3">
-                        <div className="flex flex-auto gap-1">
-                            {[
-                                { count: -1, label: '-All', disabled: woodGnawerCount === 0, title: 'Unassign All' },
-                                { count: 5, label: '-5', disabled: woodGnawerCount < 5 },
-                                { count: 1, label: '-', disabled: woodGnawerCount === 0 },
-                            ].map(({ count, label, disabled, title }) => (
-                                <JobButton
-                                    key={`unassign-${count}`}
-                                    variant="unassign"
-                                    aria-label={`Unassign ${count === -1 ? 'all' : count} Wood Gnawer${count === 1 ? '' : 's'}`}
-                                    onClick={() => handleUnassign('woodGnawer', count)}
-                                    disabled={disabled}
-                                    title={title}
-                                >
-                                    {label}
-                                </JobButton>
-                            ))}
-                        </div>
-
-                        <div className="flex flex-auto gap-1">
-                            {[
-                                { count: 1, label: '+', disabled: unemployedCount === 0 },
-                                { count: 5, label: '+5', disabled: unemployedCount < 5 },
-                                { count: -1, label: '+All', disabled: unemployedCount === 0, title: 'Assign All' },
-                            ].map(({ count, label, disabled, title }) => (
-                                <JobButton
-                                    key={`assign-${count}`}
-                                    variant="assign"
-                                    aria-label={`Assign ${count === -1 ? 'all' : count} Wood Gnawer${count === 1 ? '' : 's'}`}
-                                    onClick={() => handleAssign('woodGnawer', count)}
-                                    disabled={disabled}
-                                    title={title}
-                                >
-                                    {label}
-                                </JobButton>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+                    );
+                })}
             </div>
         </section>
     );

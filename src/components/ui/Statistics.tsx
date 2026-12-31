@@ -1,3 +1,4 @@
+import { useProjectStore } from '@/store/useProjectStore';
 import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -17,7 +18,8 @@ export function Statistics() {
     const lodges = useLodgeStore((state) => state.lodges);
 
     const day = useTimeStore(state => state.days);
-    const crop = harvestPerTick(berryFields, day);
+    const protectedFields = useProjectStore(state => state.protectedFields);
+    const crop = harvestPerTick(berryFields, day, protectedFields);
     const harvest = crop * TICKS_PER_DAY;
     const meal = shareMeal(berries + crop, beavers.length);
     const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);

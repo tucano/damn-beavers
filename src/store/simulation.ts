@@ -1,7 +1,8 @@
+import { useMudStore } from './useMudStore';
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import {
   BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
-  LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY,
+  LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, TICKS_PER_DAY,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
 import { harvestPerTick, shareMeal } from '@/utils/berryYield';
@@ -17,7 +18,9 @@ const HEALTH_EPSILON = 1e-10;
 
 // Run the same sequence for live play and jumps. Publish only the final balances.
 export function simulateTicks(start: number, end: number) {
-  const rate = woodPerTick(useProjectStore.getState());
+  const projects = useProjectStore.getState();
+  const rate = woodPerTick(projects);
+  let { mud } = useMudStore.getState();
   const colony = useBeaverStore.getState();
   const fields = useBerryFieldStore.getState().berryFields;
   const capacity = useLodgeStore.getState().lodges * LODGE_CAPACITY;
@@ -30,13 +33,14 @@ export function simulateTicks(start: number, end: number) {
     const day = Math.floor(tick / TICKS_PER_DAY);
     const newDay = tick % TICKS_PER_DAY === 0;
     // The boundary tick finishes the old day's harvest before the calendar rolls over.
-    berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY));
+    berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY), projects.protectedFields);
 
     const meal = shareMeal(berries, beavers.length);
     berries = meal.remaining;
 
     // Copy the roster only when health, age or membership actually changes.
     let workers = 0;
+    let diggers = 0;
     for (let i = 0; i < beavers.length; i++) {
       const beaver = beavers[i];
       const recovering = meal.recovery > 0 && beaver.health < MAX_BEAVER_HEALTH;
@@ -55,8 +59,10 @@ export function simulateTicks(start: number, end: number) {
         beavers[i] = { ...beaver, health, age: beaver.age + Number(newDay) };
       }
       if (beaver.job === 'woodGnawer') workers++;
+      if (projects.workshop && beaver.job === 'mudDigger') diggers++;
     }
     wood += workers * rate;
+    mud += diggers * MUD_PER_TICK;
     if (beavers.length < capacity && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
       if (beavers === colony.beavers) beavers = [...beavers];
       beavers.push({ name: getRandomBeaverName(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
@@ -65,6 +71,7 @@ export function simulateTicks(start: number, end: number) {
   }
 
   if (berries !== useBerryStore.getState().berries) useBerryStore.setState({ berries });
+  if (mud !== useMudStore.getState().mud) useMudStore.setState({ mud });
   if (wood !== useWoodStore.getState().wood) useWoodStore.setState({ wood });
   if (beavers !== colony.beavers) colony.setBeavers(beavers);
 }

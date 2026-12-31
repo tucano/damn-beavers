@@ -1,3 +1,5 @@
+import { useProjectStore } from './useProjectStore';
+import { useMudStore } from './useMudStore';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useBeaverStore } from './useBeaverStore';
 import { useBerryFieldStore } from './useBerryFieldStore';
@@ -242,4 +244,30 @@ it('caps recovery exactly at full health and leaves healthy beavers unchanged', 
   expect(roster.map(b => b.health)).toEqual([100, 100, 100]);
   clock.tick();
   expect(useBeaverStore.getState().beavers).toBe(roster);
+});
+
+it.each([100, 200, 300, 400])('matches protected crops and jobs across day %i', boundary => {
+  function run(jump: boolean) {
+    useProjectStore.setState({ workshop: true, protectedFields: 1 });
+    useMudStore.getState().reset();
+    useWoodStore.getState().reset();
+    useBerryStore.getState().reset();
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryFieldStore.setState({ berryFields: 6 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    useBeaverStore.getState().assignJob('woodGnawer', 1);
+    useBeaverStore.getState().assignJob('mudDigger', 1);
+    useTimeStore.setState({ days: boundary - 1, ticks: (boundary - 1) * TICKS_PER_DAY });
+    const clock = useTimeStore.getState();
+    if (jump) clock.increaseDays(2);
+    else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
+    return [useBerryStore.getState().berries, useWoodStore.getState().wood, useMudStore.getState().mud];
+  }
+  const result = run(true);
+  expect(result).toEqual(run(false));
+  expect(result[1]).toBeCloseTo(0.72);
+  expect(result[2]).toBe(2.5);
+  if (boundary === 100) expect(result[0]).toBeCloseTo(22.05 + 56.7 - 34);
+  useProjectStore.getState().reset();
 });

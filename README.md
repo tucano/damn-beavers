@@ -15,6 +15,8 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 The first lodge opens **Riverbank Projects**. Spend 30 wood on a permanent **Workshop** to double each Wood Gnawer’s output to 0.36 wood per day, or save for another lodge. With two workers the extra wood covers the cost in about 83 days. Berry conversions are unchanged. There are no storage caps.
 
+After building the Workshop, move an unemployed beaver to **Mud Digger**. Each digger gathers 1.25 mud per day. Use **Protect Field** to spend 10 mud on a permanent earthen bank. A protected field produces 6.30 berries per winter day instead of 3.15. Other seasons are unchanged. Existing mud balances become visible with the Workshop.
+
 ## Converting surplus berries
 
 The batch button shows the wood gained, berries spent and minimum reserve. It protects ten days of food at 8.5 berries per beaver per day, counting all housing places or the actual population, whichever is larger. Before your first lodge it plans for two beavers. It assumes no future harvests.

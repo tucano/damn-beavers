@@ -4,10 +4,12 @@ import {
 } from '@/config/game';
 import { getSeason } from './gameTimeHelper';
 
-export function harvestPerTick(fields: number, day: number) {
+export function harvestPerTick(fields: number, day: number, protectedFields = 0) {
   const season = getSeason(day);
   const modifier = season === 'Winter' ? WINTER_YIELD : season === 'Spring' ? SPRING_YIELD : 1;
-  return fields * BERRY_FIELD_PRODUCTION_PER_TICK * modifier;
+  const sheltered = season === 'Winter' ? Math.min(fields, protectedFields) : 0;
+  return (fields - sheltered) * BERRY_FIELD_PRODUCTION_PER_TICK * modifier
+    + sheltered * BERRY_FIELD_PRODUCTION_PER_TICK;
 }
 
 // Everyone present before feeding receives the same fraction of a full ration.

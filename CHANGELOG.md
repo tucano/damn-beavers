@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.21 — earthen banks
+
+Assign Mud Diggers after building the Workshop. Spend mud to preserve summer yields on individual fields in winter.
+
 ## 0.1.20 — Workshop
 
 Unlock Riverbank Projects with the first lodge. Invest 30 wood to double Wood Gnawer output. Reset All clears the upgrade.
