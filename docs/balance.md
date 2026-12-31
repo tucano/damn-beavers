@@ -55,3 +55,7 @@ The five new fields earn 315 berries before winter. Both strategies then add 15.
 ## Survey or housing
 
 A second lodge costs 87 wood. Starting a survey with an existing Workshop costs 15 wood and 5 mud. Starting from zero mud takes four digger-days, then ten surveyor-days. With two beavers the project takes seven days. Replacing two boosted Wood Gnawers for that time gives up 5.04 wood. The combined cost is 20.04 wood toward the next lodge, before further conversions.
+
+## Irrigation or reserves
+
+For a full winter with six ordinary fields and four residents, two Irrigators produce enough extra food to finish with 380 berries from an empty start. They give up 72 wood over 100 days compared with two boosted Wood Gnawers. A Food Store with 1,510 berries instead covers the exact deficit, leaving all four workers free. Storage protects food from spending and does not create food. Both cases are covered by [simulation tests](../src/store/engineering.test.ts).

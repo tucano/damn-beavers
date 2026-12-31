@@ -1,3 +1,4 @@
+import { Research } from './Research';
 import { Map } from 'lucide-react';
 import { SURVEY_MUD, SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -14,10 +15,10 @@ export function Survey() {
   if (survey === null) {
     return <VillageActionButton label="Survey Riverbank" icon={Map} variant="lodge"
       subLabel={`Cost: ${SURVEY_WOOD} Wood · ${SURVEY_MUD} Mud`}
-      benefit={`Assign Surveyors after funding · ${SURVEY_WORK / TICKS_PER_DAY} worker-days`}
+      benefit={`Assign Surveyors after funding · ${SURVEY_WORK / TICKS_PER_DAY} worker-days · Unlocks research`}
       disabled={wood < SURVEY_WOOD || mud < SURVEY_MUD} onClick={startSurvey} />;
   }
-  if (survey === SURVEY_WORK) return <p className="text-sm text-moss">Riverbank surveyed</p>;
+  if (survey === SURVEY_WORK) return <><p className="text-sm text-moss">Riverbank surveyed</p><Research /></>;
   return (
     <div className="rounded-lg bg-inset p-3 text-sm">
       <div className="flex flex-wrap justify-between font-semibold">

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useBerryStore } from '@/store/useBerryStore';
@@ -48,4 +48,35 @@ it('unlocks digging, updates the winter balance and stops at the last field', ()
   expect(screen.getByText('Mud 2.50')).toBeVisible();
   expect(protect).toBeDisabled();
   expect(screen.getByText(/Plant another field/)).toBeVisible();
+});
+
+it('takes a colony from survey funding to both research branches and protected meals', () => {
+  useTimeStore.getState().setPaused(true);
+  useLodgeStore.setState({ lodges: 1 });
+  useProjectStore.setState({ workshop: true });
+  useWoodStore.setState({ wood: 35 });
+  useMudStore.setState({ mud: 5 });
+  useBerryStore.setState({ berries: 500 });
+  useBeaverStore.getState().addBeavers(2);
+  render(<Home />);
+  const click = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+  click(/Survey Riverbank/);
+  expect(screen.getByText(/Assign a Surveyor/)).toBeVisible();
+  click(/^Assign all Surveyors$/);
+  expect(screen.getByText(/5 days remaining/)).toBeVisible();
+  act(() => useTimeStore.getState().increaseDays(5));
+  click(/^Assign all Researchers$/);
+  expect(screen.getByRole('button', { name: /Research Irrigation/ })).toBeDisabled();
+  act(() => useTimeStore.getState().increaseDays(8));
+  click(/^Unassign all Researchers$/);
+  click(/Research Irrigation/);
+  click(/^Assign 1 Irrigator$/);
+  expect(screen.getByText('+6.30 − 17.00')).toBeVisible();
+  click(/Build Food Store/);
+  click(/Store up to/);
+  expect(screen.getByText('Loose Berries')).toBeVisible();
+  expect(screen.getByRole('button', { name: /Store up to/ })).toBeDisabled();
+  act(() => useTimeStore.getState().increaseDays(1));
+  click(/Withdraw all/);
+  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 13.85 - 10.7);
 });

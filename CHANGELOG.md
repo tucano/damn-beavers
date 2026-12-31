@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.33 — research, irrigation and storage
+
+Complete the survey to unlock Researchers. Spend Science on irrigation and a protected Food Store in either order. Include both in forecasts and offline meals.
+
 ## 0.1.32 — riverbank survey
 
 Fund a survey with wood and mud. Assign Surveyors, pause work by reassigning them and recover the workforce automatically on completion.

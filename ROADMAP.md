@@ -7,15 +7,15 @@
 - [ ] **First-session playtest.** Give new players the [journey goals](docs/journeys/README.md) without instructions. Record time to first field, lodge, assignment and protected field. Check whether they understand the Mud counter.
 
 - [ ] **Food reserve.** Keep the first lodge price fixed. Compare the ten-day reserve with an optional winter reserve. Measure purchases blocked, winter losses and whether single conversions still give players enough control.
+
 - [ ] **Housing price.** Keep the reserve fixed. Test a lower first price only if new players stall before accessing jobs. Track time to first assignment and survival after the second lodge.
 
-## Engineering Era — proposed progression
+## Engineering Era — next experiments
 
 In Kittens Game, the [Library](https://kittensgame.com/web/js/buildings.js) opens research. [Calendar leads to Agriculture](https://kittensgame.com/web/js/science.js), which unlocks both the Farmer and the Barn. The useful pattern is a discovery that changes what workers can do and what the colony can build.
 
-1. **Give the survey a practical payoff.** Test a choice between assigning a worker to tend irrigation channels and constructing a food store. Measure whether each option helps a different opening survive winter.
-2. **Decide on research and storage.** Expand to a Science resource and research tree only if the survey creates a useful choice. Before adding storage limits, verify that players can still afford the first lodge and that existing saves keep their balances.
-3. **Introduce seasonal events and milestones.** Prototype Spring Flood or Dry Season with visible duration, effects and a way to prepare. Tie narrative milestones to the first successful river project.
+1. **Check the first research choice.** Observe whether players choose irrigation with scarce food and storage with scarce labor. Measure idle researchers after both projects and consider a further use for Science.
+2. **Introduce seasonal events and milestones.** Prototype Spring Flood or Dry Season with visible duration, effects and a way to prepare. Tie narrative milestones to the first successful river project.
 
 ## Industrial Era — longer-term ideas
 

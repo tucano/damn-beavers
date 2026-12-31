@@ -1,15 +1,19 @@
 import {
   BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, HEALTH_RECOVERY_PER_TICK,
-  SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD,
+  SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD, IRRIGATION_PER_FIELD, IRRIGATOR_FIELDS,
 } from '@/config/game';
 import { getSeason } from './gameTimeHelper';
 
-export function harvestPerTick(fields: number, day: number, protectedFields = 0) {
+export function irrigationBonus(fields: number, workers: number) {
+  return Math.min(fields, IRRIGATOR_FIELDS * workers) * IRRIGATION_PER_FIELD;
+}
+
+export function harvestPerTick(fields: number, day: number, protectedFields = 0, irrigators = 0) {
   const season = getSeason(day);
   const modifier = season === 'Winter' ? WINTER_YIELD : season === 'Spring' ? SPRING_YIELD : 1;
   const sheltered = season === 'Winter' ? Math.min(fields, protectedFields) : 0;
   return (fields - sheltered) * BERRY_FIELD_PRODUCTION_PER_TICK * modifier
-    + sheltered * BERRY_FIELD_PRODUCTION_PER_TICK;
+    + sheltered * BERRY_FIELD_PRODUCTION_PER_TICK + irrigationBonus(fields, irrigators);
 }
 
 // Everyone present before feeding receives the same fraction of a full ration.

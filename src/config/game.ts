@@ -44,3 +44,10 @@ export const WORKSHOP_MULTIPLIER = 2;
 export const SURVEY_WOOD = 15;
 export const SURVEY_MUD = 5;
 export const SURVEY_WORK = 10 * TICKS_PER_DAY;
+
+export const SCIENCE_PER_TICK = 0.125;
+export const RESEARCH_COST = 10;
+export const IRRIGATOR_FIELDS = 3;
+export const IRRIGATION_PER_FIELD = 0.315;
+export const STORE_WOOD = 20;
+export const STORE_CAPACITY = 2000;

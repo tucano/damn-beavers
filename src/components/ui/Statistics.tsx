@@ -1,4 +1,5 @@
 import { WinterForecast } from './WinterForecast';
+import { useIrrigators } from '@/hooks/useIrrigators';
 import { useProjectStore } from '@/store/useProjectStore';
 import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '../../store/useBerryStore';
@@ -20,10 +21,12 @@ export function Statistics() {
 
     const day = useTimeStore(state => state.days);
     const followingDay = useTimeStore(state => Math.floor((state.ticks + 1) / TICKS_PER_DAY));
+    const irrigators = useIrrigators();
+    const stored = useProjectStore(state => state.stored);
     const protectedFields = useProjectStore(state => state.protectedFields);
-    const crop = harvestPerTick(berryFields, day, protectedFields);
+    const crop = harvestPerTick(berryFields, day, protectedFields, irrigators);
     const harvest = crop * TICKS_PER_DAY;
-    const meal = shareMeal(berries + crop, beavers.length);
+    const meal = shareMeal(berries + stored + crop, beavers.length);
     const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
     const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
     const net = harvest - demand;
@@ -49,11 +52,17 @@ export function Statistics() {
                     </span>
                 </div>
                 <div className="stat-row">
-                    <span className="text-muted text-sm">Total Berries</span>
+                    <span className="text-muted text-sm">{stored > 0 ? 'Loose Berries' : 'Total Berries'}</span>
                     <span data-testid="berry-count-stats" className="tabular-nums text-ink">
                         {formatBalance(berries)}
                     </span>
                 </div>
+                {stored > 0 && (
+                    <div className="stat-row text-sm">
+                        <span className="text-muted">Food Store</span>
+                        <span className="tabular-nums">{formatBalance(stored)}</span>
+                    </div>
+                )}
                 <div className="my-3 space-y-1.5 rounded-lg bg-inset p-3 text-sm">
                     <div className="flex flex-wrap gap-x-2 justify-between text-muted">
                         <span>Berries / day</span>
@@ -77,7 +86,7 @@ export function Statistics() {
                         </p>
                     )}
                     {beavers.length < totalCapacity &&
-                        !canWelcome(meal, harvestPerTick(berryFields, followingDay, protectedFields), beavers.length) && (
+                        !canWelcome(meal, harvestPerTick(berryFields, followingDay, protectedFields, irrigators), beavers.length) && (
                         <p className="text-xs text-gold">Arrivals paused. Provide a full meal and enough for one more beaver next tick.</p>
                     )}
                     {recovering && (

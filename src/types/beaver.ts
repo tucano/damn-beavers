@@ -10,6 +10,8 @@ export const jobNames = {
   woodGnawer: 'Wood Gnawer',
   mudDigger: 'Mud Digger',
   surveyor: 'Surveyor',
+  researcher: 'Researcher',
+  irrigator: 'Irrigator',
 };
 
 export function isJob(value: unknown): value is keyof typeof jobNames {

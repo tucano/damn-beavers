@@ -72,3 +72,31 @@ it('charges for survey work once, only after the Workshop and sufficient stocks'
   reset();
   expect(useProjectStore.getState().survey).toBeNull();
 });
+
+it('requires the survey, science and wood and never charges twice for research', () => {
+  const { reset, research, transfer } = useProjectStore.getState();
+  reset();
+  useProjectStore.setState({ workshop: true, science: 20 });
+  research('irrigation');
+  expect(useProjectStore.getState().irrigation).toBe(false);
+  useProjectStore.setState({ survey: 100 });
+  useWoodStore.setState({ wood: 19.99 });
+  research('storage');
+  expect(useProjectStore.getState().science).toBe(20);
+  useWoodStore.setState({ wood: 40 });
+  research('irrigation');
+  research('irrigation');
+  research('storage');
+  research('storage');
+  expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: true, irrigation: true });
+  expect(useWoodStore.getState().wood).toBe(20);
+  useBerryStore.setState({ berries: 5170 });
+  transfer(true);
+  transfer(true);
+  expect(useProjectStore.getState().stored).toBe(2000);
+  expect(useBerryStore.getState().berries).toBe(3170);
+  transfer(false);
+  expect(useBerryStore.getState().berries).toBe(5170);
+  reset();
+  expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: false, irrigation: false, stored: 0 });
+});

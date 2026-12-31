@@ -1,5 +1,5 @@
 import { isJob } from '@/types/beaver';
-import { MAX_BEAVER_HEALTH, SURVEY_WORK } from '@/config/game';
+import { MAX_BEAVER_HEALTH, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
 
@@ -56,10 +56,24 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
     }
     case 'project-storage': {
       const validSurvey = isCount(state.survey) && state.survey <= SURVEY_WORK && state.workshop === true;
+      const research = { science: 0, stored: 0, storage: false, irrigation: false };
+      if (validSurvey && state.survey === SURVEY_WORK) {
+        for (const key of ['storage', 'irrigation'] as const) {
+          if (state[key] !== undefined && typeof state[key] !== 'boolean') reportDamage();
+          research[key] = state[key] === true;
+        }
+        for (const key of ['science', 'stored'] as const) {
+          const value = state[key] ?? 0;
+          if (typeof value !== 'number' || !Number.isFinite(value) || value < 0
+            || (key === 'stored' && value > (research.storage ? STORE_CAPACITY : 0))) reportDamage();
+          else research[key] = value;
+        }
+      }
       if (state.survey != null && !validSurvey) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();
       if (state.protectedFields !== undefined && !isCount(state.protectedFields)) reportDamage();
       return { version, state: {
+        ...research,
         survey: validSurvey ? state.survey : null,
         workshop: state.workshop === true,
         protectedFields: state.workshop === true && isCount(state.protectedFields) ? state.protectedFields : 0,

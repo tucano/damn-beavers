@@ -15,7 +15,7 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 ## Riverbank Projects
 
-The first lodge opens a choice. Spend 25 wood on a permanent **Workshop** to double each Wood Gnawer’s output to 0.36 wood per day, or save for another lodge. With two workers the extra wood covers the cost in about 69 days. Berry conversions are unchanged. There are no storage caps.
+The first lodge opens a choice. Spend 25 wood on a permanent **Workshop** to double each Wood Gnawer’s output to 0.36 wood per day, or save for another lodge. With two workers the extra wood covers the cost in about 69 days. Berry conversions are unchanged. Loose resources have no storage cap.
 
 After building the Workshop, move an unemployed beaver to **Mud Digger**. Each digger gathers 1.25 mud per day. Use **Protect Field** to spend 2.5 mud on a permanent earthen bank. A protected field produces 6.30 berries per winter day instead of 3.15. Other seasons are unchanged. The header shows Mud after Wood from the start, including any balance from an older save.
 
@@ -30,6 +30,13 @@ The field comparison uses your current mud balance. Starting from zero, two days
 ## Riverbank survey
 
 After the Workshop, fund **Survey Riverbank** with 15 wood and 5 mud. Assign Surveyors to complete ten worker-days. Two finish in five days. Reassigning them pauses work without losing progress. On completion they return to the unemployed pool.
+
+## Research
+
+After the survey, assign **Researchers** for 1.25 Science per worker per day. Each branch costs 10 Science and you can complete both in either order.
+
+- **Irrigation** unlocks Irrigators. Each tends up to three fields and adds 3.15 berries per tended field per day in every season. Extra workers beyond the available fields have no effect.
+- **Food Store** also costs 20 wood. Deposit up to 2,000 berries or withdraw the entire reserve. Meals use loose berries first, then stored food. Conversions and purchases cannot spend the deposit. The forecast counts both balances.
 
 ## Converting surplus berries
 

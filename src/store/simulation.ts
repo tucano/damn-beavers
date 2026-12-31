@@ -1,7 +1,7 @@
 import { useMudStore } from './useMudStore';
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import {
-  BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
+  BERRY_CONSUMPTION_PER_TICK, SCIENCE_PER_TICK, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
   LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, SURVEY_WORK, TICKS_PER_DAY,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
@@ -19,7 +19,7 @@ const HEALTH_EPSILON = 1e-10;
 // Run the same sequence for live play and jumps. Publish only the final balances.
 export function simulateTicks(start: number, end: number) {
   const projects = useProjectStore.getState();
-  let { survey } = projects;
+  let { survey, science, stored } = projects;
   const rate = woodPerTick(projects);
   let { mud } = useMudStore.getState();
   const colony = useBeaverStore.getState();
@@ -27,6 +27,7 @@ export function simulateTicks(start: number, end: number) {
   const capacity = useLodgeStore.getState().lodges * LODGE_CAPACITY;
   const { addLog } = useLogStore.getState();
   let { beavers } = colony;
+  let irrigators = projects.irrigation ? beavers.filter(b => b.job === 'irrigator').length : 0;
   let { berries } = useBerryStore.getState();
   let { wood } = useWoodStore.getState();
 
@@ -34,10 +35,13 @@ export function simulateTicks(start: number, end: number) {
     const day = Math.floor(tick / TICKS_PER_DAY);
     const newDay = tick % TICKS_PER_DAY === 0;
     // The boundary tick finishes the old day's harvest before the calendar rolls over.
-    berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY), projects.protectedFields);
+    berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY), projects.protectedFields, irrigators);
 
-    const meal = shareMeal(berries, beavers.length);
-    berries = meal.remaining;
+    const meal = shareMeal(berries + stored, beavers.length);
+    // Only draw the missing ration from protected stocks.
+    const shortfall = beavers.length * BERRY_CONSUMPTION_PER_TICK - berries;
+    if (shortfall > 0) stored = Math.max(0, stored - shortfall);
+    berries = Math.max(0, -shortfall);
 
     // Copy the roster only when health, age or membership actually changes.
     let workers = 0;
@@ -55,6 +59,7 @@ export function simulateTicks(start: number, end: number) {
         if (beavers === colony.beavers) beavers = [...beavers];
         if (meal.damage > 0 && health <= HEALTH_EPSILON) {
           addLog(`Beaver ${beaver.name} dies for starvation`, 'error');
+          if (beaver.job === 'irrigator' && projects.irrigation) irrigators--;
           beavers.splice(i--, 1);
           continue;
         }
@@ -63,6 +68,7 @@ export function simulateTicks(start: number, end: number) {
       if (beaver.job === 'woodGnawer') workers++;
       if (projects.workshop && beaver.job === 'mudDigger') diggers++;
       if (beaver.job === 'surveyor') surveyors++;
+      if (survey === SURVEY_WORK && beaver.job === 'researcher') science += SCIENCE_PER_TICK;
     }
     if (survey !== null && survey < SURVEY_WORK && surveyors) {
       survey = Math.min(SURVEY_WORK, survey + surveyors);
@@ -74,7 +80,7 @@ export function simulateTicks(start: number, end: number) {
     wood += workers * rate;
     mud += diggers * MUD_PER_TICK;
     if (beavers.length < capacity
-      && canWelcome(meal, harvestPerTick(fields, day, projects.protectedFields), beavers.length)
+      && canWelcome(meal, harvestPerTick(fields, day, projects.protectedFields, irrigators), beavers.length)
       && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
       if (beavers === colony.beavers) beavers = [...beavers];
       beavers.push({ name: getRandomBeaverName(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
@@ -83,7 +89,9 @@ export function simulateTicks(start: number, end: number) {
   }
 
   if (berries !== useBerryStore.getState().berries) useBerryStore.setState({ berries });
-  if (survey !== projects.survey) useProjectStore.setState({ survey });
+  if (survey !== projects.survey || stored !== projects.stored || science !== projects.science) {
+    useProjectStore.setState({ survey, stored, science });
+  }
   if (mud !== useMudStore.getState().mud) useMudStore.setState({ mud });
   if (wood !== useWoodStore.getState().wood) useWoodStore.setState({ wood });
   if (beavers !== colony.beavers) colony.setBeavers(beavers);
