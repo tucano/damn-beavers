@@ -50,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use the port printed by Vite. Keep the `/damn-beavers/` base path. **Dev Controls** are available in development only. They affect the local save.
+Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use the port printed by Vite. Keep the `/damn-beavers/` base path. **Dev Controls** are available in development only. They affect the local save. **100x Speed** targets 100 game days per second while the tab is visible. It skips hidden time and limits catch-up after long browser stalls.
 
 ## Check a change
 

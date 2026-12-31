@@ -79,3 +79,29 @@ it('credits a full final winter day before applying the spring yield', () => {
   useTimeStore.getState().increaseDays(1);
   expect(useBerryStore.getState().berries).toBeCloseTo(3.15 + 9.45);
 });
+
+it.each([100, 200, 300, 400])('matches accelerated batches with single ticks across day %i', boundary => {
+  function run(batch: boolean) {
+    const ticks = boundary * TICKS_PER_DAY - 7;
+    useTimeStore.setState({ ticks, days: boundary - 1 });
+    useLodgeStore.getState().reset();
+    useBerryFieldStore.setState({ berryFields: 2 });
+    useBerryStore.setState({ berries: 0 });
+    useWoodStore.setState({ wood: 0 });
+    useBeaverStore.getState().setBeavers([
+      { name: 'Ash', age: 8, birthday: boundary - 9, health: 100, job: 'woodGnawer' },
+      { name: 'Fir', age: 3, birthday: boundary - 4, health: 1 },
+    ]);
+    const clock = useTimeStore.getState();
+    if (batch) clock.advanceTicks(23);
+    else for (let i = 0; i < 23; i++) clock.tick();
+    return {
+      ticks: useTimeStore.getState().ticks,
+      days: useTimeStore.getState().days,
+      berries: useBerryStore.getState().berries,
+      wood: useWoodStore.getState().wood,
+      beavers: useBeaverStore.getState().beavers,
+    };
+  }
+  expect(run(true)).toEqual(run(false));
+});

@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.3 protects local saves across tabs, damaged records and browser storage failures. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.4 fixes the Job Board layout on narrow screens and the 100× development clock. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -31,16 +31,16 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] **Keep the last complete save when storage is full or access is denied.** [Save all stores together](src/store/saveStorage.ts) with a single localStorage write. Read legacy keys until the first successful commit. Block startup if reading fails. Retain pending changes after write failures, show a [warning and retry button](src/components/ui/SaveWarning.tsx) and request confirmation before leaving with unsaved changes.
 - [x] Cover [session ownership](src/store/saveSession.test.ts) and [malformed saves](src/store/saveStorage.test.ts) in Vitest. Verify the last pending change, pause state, transfer between two tabs, damaged data, a full storage quota and a denied storage getter in [isolated Chrome](verification/verify_saves.cjs). With Chrome and playwright-core available, run `node verification/verify_saves.cjs` against the dev server or pass the preview URL as an argument.
 
-### Remaining reproduced defects
+### Version 0.1.4 — Job Board and development clock
 
-- [ ] **Medium — job controls overflow at tablet widths.** At 768 px the right edge of **+All** extends about 15 px beyond the [Job Board](src/components/ui/JobBoard.tsx). Wrap the controls or delay the three-column layout. Check keyboard navigation and containment at 320, 390, 768, 900 and 1280 px.
-- [ ] **Development — 100× speed depends on browser timer limits.** [useGameTime](src/hooks/useGameTime.ts) requests a 1 ms interval. In headless Chrome about 27–28 days elapsed in 1.1 seconds instead of 110. Batch elapsed ticks with a bounded workload and test pause, resume and season boundaries. Keep background and offline policy explicit.
+- [x] **Job Board on narrow screens.** The [job controls](src/components/ui/JobBoard.tsx) wrap as two groups and have explicit action and job names. Check containment, tab order and keyboard activation at 320, 390, 768, 900 and 1280 px with Chrome and playwright-core using `node verification/verify_job_board_and_speed.cjs` against the dev server.
+- [x] **100× development speed.** [The clock](src/hooks/useGameTime.ts) batches elapsed foreground ticks every 20 ms, up to 250 ticks per callback. It discards excess time after long stalls and excludes paused and hidden time at accelerated speed. Normal speed and offline behavior are unchanged. [Clock tests](src/hooks/useGameTime.test.ts) cover delayed callbacks and speed changes. [Simulation tests](src/store/simulation.test.ts) compare batches with individual ticks at all four season transitions.
 
 ### Risks and inconsistencies found in code
 
 - [ ] **Balance rules.** Move the manual exchange rate from [Village Actions](src/components/ui/VillageActions.tsx) to [game config](src/config/game.ts). Share cost functions between buttons and stores, and charge conversions against the current balance in one action. Test fractional balances just below a displayed purchase threshold. Derive calendar totals from one set of season lengths.
 - [ ] **Developer resets.** Reset Time rewinds the calendar and resumes play while preserving ages and birthdays. Define how to handle birthdays in the future. Label the housing bypass on **+ Beaver** and make destructive resets distinguishable from ordinary test controls.
-- [ ] **UI feedback and accessibility.** Give job buttons explicit action and job names for assistive technology. Show each beaver’s job, explain field yield and lodge capacity before purchase, and distinguish a daily deficit from active starvation. Review contrast of small costs and rate labels. Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
+- [ ] **UI feedback and accessibility.** Show each beaver’s job, explain field yield and lodge capacity before purchase, and distinguish a daily deficit from active starvation. Review contrast of small costs and rate labels. Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
 - [ ] **Regression coverage.** Extend the [browser smoke check](verification/verify_village_actions.py) beyond a development click and screenshot. Assert production purchases, assignment, pause, reload and absence of Dev Controls. Add tick versus jump cases for mid-day starts, partial meals, deaths and replacements, and the remaining season transitions.
 - [ ] **Maintenance.** Reconcile [DEV](DEV.md) and [INSTALL](INSTALL.md) with the existing Vite setup and deployment workflow. Mark [NOTES](NOTES.md) as historical (older entries describe 365-day years) and [GAMEPLAY](GAMEPLAY.md) as reference material. Avoid building twice in CI through both the build step and npm’s predeploy hook.
 

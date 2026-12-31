@@ -9,7 +9,7 @@ interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 function JobButton({ variant, className, children, ...props }: JobButtonProps) {
-    const baseClasses = "px-2 py-1 text-xs rounded disabled:opacity-30 disabled:cursor-not-allowed";
+    const baseClasses = "flex-1 whitespace-nowrap px-2 py-1 text-xs rounded disabled:opacity-30 disabled:cursor-not-allowed";
     const variantClasses = variant === 'assign'
         ? "bg-green-900/40 text-green-200 hover:bg-green-800/60"
         : "bg-red-900/40 text-red-200 hover:bg-red-800/60";
@@ -67,7 +67,7 @@ export function JobBoard() {
 
             <div className="space-y-4">
                 {/* Wood Gnawer Row */}
-                <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                <div role="group" aria-label="Wood Gnawer" className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
                     <div className="flex justify-between items-center mb-2">
                         <div>
                             <span className="font-bold text-white block">Wood Gnawer</span>
@@ -78,8 +78,8 @@ export function JobBoard() {
                         <span className="text-xl font-mono text-white">{woodGnawerCount}</span>
                     </div>
 
-                    <div className="flex gap-2 justify-between mt-3">
-                        <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-2 mt-3">
+                        <div className="flex flex-auto gap-1">
                             {[
                                 { count: -1, label: '-All', disabled: woodGnawerCount === 0, title: 'Unassign All' },
                                 { count: 5, label: '-5', disabled: woodGnawerCount < 5 },
@@ -88,6 +88,7 @@ export function JobBoard() {
                                 <JobButton
                                     key={`unassign-${count}`}
                                     variant="unassign"
+                                    aria-label={`Unassign ${count === -1 ? 'all' : count} Wood Gnawer${count === 1 ? '' : 's'}`}
                                     onClick={() => handleUnassign('woodGnawer', count)}
                                     disabled={disabled}
                                     title={title}
@@ -97,7 +98,7 @@ export function JobBoard() {
                             ))}
                         </div>
 
-                        <div className="flex gap-1">
+                        <div className="flex flex-auto gap-1">
                             {[
                                 { count: 1, label: '+', disabled: unemployedCount === 0 },
                                 { count: 5, label: '+5', disabled: unemployedCount < 5 },
@@ -106,6 +107,7 @@ export function JobBoard() {
                                 <JobButton
                                     key={`assign-${count}`}
                                     variant="assign"
+                                    aria-label={`Assign ${count === -1 ? 'all' : count} Wood Gnawer${count === 1 ? '' : 's'}`}
                                     onClick={() => handleAssign('woodGnawer', count)}
                                     disabled={disabled}
                                     title={title}

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { JobBoard } from './JobBoard';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -30,6 +30,23 @@ describe('JobBoard', () => {
         expect(screen.getByText('3')).toBeInTheDocument();
         // Wood Gnawers should be 2
         expect(screen.getByText('2')).toBeInTheDocument();
+    });
+
+    it('keeps all six controls in keyboard order when the groups wrap', () => {
+        useBeaverStore.getState().addBeavers(10);
+        useBeaverStore.getState().assignJob('woodGnawer', 5);
+        render(<JobBoard />);
+        const row = within(screen.getByRole('group', { name: 'Wood Gnawer' }));
+        const buttons = row.getAllByRole('button');
+        const names = [
+            'Unassign all Wood Gnawers', 'Unassign 5 Wood Gnawers', 'Unassign 1 Wood Gnawer',
+            'Assign 1 Wood Gnawer', 'Assign 5 Wood Gnawers', 'Assign all Wood Gnawers',
+        ];
+        expect(buttons).toHaveLength(names.length);
+        buttons.forEach((button, index) => {
+            expect(button).toHaveAccessibleName(names[index]);
+            expect(button).toBeEnabled();
+        });
     });
 
     it('allows assigning jobs via buttons', () => {
