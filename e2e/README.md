@@ -4,6 +4,15 @@ Install Google Chrome and run `npm ci` at the repository root. Leave port 4173 f
 
 [Player journeys](../docs/journeys/README.md) run in production. [Regression tests](regression/) run in both projects. [Dev Controls tests](dev/) run only in development. Each test gets a fresh browser context, including the tests that fill local storage or open multiple tabs.
 
+| Suite | Production | Development |
+| --- | ---: | ---: |
+| [Player journeys](journeys/) | 5 | — |
+| [Shared regressions](regression/) | 10 | 10 |
+| [Development controls](dev/) | — | 4 |
+| Total | 15 | 14 |
+
+Run `npm run test:e2e -- --list` to see the individual cases without launching Chrome.
+
 | Command | Scope |
 | --- | --- |
 | `npm run test:e2e` | Both projects |
