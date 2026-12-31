@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.31 — arrivals during hunger
+
+Skip the arrival roll after an incomplete meal or when the next harvest and stocks cannot feed one more resident. Show the reason in Statistics.
+
 ## 0.1.30 — field choices
 
 Compare planting with winter protection and show the remaining digging time and wood trade-off. Exercise both strategies through day 500.

@@ -129,6 +129,7 @@ describe('useBeaverStore', () => {
 
   describe('Arrival logic', () => {
     beforeEach(() => {
+      useBerryStore.setState({ berries: 10 });
       vi.spyOn(Math, 'random');
     });
 

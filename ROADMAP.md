@@ -8,7 +8,6 @@
 
 - [ ] **Food reserve.** Keep the first lodge price fixed. Compare the ten-day reserve with an optional winter reserve. Measure purchases blocked, winter losses and whether single conversions still give players enough control.
 - [ ] **Housing price.** Keep the reserve fixed. Test a lower first price only if new players stall before accessing jobs. Track time to first assignment and survival after the second lodge.
-- [ ] **Arrivals during shortages.** Compare current arrivals with suspending arrivals during incomplete meals. Include a colony that recovers in spring. Count deaths and replacements separately so a full roster cannot hide losses.
 
 ## Engineering Era — proposed progression
 

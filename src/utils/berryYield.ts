@@ -26,3 +26,8 @@ export function shareMeal(berries: number, population: number) {
     recovery: population > 0 && shortage === 0 ? HEALTH_RECOVERY_PER_TICK : 0,
   };
 }
+
+// An arrival eats for the first time on the following tick.
+export function canWelcome(meal: ReturnType<typeof shareMeal>, nextCrop: number, residents: number) {
+  return meal.damage === 0 && shareMeal(meal.remaining + nextCrop, residents + 1).damage === 0;
+}

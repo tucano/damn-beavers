@@ -1,4 +1,5 @@
 import { useProjectStore } from './useProjectStore';
+import { useLogStore } from './useLogStore';
 import { useMudStore } from './useMudStore';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useBeaverStore } from './useBeaverStore';
@@ -108,7 +109,7 @@ it.each([100, 200, 300, 400])('matches accelerated batches with single ticks acr
   expect(run(true)).toEqual(run(false));
 });
 
-it('matches a day jump when starvation frees a place for a same-tick arrival', () => {
+it('matches a day jump when starvation delays a replacement until the next full meal', () => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   function run(jump: boolean) {
     useTimeStore.getState().reset();
@@ -132,10 +133,12 @@ it('matches a day jump when starvation frees a place for a same-tick arrival', (
   const result = run(true);
   expect(result).toEqual(run(false));
   expect(result.wood).toBe(0);
-  const damage = 0.5 * (1 - 1.575 / 1.7);
-  expect(result.beavers[0].health).toBeCloseTo(100 - 10 * damage, 10);
+  // The lone survivor heals on tick two and keeps 0.725 berries.
+  // Eight meals for two consume that surplus before the final shortage.
+  const damage = 0.5 * (8 * (1.7 - 1.575) - 0.725) / 1.7;
+  expect(result.beavers[0].health).toBeCloseTo(100 - damage, 10);
   expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1 });
-  expect(result.beavers[1].health).toBeCloseTo(100 - 9 * damage, 10);
+  expect(result.beavers[1].health).toBeCloseTo(100 - damage, 10);
 });
 
 it.each([
@@ -270,4 +273,38 @@ it.each([100, 200, 300, 400])('matches protected crops and jobs across day %i', 
   expect(result[2]).toBe(2.5);
   if (boundary === 100) expect(result[0]).toBeCloseTo(22.05 + 56.7 - 34);
   useProjectStore.getState().reset();
+});
+
+it('waits through incomplete meals and welcomes a resident on spring recovery', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  function run(jump: boolean) {
+    useTimeStore.setState({ ticks: 990, days: 99 });
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryFieldStore.setState({ berryFields: 2 });
+    useBerryStore.setState({ berries: 0 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(1);
+    const clock = useTimeStore.getState();
+    if (jump) clock.increaseDays(1);
+    else for (let i = 0; i < TICKS_PER_DAY; i++) clock.tick();
+    expect(useBeaverStore.getState().beavers).toHaveLength(1);
+    clock.tick();
+    return useBeaverStore.getState().beavers.map(({ age, health, birthday }) => ({ age, health, birthday }));
+  }
+  const result = run(true);
+  expect(result).toHaveLength(2);
+  expect(result[1].birthday).toBe(100);
+  expect(result).toEqual(run(false));
+});
+
+it('does not refill an empty lodge after starvation without food', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  useLodgeStore.setState({ lodges: 1 });
+  useBerryFieldStore.setState({ berryFields: 0 });
+  useBerryStore.setState({ berries: 0 });
+  useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 0.1, birthday: 0, age: 1 }]);
+  useLogStore.getState().reset();
+  useTimeStore.getState().increaseDays(2);
+  expect(useBeaverStore.getState().beavers).toHaveLength(0);
+  expect(useLogStore.getState().logs.map(entry => entry.type)).toEqual(['error']);
 });

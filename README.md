@@ -10,7 +10,7 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.
 2. Reinvest in fields before converting food. **Gnaw Wood** trades 100 berries for 1 wood. **Convert surplus** makes as much whole wood as possible in one click while keeping a food reserve. With 5,170 berries you can make 50 wood and keep 170 berries.
-3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. While any place is free, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 game days, with no guaranteed deadline.
+3. Build the first lodge for 50 wood to unlock the **Job Board**. Each lodge adds two places. With free housing and enough food, the colony has a 1.75% chance per tick of attracting one beaver. The average wait is about 5.7 eligible game days, with no guaranteed deadline.
 4. Once a beaver arrives, use **+** or **+All** on the **Job Board** to assign Wood Gnawers. Each adds 0.18 wood per day. New arrivals start unemployed. **Your Beavers** shows each assignment. The second lodge costs 87 wood.
 
 ## Riverbank Projects
@@ -24,6 +24,8 @@ After building the Workshop, move an unemployed beaver to **Mud Digger**. Each d
 The first Lodge and Workshop buttons describe their unlocks even while you are saving up.
 
 The field comparison uses your current mud balance. Starting from zero, two days spent digging instead of gnawing cost 0.72 wood. A new field also grows food outside winter.
+
+**Arrivals pause** after a missed ration. The next meal must also cover the newcomer, counting the next harvest and stored berries. Once both checks pass the usual random roll resumes.
 
 ## Converting surplus berries
 

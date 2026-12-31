@@ -5,7 +5,7 @@ import {
   LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, TICKS_PER_DAY,
 } from '@/config/game';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
-import { harvestPerTick, shareMeal } from '@/utils/berryYield';
+import { canWelcome, harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { useBeaverStore } from './useBeaverStore';
 import { useBerryFieldStore } from './useBerryFieldStore';
 import { useBerryStore } from './useBerryStore';
@@ -63,7 +63,9 @@ export function simulateTicks(start: number, end: number) {
     }
     wood += workers * rate;
     mud += diggers * MUD_PER_TICK;
-    if (beavers.length < capacity && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
+    if (beavers.length < capacity
+      && canWelcome(meal, harvestPerTick(fields, day, projects.protectedFields), beavers.length)
+      && Math.random() < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
       if (beavers === colony.beavers) beavers = [...beavers];
       beavers.push({ name: getRandomBeaverName(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
       addLog('A new beaver has joined the colony!', 'success');

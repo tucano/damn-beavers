@@ -7,10 +7,10 @@ Each test gets a fresh browser context, including tests that fill local storage 
 | Suite | Production | Development |
 | --- | ---: | ---: |
 | [Player journeys](journeys/) | 5 | — |
-| [Shared regressions](regression/) | 15 | 15 |
+| [Shared regressions](regression/) | 16 | 16 |
 | [Development controls](dev/) | — | 4 |
 | [Economy](economy/) | 10 | — |
-| Total | 30 | 19 |
+| Total | 31 | 20 |
 
 Run `npm run test:e2e -- --list` to see the individual cases without launching Chrome.
 

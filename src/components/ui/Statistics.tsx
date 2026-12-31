@@ -8,7 +8,7 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { formatBalance, formatPercent, formatResource } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
-import { harvestPerTick, shareMeal } from '@/utils/berryYield';
+import { canWelcome, harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
@@ -19,6 +19,7 @@ export function Statistics() {
     const lodges = useLodgeStore((state) => state.lodges);
 
     const day = useTimeStore(state => state.days);
+    const followingDay = useTimeStore(state => Math.floor((state.ticks + 1) / TICKS_PER_DAY));
     const protectedFields = useProjectStore(state => state.protectedFields);
     const crop = harvestPerTick(berryFields, day, protectedFields);
     const harvest = crop * TICKS_PER_DAY;
@@ -74,6 +75,10 @@ export function Statistics() {
                         <p role="status" className="rounded-md bg-gold/10 p-2 text-gold">
                             Using berry reserves. Plant more fields to cover daily demand.
                         </p>
+                    )}
+                    {beavers.length < totalCapacity &&
+                        !canWelcome(meal, harvestPerTick(berryFields, followingDay, protectedFields), beavers.length) && (
+                        <p className="text-xs text-gold">Arrivals paused. Provide a full meal and enough for one more beaver next tick.</p>
                     )}
                     {recovering && (
                         <p className="rounded-md bg-moss/10 p-2 text-moss">
