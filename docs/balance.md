@@ -36,9 +36,7 @@ Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/
 | [Fields and housing](https://kittensgame.com/web/js/buildings.js) | Field costs 10 and grows by ×1.12, producing 0.125 per tick before seasonal effects. A hut costs 5 wood and grows by ×2.5. | Same starting field cost and ratio, 0.63 per tick. Lodge costs 50 wood and grows by ×1.75, matching the reference’s storage barn pricing. Both huts and lodges add two places. |
 | [Population and work](https://kittensgame.com/web/js/village.js) | Arrival progress accumulates at 0.01 per tick. Base food demand is 0.85 and wood output is 0.018 per worker per tick. | One random arrival roll per tick with room. Same base demand and worker output per tick, twice the nominal rate per second. |
 | [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All five village actions are visible initially. The first lodge reveals jobs and the Workshop. The Workshop unlocks Mud Diggers. |
-| [Elapsed time](https://kittensgame.com/web/js/time.js) | The early redshift limit is ten years, with two seconds per day. | Players choose whether to advance up to one year. See the [benchmark](../DEV.md#offline-simulation-benchmark). |
-
-See [reference notes](../GAMEPLAY.md) for additional mechanics that remain design ideas.
+| [Elapsed time](https://kittensgame.com/web/js/time.js) | The early redshift limit is ten years, with two seconds per day. | Players choose whether to advance up to one year. See the [benchmark](development.md#offline-simulation-benchmark). |
 
 ## Planting or protecting five fields
 

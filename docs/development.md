@@ -1,0 +1,44 @@
+# Developing Damn Beavers
+
+Follow the [local setup](../README.md#run-locally) for a fresh checkout. For an existing checkout, check [port 5173](http://localhost:5173/damn-beavers/) before starting another Vite server. Keep the `/damn-beavers/` base path.
+
+## Testing a colony
+
+Use a separate browser profile. Saves persist across reloads, and only one tab per origin can own the colony. A different path on the same origin still shares storage.
+
+Dev Controls are available in development builds. They write to the same local save as ordinary actions.
+
+| Control | Effect |
+| --- | --- |
+| + Beaver | Adds an unemployed beaver even without housing. The beaver still consumes food. |
+| Resource buttons | Add the displayed amounts immediately, even while paused. |
+| 100x Speed / 1x Speed | Switches the clock speed. Accelerated play excludes hidden time and caps delayed batches. |
+| Reset Time | After confirmation, returns to Year 1, Winter, Day 1. Keeps the roster, ages, jobs, health, buildings, balances, speed and pause state. Sets existing birthdays to elapsed day zero and adds a log entry. |
+| Reset All | After confirmation, clears the colony and old log, creates the initial log entries and starts the clock at normal speed. |
+
+## Checks before a commit
+
+```bash
+npm test -- --run
+npm run lint
+npm run build
+```
+
+Use `npm test` for watch mode. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](../src/store/simulation.test.ts).
+
+Run `npm run coverage` to check the 90% project-wide thresholds for statements, branches, functions and lines. View `coverage/index.html` or use `coverage/lcov.info`.
+
+### Browser regression checks
+
+Run `npm run test:e2e` for gameplay changes. The [Playwright guide](browser-tests.md) covers setup, project selection and reports. Use the [player journeys](journeys/README.md) for human playtests.
+
+## Code map
+
+- [Home](../src/pages/Home/Home.tsx) assembles the React dashboard from [feature modules](../src/features) and [shared components](../src/components) styled with Tailwind CSS and Lucide icons.
+- [useGameTime](../src/hooks/useGameTime.ts) advances the [clock](../src/store/useTimeStore.ts) every 100 ms at normal speed. The dashboard waits for the [offline decision](../src/features/saves/components/OfflineReturn/OfflineReturn.tsx) before starting the clock.
+- [Zustand stores](../src/store) share a [storage adapter](../src/store/saveStorage.ts). It reads legacy keys until the first successful snapshot and then uses `damn-beavers:save:v1`. The [simulation](../src/store/simulation.ts) processes each tick in order, from harvest through feeding and aging to wood and mud production and new arrivals. Live ticks and day jumps use the same code.
+- [Game constants](../src/config/game.ts) define timing, rates and building costs. [Building costs](../src/utils/buildingCosts.ts) are shared by the action buttons and the stores. [Calendar helpers](../src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
+
+## Offline simulation benchmark
+
+Run `npx vitest bench --run src/store/simulation.bench.ts`. On the development machine a well-fed colony of 4 took 0.48 ms on average for 400 days. With 100 residents the same jump took 3.38 ms and 4,000 days took 34.13 ms. These timings cover simulation only. The one-year limit bounds the work and spans every season.

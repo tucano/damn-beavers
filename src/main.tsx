@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import './styles/globals.css'
 import { runSaveSession } from './store/saveSession'
 import { closeSaves, recoveredSaves, useSaveError } from './store/saveStorage'
 
@@ -29,7 +29,7 @@ function showMessage(message: string) {
 }
 
 void runSaveSession(navigator.locks, async () => {
-  const { default: Home } = await import('./pages/Home')
+  const { default: Home } = await import('./pages/Home/Home')
   if (closed) return
   if (useSaveError.getState() === 'read') {
     showMessage('Cannot read the colony save. Allow site storage and try again. Your saved data has not been overwritten.')

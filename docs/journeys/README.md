@@ -1,6 +1,6 @@
 # Player journeys
 
-These five journeys cover the first lodge, winter survival and a paused return. See the [browser suite](../../e2e/README.md) for projects and offline progress. Each starts independently. Use the scenarios for human playtests and the linked specs to check observable outcomes.
+These five journeys cover the first lodge, winter survival and a paused return. See the [browser suite](../browser-tests.md) for projects and offline progress. Each starts independently. Use the scenarios for human playtests and the linked specs to check observable outcomes.
 
 | Journey | Player goal |
 | --- | --- |

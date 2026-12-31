@@ -1,10 +1,10 @@
 # Damn Beavers
 
-<img src="assets/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
+<img src="docs/assets/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
 
 Damn Beavers is an incremental colony game inspired by [Kittens Game](https://kittensgame.com/web/). Grow enough food to survive winter, build lodges and put your beavers to work.
 
-[Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](CHANGELOG.md)
+[Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
 ## Your first colony
 
@@ -89,11 +89,11 @@ Use Node.js 24 and npm. From a fresh checkout, run `npm ci` and `npm run dev`. O
 
 | I want to… | Guide |
 | --- | --- |
-| Make a change or use Dev Controls | [Development](DEV.md) |
-| Run Chrome checks or observe a new player | [Browser tests](e2e/README.md) · [Player journeys](docs/journeys/README.md) |
+| Make a change or use Dev Controls | [Development](docs/development.md) |
+| Run Chrome checks or observe a new player | [Browser tests](docs/browser-tests.md) · [Player journeys](docs/journeys/README.md) |
 | Understand prices and unlocks | [Balance and playtests](docs/balance.md) |
 | Change typography, colors or graphics | [Riverbank design](docs/design.md) |
-| Preview or publish a release | [Deployment](INSTALL.md) |
+| Preview or publish a release | [Deployment](docs/deployment.md) |
 
 ## License
 

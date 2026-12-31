@@ -1,6 +1,6 @@
 # Riverbank visual identity
 
-The **Riverbank** theme draws its forest greens, cream lettering and warm wood tones from the [beaver logo](../assets/damn-beavers-logo.png). The sticky header keeps the calendar, pause control and resource counts visible while you scroll.
+The **Riverbank** theme draws its forest greens, cream lettering and warm wood tones from the [beaver logo](assets/damn-beavers-logo.png). The sticky header keeps the calendar, pause control and resource counts visible while you scroll.
 
 ## Typography
 
@@ -26,20 +26,20 @@ The **Riverbank** theme draws its forest greens, cream lettering and warm wood t
 
 ## Layout and feedback
 
-On phones, **Village Actions** appears first. From 768 px, statistics and actions sit side by side above the activity log. From 1024 px, actions occupy the wider center column, with colony details on the left and the log on the right.
+On phones, **Village Actions** appears first. From 768 px, colony details and actions sit side by side above statistics and the activity log. From 1024 px, actions occupy the wider center column, with colony details on the left and the log on the right.
 
 **Gather Berries** has a solid gold background. **Gnaw Wood**, **Berry Field** and **Lodge** gain a colored border when you can afford them. Costs and benefits stay visible while the buttons are disabled. A gold outline marks keyboard focus.
 
-Edit the [Tailwind theme](../tailwind.config.js) for colors and font stacks, [shared styles](../src/index.css) for typography and control states, and [Home](../src/pages/Home.tsx) for the responsive grid.
+Edit the [Tailwind theme](../tailwind.config.js) for colors and font stacks, [shared styles](../src/styles/globals.css) for typography and control states, and [Home](../src/pages/Home/Home.tsx) for the responsive grid.
 
 ## Header graphics
 
-The [source PNG](../assets/damn-beavers-logo.png) is used by the README. Keep it outside `public/` so Vite ships only the optimized variants and [SVG favicon](../public/favicon.svg). If the artwork changes, regenerate the transparent WebP files from the repository root with the `cwebp` encoder.
+The [source PNG](assets/damn-beavers-logo.png) is used by the README. Keep it outside `public/` so Vite ships only the optimized variants and [SVG favicon](../public/favicon.svg). If the artwork changes, regenerate the transparent WebP files from the repository root with the `cwebp` encoder.
 
 ```bash
 for width in 192 384 576; do
-  cwebp -quiet -q 90 -m 6 -sharp_yuv -resize "$width" 0 assets/damn-beavers-logo.png -o "public/damn-beavers-$width.webp"
+  cwebp -quiet -q 90 -m 6 -sharp_yuv -resize "$width" 0 docs/assets/damn-beavers-logo.png -o "public/damn-beavers-$width.webp"
 done
 ```
 
-[AppBar](../src/components/ui/AppBar.tsx) displays the logo at 144 or 176 CSS pixels wide. Check the icon at 16 and 32 pixels on both light and dark backgrounds.
+[AppBar](../src/components/layout/AppBar/AppBar.tsx) displays the logo at 144 or 176 CSS pixels wide. Check the icon at 16 and 32 pixels on both light and dark backgrounds.

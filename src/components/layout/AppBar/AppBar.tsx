@@ -1,0 +1,78 @@
+import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
+import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
+import { useBerryStore } from '@/store/useBerryStore';
+import { useBeaverStore } from '@/store/useBeaverStore';
+import { useMudStore } from '@/store/useMudStore';
+import { useWoodStore } from '@/store/useWoodStore';
+import { useTimeStore } from '@/store/useTimeStore';
+import { formatGameTime } from '@/utils/gameTimeHelper';
+import { formatBalance } from '@/utils/numberHelper';
+
+const logo = `${import.meta.env.BASE_URL}damn-beavers`;
+
+interface ResourceProps {
+    id: string;
+    label: string;
+    value: number | string;
+    color: string;
+    icon: LucideIcon;
+}
+
+function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
+    return (
+        <div className="min-w-0 rounded-lg border border-line bg-panel px-1 py-1.5 min-[380px]:px-2 sm:px-3">
+            <dt className="flex items-center gap-1 text-[11px] font-semibold text-muted">
+                <Icon size={13} className={`hidden shrink-0 min-[360px]:block ${color}`} aria-hidden="true" />
+                {label}
+            </dt>
+            <dd data-testid={`${id}-count-header`} className={`break-words text-xs min-[380px]:text-sm font-bold tabular-nums sm:text-lg ${color}`}>{value}</dd>
+        </div>
+    );
+}
+
+export function AppBar() {
+    const berries = useBerryStore(state => state.berries);
+    const population = useBeaverStore(state => state.beavers.length);
+    const mud = useMudStore(state => state.mud);
+    const wood = useWoodStore(state => state.wood);
+    const days = useTimeStore(state => state.days);
+    const isPaused = useTimeStore(state => state.isPaused);
+    const togglePause = useTimeStore(state => state.togglePause);
+    const clockAction = isPaused ? 'Resume' : 'Pause';
+
+    return (
+        <header className="sticky top-0 z-10 border-b border-line bg-inset/95 backdrop-blur">
+            <SaveWarning />
+            <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-6 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:gap-6 lg:py-3">
+                <h1>
+                    <img
+                        src={`${logo}-192.webp`}
+                        srcSet={`${logo}-192.webp 1x, ${logo}-384.webp 2x, ${logo}-576.webp 3x`}
+                        alt="Damn Beavers"
+                        width={192}
+                        height={80}
+                        className="h-auto w-36 sm:w-44"
+                    />
+                </h1>
+                <div className="flex items-center gap-2 rounded-lg border border-line bg-panel py-1 pl-2 pr-1 sm:gap-3 sm:pl-3">
+                    <span className="max-w-24 text-xs font-medium text-muted tabular-nums sm:max-w-none">{formatGameTime(days)}</span>
+                    <button
+                        type="button"
+                        onClick={togglePause}
+                        className="grid size-8 shrink-0 place-items-center rounded-md bg-raised text-gold hover:bg-gold hover:text-gold-ink sm:size-9"
+                        title={clockAction}
+                        aria-label={clockAction}
+                    >
+                        {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+                    </button>
+                </div>
+                <dl className="col-span-2 grid grid-cols-4 gap-1.5 sm:gap-2 lg:col-span-1">
+                    <Resource id="beaver" label="Beavers" value={population} color="text-gold" icon={Home} />
+                    <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />
+                    <Resource id="mud" label="Mud" value={formatBalance(mud)} color="text-river" icon={Layers} />
+                    <Resource id="berry" label="Berries" value={formatBalance(berries)} color="text-moss" icon={Leaf} />
+                </dl>
+            </div>
+        </header>
+    );
+}
