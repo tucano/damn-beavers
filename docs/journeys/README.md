@@ -1,6 +1,6 @@
 # Player journeys
 
-These five P0 journeys cover the playable Wood Era. Each starts independently. Use the linked scenarios for human playtests and the [browser suite](../../e2e/README.md) to check observable outcomes.
+These five journeys cover the first lodge, winter survival and a paused return. See the [browser suite](../../e2e/README.md) for projects and offline progress. Each starts independently. Use the scenarios for human playtests and the linked specs to check observable outcomes.
 
 | Journey | Player goal |
 | --- | --- |

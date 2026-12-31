@@ -1,6 +1,6 @@
 # Kittens Game — design reference
 
-These notes describe mechanics from [Kittens Game](https://kittensgame.com/web/). Values and formulas may vary by version. For Damn Beavers, see the [current rules](README.md), [balance settings](src/config/game.ts) and [roadmap comparison](ROADMAP.md#what-kittens-game-changes-about-the-pacing). Reference mechanics remain design ideas until agreed.
+These notes describe mechanics from [Kittens Game](https://kittensgame.com/web/). Values and formulas may vary by version. For Damn Beavers, see the [current rules](README.md), [balance settings](src/config/game.ts) and [progression comparison](docs/balance.md). Reference mechanics remain design ideas until agreed.
 
 ## 1. Core Mechanics
 
