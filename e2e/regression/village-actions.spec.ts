@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 
+test.use({ expandedLayout: false });
+
 test('Gather Berries is visible and reachable without scrolling', async ({ game, page }, info) => {
   await expect(page.getByRole('heading', { name: 'Village Actions' })).toBeVisible();
   const gather = game.button(/Gather Berries/);
@@ -19,4 +21,19 @@ test('Gather Berries is visible and reachable without scrolling', async ({ game,
   await gather.click();
   await expect(game.stat('berry')).toHaveText('1.00');
   await info.attach('Village Actions', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
+test('restore individual panel choices after reload', async ({ game, page }) => {
+  await expect(page.getByRole('main').getByRole('button', { expanded: true })).toHaveAccessibleName('Collapse Village Actions');
+  await game.button(/^Collapse Village Actions$/).click();
+  await expect(game.button(/Gather Berries/)).toBeHidden();
+  await game.button(/^Expand Statistics$/).click();
+  await page.reload();
+  await expect(game.button(/^Expand Village Actions$/)).toBeVisible();
+  await expect(game.stat('berry')).toBeVisible();
+  await game.button(/^Expand Village Actions$/).press('Enter');
+  await page.reload();
+  await expect(game.button(/^Expand Activity Log$/)).toBeVisible();
+  await game.gather(1);
+  await expect(game.stat('berry')).toHaveText('1.00');
 });

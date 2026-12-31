@@ -40,14 +40,6 @@
     @apply min-w-0 rounded-2xl border border-line bg-panel p-4 shadow-lg shadow-black/10 sm:p-5;
   }
 
-  .panel-heading {
-    @apply mb-4 flex items-center gap-2.5 text-river;
-  }
-
-  .panel-heading h2 {
-    @apply font-display text-xl font-semibold leading-tight text-ink;
-  }
-
   .stat-row {
     @apply flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line/60 py-1.5;
   }

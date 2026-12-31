@@ -1,3 +1,4 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Statistics } from './Statistics';
@@ -6,6 +7,10 @@ import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useMudStore } from '@/store/useMudStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['statistics'] });
+});
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({

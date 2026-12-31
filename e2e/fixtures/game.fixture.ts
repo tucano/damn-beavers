@@ -37,16 +37,22 @@ function createGame(page: Page) {
 
 export type Game = ReturnType<typeof createGame>;
 
-export const test = base.extend<{ game: Game; colony: Colony | undefined }>({
+export const test = base.extend<{ game: Game; colony: Colony | undefined; expandedLayout: boolean }>({
+  expandedLayout: [true, { option: true }],
   colony: [undefined, { option: true }],
   // Seed the context once so a reload always reads the game's own save.
-  storageState: async ({ baseURL, colony }, provide) => {
+  storageState: async ({ baseURL, colony, expandedLayout }, provide) => {
     await provide({
       cookies: [],
-      origins: colony ? [{
+      origins: [{
         origin: new URL(baseURL!).origin,
-        localStorage: [{ name: saveKey, value: snapshot(colony) }],
-      }] : [],
+        localStorage: [
+          ...(colony ? [{ name: saveKey, value: snapshot(colony) }] : []),
+          ...(expandedLayout ? [{ name: 'damn-beavers:panel-preferences', value: JSON.stringify([
+            'dev-controls', 'activity-log', 'your-beavers', 'statistics', 'riverbank-projects', 'job-board', 'welcome-back',
+          ]) }] : []),
+        ],
+      }],
     });
   },
   context: async ({ context }, provide) => {

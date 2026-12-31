@@ -1,3 +1,4 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DevControls } from './DevControls';
@@ -10,6 +11,10 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { useLogStore } from '@/store/useLogStore';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['dev-controls'] });
+});
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({

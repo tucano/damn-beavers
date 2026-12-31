@@ -1,3 +1,4 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
@@ -10,6 +11,10 @@ import { useTimeStore } from '@/store/useTimeStore';
 import { GAME_TICK_TIME, LODGE_BASE_COST_WOOD, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import Home from './Home';
 import { useBerryStore } from '@/store/useBerryStore';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['job-board', 'statistics', 'activity-log', 'riverbank-projects', 'your-beavers', 'dev-controls'] });
+});
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({
@@ -199,7 +204,9 @@ describe('Home Component', () => {
     it('renders DevControls when in development mode', () => {
         // In Vitest, import.meta.env.DEV is true by default
         render(<Home />);
-        expect(screen.getByText(/Dev Controls/i)).toBeInTheDocument();
+        const controls = screen.getByRole('heading', { name: 'Dev Controls' }).closest('section');
+        const beavers = screen.getByRole('heading', { name: 'Your Beavers' }).closest('section');
+        expect(controls?.nextElementSibling).toBe(beavers);
     });
 
     it('does not render DevControls when not in development mode', () => {

@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { Survey } from '../Survey/Survey';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useMudStore } from '@/store/useMudStore';
@@ -20,11 +21,7 @@ export function RiverProjects() {
   const winterGain = harvestPerTick(1, 0, 1) * TICKS_PER_DAY - winterField;
   const affordable = useWoodStore(state => state.wood >= WORKSHOP_COST);
   return (
-    <section className="game-panel space-y-3">
-      <div className="panel-heading">
-        <Hammer size={19} aria-hidden="true" />
-        <h2>Riverbank Projects</h2>
-      </div>
+    <Panel panelId="riverbank-projects" title="Riverbank Projects" icon={Hammer}>
       {workshop ? (
         <div className="grid gap-3">
           <p className="text-sm text-moss">Workshop built · {WORKSHOP_MULTIPLIER}× Wood Gnawer production</p>
@@ -56,6 +53,6 @@ export function RiverProjects() {
             benefit={`${WORKSHOP_MULTIPLIER}× wood from every Wood Gnawer · Unlocks Mud Diggers to protect fields in winter`} />
         </div>
       )}
-    </section>
+    </Panel>
   );
 }

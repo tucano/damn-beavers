@@ -33,7 +33,6 @@ function Dashboard() {
       <main className="mx-auto grid w-full max-w-7xl items-start gap-4 px-3 py-4 sm:px-6 sm:py-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
         <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
           <VillageActions />
-          {import.meta.env.DEV && <DevControls />}
         </div>
 
         <div className="min-w-0 space-y-4 md:col-start-1 md:row-start-1">
@@ -43,10 +42,11 @@ function Dashboard() {
               <RiverProjects />
             </>
           )}
+          {import.meta.env.DEV && <DevControls />}
           <BeaverList />
         </div>
 
-        <div className="min-w-0 md:col-span-2 lg:col-span-1">
+        <div className="min-w-0 space-y-4 md:col-span-2 lg:col-span-1">
           <Statistics />
           <ActivityLog />
         </div>

@@ -6,6 +6,8 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 [Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
+Only Village Actions starts expanded. Dev Controls’ **Reset All** restores this layout. Use the arrow beside a panel heading to collapse or expand it. Your browser remembers each choice after a reload.
+
 ## Your first colony
 
 1. In **Village Actions**, click **Gather Berries** ten times and buy a **Berry Field**. It starts producing automatically. The next field costs 11 berries. The button shows the current season’s daily yield per field.

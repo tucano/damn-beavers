@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { useProjectStore } from '@/store/useProjectStore';
@@ -33,11 +34,7 @@ export function Statistics() {
     const totalCapacity = lodges * LODGE_CAPACITY;
 
     return (
-        <section className="game-panel">
-            <div className="panel-heading">
-                <Settings2 size={19} aria-hidden="true" />
-                <h2>Statistics</h2>
-            </div>
+        <Panel panelId="statistics" title="Statistics" icon={Settings2}>
             <div>
                 <div className="stat-row">
                     <span className="text-muted text-sm">Population</span>
@@ -114,6 +111,6 @@ export function Statistics() {
                     </span>
                 </div>
             </div>
-        </section>
+        </Panel>
     );
 }

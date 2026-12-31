@@ -2,6 +2,10 @@
 
 See the [roadmap](../ROADMAP.md) for experiments and future work.
 
+## 0.2.2 — collapsible panels
+
+Each panel can be collapsed independently. Only Village Actions starts expanded. Reloading restores your choices, and Reset All restores the initial layout.
+
 ## 0.2.1 — project organization
 
 Grouped React components by feature, added component tests and consolidated the project guides under `docs/`.

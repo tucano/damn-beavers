@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { ScrollText } from 'lucide-react';
 import { useLogStore } from '@/store/useLogStore';
 import { getLogTypeColor } from '@/utils/logHelper';
@@ -6,12 +7,8 @@ export function ActivityLog() {
     const logs = useLogStore(state => state.logs);
 
     return (
-        <section className="game-panel flex flex-col">
-            <div className="panel-heading">
-                <ScrollText size={19} aria-hidden="true" />
-                <h2>Activity Log</h2>
-            </div>
-            <div className="flex-1 max-h-[28rem] space-y-2 overflow-y-auto rounded-lg bg-inset p-3 text-sm">
+        <Panel panelId="activity-log" title="Activity Log" icon={ScrollText}>
+            <div className="max-h-[28rem] space-y-2 overflow-y-auto rounded-lg bg-inset p-3 text-sm">
                 {logs.length === 0 ? (
                     <p className="text-muted italic">No activity yet...</p>
                 ) : (
@@ -25,6 +22,6 @@ export function ActivityLog() {
                     ))
                 )}
             </div>
-        </section>
+        </Panel>
     );
 }

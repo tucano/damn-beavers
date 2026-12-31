@@ -1,7 +1,12 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { render, screen, act } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import { useLogStore } from '@/store/useLogStore';
 import { ActivityLog } from './ActivityLog';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['activity-log'] });
+});
 
 it('replaces the empty message and lists the newest activity first', () => {
   useLogStore.getState().reset();

@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -42,11 +43,7 @@ export function JobBoard() {
     ] as const;
 
     return (
-        <section className="game-panel">
-            <div className="panel-heading">
-                <Briefcase size={19} aria-hidden="true" />
-                <h2>Job Board</h2>
-            </div>
+        <Panel panelId="job-board" title="Job Board" icon={Briefcase}>
             <div className="flex justify-between items-center mb-4 text-sm text-muted">
                 <span>Unemployed Beavers:</span>
                 <span className="text-ink font-bold">{unemployed}</span>
@@ -97,6 +94,6 @@ export function JobBoard() {
                     );
                 })}
             </div>
-        </section>
+        </Panel>
     );
 }

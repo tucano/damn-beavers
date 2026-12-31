@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
@@ -32,11 +33,7 @@ export function VillageActions() {
     const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
 
     return (
-        <section className="game-panel">
-            <div className="panel-heading">
-                <Pickaxe size={19} aria-hidden="true" />
-                <h2>Village Actions</h2>
-            </div>
+        <Panel panelId="village-actions" title="Village Actions" icon={Pickaxe}>
 
             <div className="grid gap-2.5">
                 <VillageActionButton
@@ -99,6 +96,6 @@ export function VillageActions() {
                     <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
                 </VillageActionButton>
             </div>
-        </section>
+        </Panel>
     );
 }

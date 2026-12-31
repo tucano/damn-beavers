@@ -1,3 +1,4 @@
+import { Panel } from '@/components/common/Panel/Panel';
 import { isJob, jobNames } from '@/types/beaver';
 import { formatPercent } from '@/utils/numberHelper';
 import { Users } from 'lucide-react';
@@ -8,11 +9,7 @@ export function BeaverList() {
     const { beavers } = useBeaverStore();
 
     return (
-        <section className="game-panel">
-            <div className="panel-heading">
-                <Users size={19} aria-hidden="true" />
-                <h2>Your Beavers</h2>
-            </div>
+        <Panel panelId="your-beavers" title="Your Beavers" icon={Users}>
             <div className="max-h-[25rem] space-y-2 overflow-y-auto">
                 {beavers.length === 0 ? (
                     <p className="text-muted text-sm italic">No beavers in your colony yet.</p>
@@ -46,6 +43,6 @@ export function BeaverList() {
                     ))
                 )}
             </div>
-        </section>
+        </Panel>
     );
 }

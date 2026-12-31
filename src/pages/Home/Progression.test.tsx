@@ -1,3 +1,4 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { beforeEach, expect, it } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useBeaverStore } from '@/store/useBeaverStore';
@@ -9,6 +10,10 @@ import { useProjectStore } from '@/store/useProjectStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import Home from './Home';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['job-board', 'statistics', 'riverbank-projects', 'your-beavers', 'welcome-back'] });
+});
 
 beforeEach(() => {
   useTimeStore.getState().reset();

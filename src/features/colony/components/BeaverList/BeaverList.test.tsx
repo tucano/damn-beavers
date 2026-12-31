@@ -1,7 +1,12 @@
+import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BeaverList } from './BeaverList';
 import { useBeaverStore } from '@/store/useBeaverStore';
+
+beforeEach(() => {
+  usePanelPreferences.setState({ overrides: ['your-beavers'] });
+});
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({

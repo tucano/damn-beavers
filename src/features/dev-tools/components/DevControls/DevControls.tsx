@@ -1,3 +1,5 @@
+import { resetPanelPreferences } from '@/store/panelPreferences';
+import { Panel } from '@/components/common/Panel/Panel';
 import { useProjectStore } from '@/store/useProjectStore';
 import { Settings2 } from 'lucide-react';
 import { useBerryStore } from '@/store/useBerryStore';
@@ -28,6 +30,7 @@ export function DevControls() {
 
     const resetColony = () => {
         if (!window.confirm('Erase this local colony, including all beavers, buildings, resources and logs? A new colony will start at 1× speed.')) return;
+        resetPanelPreferences();
         useBerryStore.getState().reset();
         useBeaverStore.getState().reset();
         useWoodStore.getState().reset();
@@ -48,91 +51,89 @@ export function DevControls() {
     };
 
     return (
-        <section className="game-panel space-y-4">
-            <div>
-                <div className="panel-heading">
-                    <Settings2 size={19} aria-hidden="true" />
-                    <h2>Dev Controls</h2>
+        <Panel panelId="dev-controls" title="Dev Controls" icon={Settings2}>
+            <div className="space-y-4">
+                <div>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            onClick={() => addBeavers(1)}
+                            aria-describedby="housing-bypass"
+                            className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
+                        >
+                            + Beaver
+                        </button>
+                        <button
+                            onClick={() => increaseBerries(1000)}
+                            className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
+                        >
+                            +1000 Berries
+                        </button>
+                        <button
+                            onClick={() => increaseWood(10)}
+                            className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
+                        >
+                            +10 Wood
+                        </button>
+                        <button
+                            onClick={toggleSpeed}
+                            className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg transition-all border ${timeMultiplier === 100
+                                ? 'bg-gold/10 text-gold border-gold/50 hover:bg-gold/20'
+                                : 'bg-raised hover:bg-line text-ink border-line'
+                                }`}
+                        >
+                            {timeMultiplier === 100 ? '1x Speed' : '100x Speed'}
+                        </button>
+                    </div>
+                    <p id="housing-bypass" className="mt-2 text-xs text-muted">
+                        + Beaver ignores housing capacity.
+                    </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        onClick={() => addBeavers(1)}
-                        aria-describedby="housing-bypass"
-                        className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
-                    >
-                        + Beaver
-                    </button>
-                    <button
-                        onClick={() => increaseBerries(1000)}
-                        className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
-                    >
-                        +1000 Berries
-                    </button>
-                    <button
-                        onClick={() => increaseWood(10)}
-                        className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
-                    >
-                        +10 Wood
-                    </button>
-                    <button
-                        onClick={toggleSpeed}
-                        className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg transition-all border ${timeMultiplier === 100
-                            ? 'bg-gold/10 text-gold border-gold/50 hover:bg-gold/20'
-                            : 'bg-raised hover:bg-line text-ink border-line'
-                            }`}
-                    >
-                        {timeMultiplier === 100 ? '1x Speed' : '100x Speed'}
-                    </button>
-                </div>
-                <p id="housing-bypass" className="mt-2 text-xs text-muted">
-                    + Beaver ignores housing capacity.
-                </p>
-            </div>
 
-            <fieldset className="border-t border-line pt-2">
-                <legend className="pr-2 text-xs font-bold uppercase tracking-widest text-muted">
-                    Local save resets
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                    <button
-                        onClick={resetCalendar}
-                        className="flex-auto py-2 px-3 rounded-lg border border-gold/60 text-sm font-semibold text-gold hover:bg-gold/10"
-                    >
-                        Reset Time
-                    </button>
-                    <button
-                        onClick={resetColony}
-                        className="flex-auto py-2 px-3 rounded-lg border border-danger/60 text-sm font-semibold text-danger bg-danger/10 hover:bg-danger/20"
-                    >
-                        Reset All
-                    </button>
-                </div>
-                <p className="mt-2 text-xs text-muted">
-                    Reset Time keeps the colony, speed and pause state. Reset All erases the colony.
-                </p>
-            </fieldset>
+                <fieldset className="border-t border-line pt-2">
+                    <legend className="pr-2 text-xs font-bold uppercase tracking-widest text-muted">
+                        Local save resets
+                    </legend>
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            onClick={resetCalendar}
+                            className="flex-auto py-2 px-3 rounded-lg border border-gold/60 text-sm font-semibold text-gold hover:bg-gold/10"
+                        >
+                            Reset Time
+                        </button>
+                        <button
+                            onClick={resetColony}
+                            className="flex-auto py-2 px-3 rounded-lg border border-danger/60 text-sm font-semibold text-danger bg-danger/10 hover:bg-danger/20"
+                        >
+                            Reset All
+                        </button>
+                    </div>
+                    <p className="mt-2 text-xs text-muted">
+                        Reset Time keeps the colony, speed and pause state. Reset All erases the colony.
+                    </p>
+                </fieldset>
 
-            <div>
-                <h3 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">Game Constants</h3>
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-muted">
-                        <thead className="bg-raised uppercase text-muted">
-                            <tr>
-                                <th className="px-3 py-2">Name</th>
-                                <th className="px-3 py-2">Value</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-line">
-                            {Object.entries(gameConstants).map(([key, value]) => (
-                                <tr key={key} className="hover:bg-inset">
-                                    <td className="px-3 py-1 tabular-nums">{key}</td>
-                                    <td className="px-3 py-1 tabular-nums text-muted">{value.toString()}</td>
+                <div>
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">Game Constants</h3>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs text-muted">
+                            <thead className="bg-raised uppercase text-muted">
+                                <tr>
+                                    <th className="px-3 py-2">Name</th>
+                                    <th className="px-3 py-2">Value</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody className="divide-y divide-line">
+                                {Object.entries(gameConstants).map(([key, value]) => (
+                                    <tr key={key} className="hover:bg-inset">
+                                        <td className="px-3 py-1 tabular-nums">{key}</td>
+                                        <td className="px-3 py-1 tabular-nums text-muted">{value.toString()}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </section>
+        </Panel>
     );
 }

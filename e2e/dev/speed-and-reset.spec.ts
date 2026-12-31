@@ -40,11 +40,17 @@ test('Reset All requires confirmation and restarts an empty colony at normal spe
   for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
+  await game.button(/^Collapse Village Actions$/).click();
   await reset(page, 'Reset All', false);
   await expect(page.getByTestId('beaver-count-header')).toHaveText('10');
   await reset(page, 'Reset All', true);
   await expect(page.getByTestId('beaver-count-header')).toHaveText('0');
   await expect(game.jobs).toHaveCount(0);
+  await expect(game.button(/^Gather Berries/)).toBeVisible();
+  await expect(game.button(/^Expand Dev Controls$/)).toBeVisible();
+  await expect(game.button(/^Expand Statistics$/)).toBeVisible();
+  await page.reload();
+  await game.button(/^Expand Dev Controls$/).click();
   await expect(game.button(/^100x Speed$/)).toBeVisible();
   await expect(game.button(/^Pause$/)).toBeVisible();
   await game.advanceDays(1);
