@@ -1,0 +1,17 @@
+import { test, expect } from '../fixtures/game.fixture';
+
+test('Gather Berries is visible and reachable without scrolling', async ({ game, page }, info) => {
+  await expect(page.getByRole('heading', { name: 'Village Actions' })).toBeVisible();
+  const gather = game.button(/Gather Berries/);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(gather).toBeInViewport({ ratio: 1 });
+    expect(await gather.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    }), `Gather Berries at ${width}px`).toBe(true);
+  }
+  await gather.click();
+  await expect(game.stat('berry')).toHaveText('1.00');
+  await info.attach('Village Actions', { body: await page.screenshot(), contentType: 'image/png' });
+});

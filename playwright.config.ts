@@ -1,19 +1,31 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://localhost:4173/damn-beavers/';
+const preview = 'http://localhost:4173/damn-beavers/';
+const dev = 'http://localhost:5173/damn-beavers/';
 
 export default defineConfig({
   testDir: './e2e',
+  workers: 4,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL,
     channel: 'chrome',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: baseURL,
-    reuseExistingServer: false,
-  },
+  projects: [
+    { name: 'production', use: { baseURL: preview }, testIgnore: '**/dev/**' },
+    { name: 'development', use: { baseURL: dev }, testIgnore: '**/journeys/**' },
+  ],
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+      url: preview,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npm run dev -- --port 5173 --strictPort',
+      url: dev,
+      reuseExistingServer: true,
+    },
+  ],
 });

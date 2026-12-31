@@ -1,6 +1,8 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { GAME_TICK_TIME, TICKS_PER_DAY } from '../../src/config/game';
 
+export const saveKey = 'damn-beavers:save:v1';
+
 type Colony = {
   berries?: number;
   fields?: number;
@@ -41,21 +43,24 @@ export const test = base.extend<{ game: ReturnType<typeof createGame>; colony: C
       cookies: [],
       origins: colony ? [{
         origin: new URL(baseURL!).origin,
-        localStorage: [{ name: 'damn-beavers:save:v1', value: snapshot(colony) }],
+        localStorage: [{ name: saveKey, value: snapshot(colony) }],
       }] : [],
     });
   },
-  game: async ({ page }, provide) => {
+  context: async ({ context }, provide) => {
     const errors: string[] = [];
-    page.on('pageerror', error => errors.push(error.message));
+    context.on('weberror', event => errors.push(event.error().message));
+    await provide(context);
+    expect(errors).toEqual([]);
+  },
+  game: async ({ page }, provide, info) => {
     await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
     await page.clock.pauseAt(new Date('2026-01-01T10:00:05Z'));
     await page.goto('./');
     const game = createGame(page);
     await expect(game.button(/Gather Berries/)).toBeVisible();
-    await expect(page.getByText('Dev Controls')).toHaveCount(0);
+    await expect(page.getByText('Dev Controls')).toHaveCount(info.project.name === 'development' ? 1 : 0);
     await provide(game);
-    expect(errors).toEqual([]);
   },
 });
 
