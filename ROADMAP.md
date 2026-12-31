@@ -14,6 +14,12 @@ See the [README](README.md) for playable rules and the [changelog](CHANGELOG.md)
 
 Keep live ticks and day jumps equivalent as the economy changes. Measure the first and second lodge before pricing new uses for wood.
 
+### First year with batch conversion
+
+Run `npm run test:e2e -- e2e/economy` to repeat the [production playtest](e2e/economy/progression.spec.ts). Start with ten gathers and one field. Buy at most one field per elapsed day until reaching 20 on day 26. Convert once and buy the first lodge on day 103. For repeatability, force arrivals six days apart and assign them immediately on days 109 and 115. Make no further purchases.
+
+On day 400 both workers had full health, 103.68 wood and 38,893.65 berries. Pause and reload preserved the balances. One batch replaced 50 single conversions. The two-day difference from the older run also reflects the old one-conversion-per-day rule. This is a scripted comparison, not a measure of how quickly players discover the controls.
+
 ### First-year playtest before batch conversion
 
 A fresh production build ran for 400 game days in isolated Chrome with a controlled browser clock and no Dev Controls. Ten immediate clicks bought the first field at day zero. The script bought at most one field per day up to 20, then converted at most once per day until the first lodge, assigned available workers daily through day 149 and made no further purchases.

@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.18 — first-year playtest
+
+Replay the first 400 days with one batch conversion and two controlled arrivals in production Chrome.
+
 ## 0.1.17 — deployment smoke tests
 
 Run four Chrome journeys against the freshly built bundle before publishing. Retain the report for seven days on failure.

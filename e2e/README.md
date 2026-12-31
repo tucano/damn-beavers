@@ -9,14 +9,15 @@ Install Google Chrome and run `npm ci` at the repository root. Leave port 4173 f
 | [Player journeys](journeys/) | 5 | — |
 | [Shared regressions](regression/) | 10 | 10 |
 | [Development controls](dev/) | — | 4 |
-| Total | 15 | 14 |
+| [Economy](economy/) | 1 | — |
+| Total | 16 | 14 |
 
 Run `npm run test:e2e -- --list` to see the individual cases without launching Chrome.
 
 | Command | Scope |
 | --- | --- |
 | `npm run test:e2e` | Both projects |
-| `npm run test:e2e -- --project=production` | Player journeys and shared regressions |
+| `npm run test:e2e -- --project=production` | Player journeys, economy and shared regressions |
 | `npm run test:e2e -- --project=development` | Dev Controls and shared regressions |
 | `npm run test:e2e -- e2e/regression/saves.spec.ts` | Tab ownership, damaged records, quota and storage permissions in both builds |
 | `npm run test:e2e:smoke` | J01, J02, J03 and J05 |

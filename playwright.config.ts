@@ -14,7 +14,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'production', use: { baseURL: preview }, testIgnore: '**/dev/**' },
-    { name: 'development', use: { baseURL: dev }, testIgnore: '**/journeys/**' },
+    { name: 'development', use: { baseURL: dev }, testIgnore: ['**/journeys/**', '**/economy/**'] },
   ],
   webServer: [
     {
