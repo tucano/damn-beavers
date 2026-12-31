@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Damn Beavers</title>
+  <g stroke="#112b22" stroke-width="4" stroke-linejoin="round">
+    <g fill="#cc712e">
+      <circle cx="13" cy="14" r="10"/>
+      <circle cx="51" cy="14" r="10"/>
+      <path d="M32 6C17 6 10 14 8 26 6 32 2 34 2 42 2 54 16 58 32 58S62 54 62 42C62 34 58 32 56 26 54 14 47 6 32 6Z"/>
+    </g>
+    <path d="M21 43H43V58Q43 62 39 62H25Q21 62 21 58Z" fill="#fff5ce"/>
+    <path d="M32 46V62"/>
+  </g>
+  <path fill="#ffda91" d="M32 33C16 26 7 34 9 44 11 54 27 52 32 45 37 52 53 54 55 44 57 34 48 26 32 33Z"/>
+  <g fill="#112b22">
+    <circle cx="19" cy="25" r="4"/>
+    <circle cx="45" cy="25" r="4"/>
+    <path d="M22 35C22 29 42 29 42 35 42 39 35 44 32 44S22 39 22 35Z"/>
+    <path d="M32 40Q26 49 19 44M32 40Q38 49 45 44" fill="none" stroke="#112b22" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

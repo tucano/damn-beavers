@@ -8,6 +8,8 @@ import { useTimeStore } from '@/store/useTimeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
 import { formatBalance, formatResource } from '@/utils/numberHelper';
 
+const logo = `${import.meta.env.BASE_URL}damn-beavers`;
+
 export function AppBar() {
     const { berries } = useBerryStore();
     const { beavers } = useBeaverStore();
@@ -22,10 +24,11 @@ export function AppBar() {
                 <div>
                     <h1>
                         <img
-                            src={`${import.meta.env.BASE_URL}damn-beavers-logo.png`}
+                            src={`${logo}-192.webp`}
+                            srcSet={`${logo}-192.webp 1x, ${logo}-384.webp 2x, ${logo}-576.webp 3x`}
                             alt="Damn Beavers"
-                            width={1942}
-                            height={809}
+                            width={192}
+                            height={80}
                             className="h-auto w-36 sm:w-44"
                         />
                     </h1>

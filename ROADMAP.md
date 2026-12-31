@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.7 separates development resets from routine controls and reuses the verified production build in CI. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
+Version 0.1.8 adds a beaver favicon and reduces header image downloads. Gameplay balance is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 
@@ -53,9 +53,11 @@ The next gameplay priority is making the first meaningful decision easier to rea
 - [x] Test cancellation, preserved and cleared state, birthdays and the housing bypass in [Vitest](src/components/ui/DevControls.test.tsx). Exercise confirmation and reload in [Chrome](verification/verify_job_board_and_speed.cjs).
 - [x] Update [development](DEV.md) and [deployment](INSTALL.md) instructions. Identify [historical notes](NOTES.md) and [reference mechanics](GAMEPLAY.md). Skip the duplicate predeploy build in [CI](.github/workflows/deploy.yml) while retaining the manual build hook.
 
-### Remaining maintenance
+### Version 0.1.8 — brand assets
 
-- [ ] **Brand assets.** Replace the Vite favicon and serve a smaller header logo (the source PNG is about 1.27 MB).
+- [x] Replace the Vite icon with a [beaver SVG](public/favicon.svg) and use the game name as the page title.
+- [x] Keep the [original transparent PNG](assets/damn-beavers-logo.png) outside the production build. Serve one WebP logo per display density (9.4, 22.9 or 37.8 kB instead of 1.27 MB) without changing the displayed header dimensions.
+- [x] Check [logo markup](src/pages/Home.test.tsx) and [browser asset loading](verification/verify_brand.cjs) on development and production URLs at 1×, 2× and 3×.
 
 ### First-year playtest
 

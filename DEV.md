@@ -44,6 +44,19 @@ Start the dev server and the [production preview](INSTALL.md) in separate termin
 node verification/verify_job_board_and_speed.cjs http://localhost:5173/damn-beavers/
 node verification/verify_colony.cjs http://localhost:4173/damn-beavers/
 node verification/verify_saves.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
+node verification/verify_brand.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
 ```
 
-The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The browser scripts run separately from Vitest.
+The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The fourth checks the favicon, page title, logo dimensions and density-specific downloads. The browser scripts run separately from Vitest.
+
+## Header graphics
+
+The [source PNG](assets/damn-beavers-logo.png) is used by the README. Keep it outside `public/` so Vite ships only the optimized variants and [SVG favicon](public/favicon.svg). If the artwork changes, regenerate the transparent WebP files from the repository root with the `cwebp` encoder.
+
+```bash
+for width in 192 384 576; do
+  cwebp -quiet -q 90 -m 6 -sharp_yuv -resize "$width" 0 assets/damn-beavers-logo.png -o "public/damn-beavers-$width.webp"
+done
+```
+
+[AppBar](src/components/ui/AppBar.tsx) displays the logo at 144 or 176 CSS pixels wide. Check the icon at 16 and 32 pixels on both light and dark backgrounds.

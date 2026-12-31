@@ -28,7 +28,22 @@ describe('Home Component', () => {
     it('renders the logo as the main heading', () => {
         render(<Home />);
         const heading = screen.getByRole('heading', { level: 1, name: 'Damn Beavers' });
-        expect(heading.querySelector('img')).toHaveAttribute('src', `${import.meta.env.BASE_URL}damn-beavers-logo.png`);
+        const image = screen.getByRole('img', { name: 'Damn Beavers' });
+        expect(heading).toContainElement(image);
+        expect(image).toHaveAttribute('src', `${import.meta.env.BASE_URL}damn-beavers-192.webp`);
+        expect(image).toHaveAttribute('width', '192');
+        expect(image).toHaveAttribute('height', '80');
+    });
+
+    it('offers WebP logos at all three display densities under the Vite base path', () => {
+        render(<Home />);
+        const image = screen.getByRole('img', { name: 'Damn Beavers' });
+        const base = import.meta.env.BASE_URL;
+        expect(image.getAttribute('srcset')?.split(', ')).toEqual([
+            `${base}damn-beavers-192.webp 1x`,
+            `${base}damn-beavers-384.webp 2x`,
+            `${base}damn-beavers-576.webp 3x`,
+        ]);
     });
 
     it('renders the TreePine icon', () => {
