@@ -1,72 +1,43 @@
-# Damn Beavers Roadmap
+# Damn Beavers roadmap
 
-This document outlines the development plan for "Damn Beavers," an incremental game inspired by "Kittens Game." The roadmap is divided into four main phases, each focusing on a specific set of features and mechanics.
+The Wood Era is playable. The next milestone is a reliable first year for a new colony. See the [README](README.md) for the current rules and development commands.
 
-## Phase 1: The Wood Era (MVP)
+## 1. Wood Era — playable today
 
-This phase focuses on establishing the core gameplay mechanics, including resource management, population growth, and the main game loop. The goal is to create a playable MVP with a clear and intuitive UI.
+- [x] Gather berries, grow seasonal crops and convert berries into wood.
+- [x] Build lodges, attract beavers and assign Wood Gnawers.
+- [x] Simulate food consumption, starvation, aging and four seasons.
+- [x] Show colony statistics, individual beavers, jobs, village actions and an activity log.
+- [x] Save locally, restore on reload and pause the clock.
 
-### Core Mechanics
+## 2. Next milestone — a reliable first year
 
-- **Game State**: Define the initial game state, including resources (Wood, Mud, Berries (blackberries)), buildings (Lodge), and beavers.
-- **Game Loop**: Implement the main game loop for resource generation and consumption (1 tick/second).
-- **Beaver Jobs**: Allow players to assign beavers to different jobs (Gatherers, Hunters).
+### Make time advancement consistent
 
-### UI Components
+- [ ] Add a regression test comparing ten individual ticks with `increaseDays(1)`. Start in winter with six fields, one healthy beaver, zero berries and no lodges. Load the beaver store before the field store as in the app.
+- [ ] Process production and consumption in a defined order for each tick. The two stores currently process the entire interval independently. In the case above, ten ticks leave 97.5 health and 1.80 berries, while the jump leaves 75 health and 9.45 berries.
+- [ ] Check that both paths agree on food, health, age, wood and arrivals across a season change and a year boundary. Control randomness in the tests. The UI currently advances one tick at a time. Resolve this before adding offline progress.
 
-- **Resource Display**: Create a component to display the current amount, maximum, and rate of each resource.
-- **Job Management**: Develop a UI for assigning and unassigning beavers to jobs.
-- **Building Construction**: Implement a section for constructing new buildings.
+### Protect the playable build
 
-### Game Structure
+- [ ] Add `npm test -- --run` to [CI](.github/workflows/deploy.yml) before deployment. Address React `act(...)` warnings in the Village Actions tests with the committed dependencies.
+- [ ] Automate a browser check for gathering, building, assigning workers, pausing and reloading. Verify that production builds hide Dev Controls.
+- [ ] Test loading older saves, including the days-to-ticks migration and existing beaver ages.
 
-- **Three-Column Layout**: Structure the game into three columns: Stats, Actions, and Log, to provide a clear and organized dashboard.
+### Help players survive winter
 
-## Phase 2: The Engineering Era
+- [ ] Display berry production, consumption and net change per day. Warn players when reserves are falling.
+- [ ] Play through a year without Dev Controls. Record time to first field, lodge and worker, then tune costs and seasonal rates.
+- [ ] Decide what mud builds and how players collect it before adding a second job.
 
-This phase introduces the technology tree and science mechanics, adding depth and complexity to the gameplay. It also includes random events and narrative milestones to keep the experience engaging.
+## 3. Engineering Era — planned
 
-### Core Mechanics
+- [ ] Introduce storage limits, upgrades, Science and a research tree.
+- [ ] Prototype seasonal events such as Spring Flood and Dry Season with visible effects and durations.
+- [ ] Connect narrative milestones to construction and research unlocks.
 
-- **Science and Research**: Introduce Science as a new resource and implement a research system to unlock new technologies.
-- **Technology Tree**: Design and implement a technology tree with multiple branches (e.g., Engineering, Agriculture).
-- **Storage Caps**: Add storage caps for resources to create new challenges and encourage strategic planning.
+## 4. Industrial Era — longer-term ideas
 
-### Dynamic Gameplay
-
-- **Random Events**: Introduce random events (e.g., Spring Flood, Dry Season) to add unpredictability.
-- **Narrative Milestones**: Implement narrative milestones that trigger based on specific achievements (e.g., "The Great Collapse").
-
-## Phase 3: The Industrial Era
-
-This phase focuses on automation and trade, allowing players to scale their empire and engage with a wider world. It also introduces a "Prestige" system to enhance replayability.
-
-### Core Mechanics
-
-- **Automation**: Introduce Hydro Power as a new resource and create buildings for automated production (e.g., Dams, Sawmills).
-- **Trade System**: Implement a trade system with neighboring civilizations (e.g., The Otter Syndicate, The Squirrel Cartel).
-- **Prestige System**: Add a "Prestige" system to unlock permanent bonuses and enhance replayability.
-
-### UI Components
-
-- **Trade UI**: Design a UI for managing trade routes and resources.
-- **Automation Dashboard**: Create a dashboard to monitor and manage automated production.
-
-## Phase 4: Polishing and Balancing
-
-In the final phase, the focus will be on refining the UI/UX, balancing the game mechanics, and implementing a persistence layer to save and load the game state.
-
-### UI/UX Refinements
-
-- **Visual Indicators**: Add visual indicators for events, alerts, and milestones.
-- **Improved Aesthetics**: Enhance the overall aesthetic of the game with improved styling and animations.
-- **Tooltips and Guides**: Implement tooltips and guides to help new players understand the game mechanics.
-
-### Game Balancing
-
-- **Adjust Costs and Rates**: Fine-tune the costs, production rates, and event probabilities based on playtesting.
-- **Player Feedback**: Gather and incorporate player feedback to improve the overall game experience.
-
-### Persistence
-
-- **Save and Load**: Implement a persistence layer to save and load the game state, allowing players to continue their progress.
+- [ ] Build dams and turbines for Hydro Power and use it to automate sawmills.
+- [ ] Explore river trade with neighboring colonies and a dashboard for production and trade routes.
+- [ ] Evaluate environmental consequences and prestige bonuses once the economy supports repeat play.

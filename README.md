@@ -1,149 +1,54 @@
 # 🦫 Damn Beavers
 
-An immersive, dark incremental game built with React, Vite, TypeScript, and Zustand. Manage a colony of beavers, engineer massive dams, and transition from a primitive wood-gnawing society to a high-tech hydraulic civilization.
+Damn Beavers is an incremental colony game inspired by [Kittens Game](https://kittensgame.com/web/). Grow enough food to survive winter, build lodges and put your beavers to work.
 
-## 🚀 Live Demo
+[Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md)
 
-[https://tucano.github.io/damn-beavers/](https://tucano.github.io/damn-beavers/)
+## Your first colony
 
-## 🌟 Vision
+1. Click **Gather Berries** ten times and buy your first **Berry Field**. Fields produce berries automatically. Each new field costs more than the last.
+2. Expand your fields before spending food on wood. **Gnaw Wood** trades 100 berries for 1 wood.
+3. Spend 50 wood on the first **Lodge**. Each lodge adds two places. New beavers arrive randomly while space is available.
+4. Assign a **Wood Gnawer** on the Job Board to produce 0.18 wood per game day. Every beaver eats 8.5 berries per day, including unemployed beavers. Hunger damages health and can kill a beaver.
 
-Damn Beavers is a resource management simulator inspired by "Kittens Game". It explores the themes of exponential growth and ecological balance. What starts as a simple clicker evolves into a complex web of industrial automation and planetary-scale environmental manipulation.
+**Winter tip** — A field produces 1.575 berries per day in winter, 9.45 in spring and 6.3 in summer and autumn. A full first lodge needs 17 berries per day. Eleven fields cover that demand in winter. Keep some berries in reserve for the next tick.
 
-## 🏗️ Core Gameplay
+The game saves automatically in browser local storage. Reloading restores the colony and pause state. Local development and GitHub Pages have separate saves. Time does not advance while the page is closed.
 
-*   **Harvest**: Collect Wood, Mud, and Berries (blackberries).
-*   **Populate**: Build Lodges to attract more beavers.
-*   **Assign**: Distribute your workforce (Gatherers, Hunters, Engineers).
-*   **Research**: Spend Science to unlock advanced technologies.
-*   **Automate**: Build Dams and Sawmills to generate Hydro Power.
+Mud is tracked and available through development controls. It has no player-facing production or use yet. Research, dams, power and trade are [future plans](ROADMAP.md).
 
-## 🛠️ Tech Stack
+## Run locally
 
-*   **Framework**: React + Vite
-*   **Language**: TypeScript (Strict Mode)
-*   **State Management**: Zustand (with Persistence)
-*   **Styling**: Tailwind CSS
-*   **Icons**: Lucide React
-
-## ⚡ Game Events
-
-To keep the gameplay dynamic, Damn Beavers features a variety of events that can trigger based on probability or specific milestones.
-
-### Random Events (The "Luck" Factor)
-
-*   **Spring Flood**: Increases water pressure and energy generation for 5 minutes, but carries a 5% chance of damaging a Simple Dam.
-*   **Dry Season**: River levels drop. Berries (blackberries) production from fishing is halved, and Hydro Power efficiency decreases.
-*   **Wandering Kit**: A lone beaver arrives at your colony. If you have space in a Lodge, they join for free; otherwise, they leave a small gift of "Wild Berries" (Berries (blackberries)).
-*   **Termite Infestation**: A temporary debuff that slowly consumes 1% of your Wood reserves every tick for 30 seconds.
-
-### Narrative Milestones (The "Lore")
-
-*   **The Great Collapse**: Occurs when you build your first Massive Dam. Unlocks the "Safety Engineering" research branch.
-*   **The First Spark**: Triggered upon generating 100 Hydro Power. A message appears: "The water hums with a new kind of power. We are no longer just builders; we are masters of lightning."
-*   **Timber Shortage**: If the forest is over-harvested, a "Conservationist Beaver" appears, offering a choice: slow down production for a permanent efficiency bonus, or push forward and risk a permanent decrease in forest regrowth.
-
-## 🔬 Late-Game Mechanics
-
-As your empire grows, the scale of management shifts:
-
-*   **The Turbine Grid**: Link multiple dams to create a power grid. Energy becomes a resource required to run "Deep-Gnaw Excavators."
-*   **Logistics & Trade**: Build "River Barges" to trade excess Fur and Fish with neighboring animal civilizations (The Otter Syndicate, The Squirrel Cartel).
-*   **Environmental Impact**: Monitor the "Planetary Humidity" index. High levels unlock "Rain Seeders," while low levels lead to "Desertification" risks.
-
-## 📂 Directory Structure
-
-The `src` directory is organized to maintain a clean and scalable codebase. Each directory has a specific role, ensuring a logical separation of concerns.
-
-```
-src/
-├── assets/         # Static assets like images, fonts, and SVGs.
-├── components/     # Reusable UI components (e.g., buttons, cards).
-│   └── ui/         # Generic, low-level UI elements.
-├── hooks/          # Custom React hooks for shared logic.
-├── pages/          # Top-level page components (e.g., Home, Settings).
-├── services/       # Business logic and API interactions.
-├── store/          # Zustand state management stores.
-├── types/          # TypeScript type definitions and interfaces.
-└── utils/          # Utility functions and helpers.
-```
-
-### Directory Roles
-
-*   **`assets`**: Stores all static files that are part of the application's visual identity.
-*   **`components`**: Contains reusable React components.
-    *   **`ui`**: A sub-directory for small, generic UI components that can be used across the application, such as buttons, inputs, and modals.
-*   **`hooks`**: Home to custom React hooks that encapsulate and reuse stateful logic.
-*   **`pages`**: Each file in this directory represents a major view or page in the application.
-*   **`services`**: Handles external interactions, such as fetching data from an API or managing complex business logic.
-*   **`store`**: Contains all Zustand store definitions, which manage the application's global state.
-*   **`types`**: Centralizes all shared TypeScript types and interfaces to ensure type safety and consistency.
-*   **`utils`**: A collection of miscellaneous helper functions that don't fit into other categories.
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-*   Node.js (v18+)
-*   npm or yarn
-
-### Installation
-
-Clone the repository:
+Use npm and Node.js `^20.19.0 || ^22.12.0 || >=24.0.0`. The deployment workflow uses Node 20.
 
 ```bash
 git clone https://github.com/tucano/damn-beavers.git
 cd damn-beavers
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
+npm ci
 npm run dev
 ```
 
-## 📊 Technical Architecture
+Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use the port printed by Vite. Keep the `/damn-beavers/` base path. **Dev Controls** are available in development only. They affect the local save.
 
-### Game Loop
+## Check a change
 
-The engine runs on a `setInterval` (1 tick/second) that handles:
+| Command | Purpose |
+| --- | --- |
+| `npm test -- --run` | Run Vitest once with jsdom and Testing Library |
+| `npm test` | Watch tests during development |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Type-check and build the production bundle in `dist/` |
+| `npm run preview` | Serve the built bundle locally |
 
-*   **Resource Generation**: `sum(Job * Rate) * Bonuses`
-*   **Consumption**: `Population * Berries (blackberries)_Per_Beaver`
-*   **Event Triggering**: A probability check (e.g., 0.1% per tick) to launch a Random Event.
+For a quick browser check, buy a field, watch berries accumulate, pause and reload. Confirm that the field, balance and pause state survive. Resume and check that production restarts.
 
-### State Schema
+[GitHub Actions](.github/workflows/deploy.yml) runs lint and build for pull requests targeting `main` and pushes to `main`. Pushes to `main` also deploy to `gh-pages`. Run Vitest locally until it is part of CI.
 
-Managed via Zustand for high performance and easy persistence:
+## Where the game runs
 
-```typescript
-interface BeaverState {
-  resources: { [key: string]: { amount: number; max: number; rate: number } };
-  buildings: { [key: string]: number };
-  beavers: { total: number; jobs: { [key: string]: number } };
-  unlocks: string[];
-  activeEvents: string[]; // Track current buffs/debuffs
-}
-```
-
-## 🗺️ Roadmap
-
-*   **Phase 1 (The Wood Era)**: MVP with basic clicking and population growth.
-*   **Phase 2 (The Engineering Era)**: Tech tree, Science, and storage caps.
-*   **Phase 3 (The Industrial Era)**: Hydro Power, automated production, and trade.
-
-## 🎨 UI Design
-
-*   **Theme**: Dark Mode (#1a1a1a)
-*   **Primary Colors**: Wood Brown (#8B4513) & Water Blue (#0077BE)
-*   **Layout**: Three-column dashboard (Stats | Actions | Log)
-
----
+- [Home](src/pages/Home.tsx) assembles the React dashboard from [UI components](src/components/ui) styled with Tailwind CSS and Lucide icons.
+- [useGameTime](src/hooks/useGameTime.ts) advances the [clock](src/store/useTimeStore.ts) every 100 ms at normal speed. Ten ticks make one day. Four 100-day seasons make a year, starting in winter.
+- [Zustand stores](src/store) persist state separately. The [beaver](src/store/useBeaverStore.ts) and [field](src/store/useBerryFieldStore.ts) stores subscribe to tick changes for consumption, jobs, arrivals and harvests.
+- [Game constants](src/config/game.ts) define timing, rates and building costs. [Calendar helpers](src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
 
 Created with the help of Gemini - Built for the Beaver Empire.
