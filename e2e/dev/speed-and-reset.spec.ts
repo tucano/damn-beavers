@@ -1,0 +1,83 @@
+import type { Page } from '@playwright/test';
+import { test, expect, saveKey } from '../fixtures/game.fixture';
+
+async function reset(page: Page, name: 'Reset All' | 'Reset Time', accept: boolean) {
+  let prompted = false;
+  page.once('dialog', async dialog => {
+    prompted = dialog.type() === 'confirm';
+    if (accept) await dialog.accept();
+    else await dialog.dismiss();
+  });
+  await page.getByRole('button', { name, exact: true }).click();
+  expect(prompted, name + ' needs confirmation').toBe(true);
+}
+
+test('100x speed advances about 100 days per real second in foreground Chrome', async ({ page }) => {
+  await page.goto('./');
+  await page.getByTitle('Pause').click();
+  await page.getByRole('button', { name: '100x Speed' }).click();
+  // Measure inside Chrome so the test runner's scheduling does not affect the interval.
+  const calendar = page.getByRole('banner').getByText(/^Year /);
+  const result = await calendar.evaluate(async label => {
+    const start = label.textContent!;
+    const t = performance.now();
+    document.querySelector<HTMLButtonElement>('[title="Resume"]')!.click();
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    document.querySelector<HTMLButtonElement>('[title="Pause"]')!.click();
+    return { start, end: label.textContent!, ms: performance.now() - t };
+  });
+  function day(label: string) {
+    const [, year, season, date] = label.match(/Year (\d+) - (\w+) - Day (\d+)/)!;
+    return (Number(year) - 1) * 400 + ['Winter', 'Spring', 'Summer', 'Autumn'].indexOf(season) * 100 + Number(date);
+  }
+  expect(Math.abs(day(result.end) - day(result.start) - result.ms / 10)).toBeLessThan(6);
+});
+
+test('Reset All requires confirmation and restarts an empty colony at normal speed', async ({ game, page }) => {
+  await game.button(/^Pause$/).click();
+  await game.button(/^100x Speed$/).click();
+  for (let i = 0; i < 10; i++) await game.button(/^\+ Beaver$/).click();
+  for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
+  await game.button(/Lodge/).click();
+  await expect(game.jobs).toBeVisible();
+  await reset(page, 'Reset All', false);
+  await expect(page.getByTestId('beaver-count-header')).toHaveText('10');
+  await reset(page, 'Reset All', true);
+  await expect(page.getByTestId('beaver-count-header')).toHaveText('0');
+  await expect(game.jobs).toHaveCount(0);
+  await expect(game.button(/^100x Speed$/)).toBeVisible();
+  await expect(game.button(/^Pause$/)).toBeVisible();
+  await game.advanceDays(1);
+  await expect(page.getByText('Year 1 - Winter - Day 2', { exact: true })).toBeVisible();
+});
+
+test('Reset Time keeps jobs, speed and pause through reload and rewinds birthdays', async ({ game, page }) => {
+  await game.button(/^100x Speed$/).click();
+  await page.clock.runFor(1100);
+  await game.button(/^Pause$/).click();
+  const calendar = page.getByRole('banner').getByText(/^Year /);
+  await expect(calendar).toContainText('Spring');
+  const before = await calendar.innerText();
+  await game.button(/^\+ Beaver$/).click();
+  for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
+  await expect(game.jobs).toHaveCount(0);
+  await game.button(/Lodge/).click();
+  await game.button(/^Assign 1 Wood Gnawer$/).click();
+  await game.button(/^\+1000 Berries$/).click();
+  await reset(page, 'Reset Time', false);
+  await expect(calendar).toHaveText(before);
+  await reset(page, 'Reset Time', true);
+  await page.reload();
+  await expect(game.button(/^Resume$/)).toBeVisible();
+  await expect(calendar).toHaveText('Year 1 - Winter - Day 1');
+  await expect(page.getByTestId('berry-count-header')).toHaveText('1000.00');
+  await expect(game.button(/^Unassign 1 Wood Gnawer$/)).toBeEnabled();
+  const birthday = await page.evaluate(key => {
+    const snapshot = JSON.parse(localStorage.getItem(key)!);
+    return JSON.parse(snapshot['beaver-storage']).state.beavers[0].birthday;
+  }, saveKey);
+  expect(birthday).toBe(0);
+  await game.button(/^1x Speed$/).click();
+  await game.advanceDays(1);
+  await expect(calendar).toHaveText('Year 1 - Winter - Day 1');
+});

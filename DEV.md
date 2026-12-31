@@ -28,31 +28,15 @@ npm run build
 
 Use `npm test` for watch mode. Keep balance values in [game config](src/config/game.ts). One day is ten ticks. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](src/store/simulation.test.ts).
 
-### Player journeys
-
-Run `npm run test:e2e` with Google Chrome installed and port 4173 free. See the [Playwright guide](e2e/README.md) for focused runs and failure reports.
-
 ### Browser regression checks
 
-The scripts below use Google Chrome and `playwright-core`. Each creates an isolated browser context. To run them without changing project dependencies, install the browser driver in a temporary directory in a POSIX shell.
+Run `npm run test:e2e` with Google Chrome installed and port 4173 free. Playwright builds the production preview and starts or reuses the development server on port 5173. Each test uses isolated browser storage.
 
-```bash
-driver_dir=$(mktemp -d)
-npm install --prefix "$driver_dir" --no-save playwright-core
-export NODE_PATH="$driver_dir/node_modules"
-```
+- [Player journeys](docs/journeys/README.md) exercise the production build.
+- [Shared regression tests](e2e/regression) check the colony, saves, seasonal hunger, branding and action visibility in both builds.
+- [Development tests](e2e/dev) cover keyboard access, the Job Board layout, the accelerated clock and both resets.
 
-Start the dev server and the [production preview](INSTALL.md) in separate terminals. Adjust the URLs if Vite chose different ports.
-
-```bash
-node verification/verify_job_board_and_speed.cjs http://localhost:5173/damn-beavers/
-node verification/verify_colony.cjs http://localhost:4173/damn-beavers/
-node verification/verify_saves.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
-node verification/verify_brand.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
-node verification/verify_hunger.cjs http://localhost:5173/damn-beavers/ http://localhost:4173/damn-beavers/
-```
-
-The first script tests keyboard access, layout, both resets and the accelerated clock. The second runs a production colony through construction, assignment and reload. The third checks tab ownership, damaged records, denied storage and quota exhaustion. The fourth checks the favicon, page title, logo dimensions and density-specific downloads. The fifth checks winter rations, gradual spring recovery, pause, reload and the health cap. The browser scripts run separately from Vitest.
+See the [Playwright guide](e2e/README.md) for focused runs, screenshots and failure reports.
 
 ## Header graphics
 

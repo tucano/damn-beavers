@@ -78,7 +78,9 @@ Open [localhost:5173/damn-beavers/](http://localhost:5173/damn-beavers/) or use 
 | Command | Purpose |
 | --- | --- |
 | `npm test -- --run` | Run Vitest once with jsdom and Testing Library |
-| `npm run test:e2e` | Run five [player journeys](docs/journeys/README.md) in Google Chrome ([setup](e2e/README.md)) |
+| `npm run test:e2e` | Run five [player journeys](docs/journeys/README.md) and browser regression tests in Google Chrome ([setup and project selection](e2e/README.md)) |
+| `npm run test:e2e:smoke` | Run four short production journeys |
+| `npm run test:e2e:report` | Open the latest Playwright HTML report |
 | `npm test` | Watch tests during development |
 | `npm run coverage` | Run Vitest with V8 coverage. Each project-wide metric (statements, branches, functions and lines) must reach 90%. View the terminal summary, open `coverage/index.html` or use `coverage/lcov.info`. |
 | `npm run lint` | Run ESLint |
