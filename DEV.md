@@ -28,6 +28,10 @@ npm run build
 
 Use `npm test` for watch mode. Keep balance values in [game config](src/config/game.ts). One day is ten ticks. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](src/store/simulation.test.ts).
 
+### Player journeys
+
+Run `npm run test:e2e` with Google Chrome installed and port 4173 free. See the [Playwright guide](e2e/README.md) for focused runs and failure reports.
+
 ### Browser regression checks
 
 The scripts below use Google Chrome and `playwright-core`. Each creates an isolated browser context. To run them without changing project dependencies, install the browser driver in a temporary directory in a POSIX shell.

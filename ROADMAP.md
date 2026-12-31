@@ -1,6 +1,6 @@
 # Damn Beavers roadmap
 
-Version 0.1.12 restores health gradually on full rations. Partial rations still cause proportional damage. See the [README](README.md) for the current rules and development commands.
+Version 0.1.13 adds [five player journeys](docs/journeys/README.md) and [Playwright tests](e2e/README.md) against the production build. Gameplay is unchanged. See the [README](README.md) for the current rules and development commands.
 
 ## 1. Wood Era — playable today
 

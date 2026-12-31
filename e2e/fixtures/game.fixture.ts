@@ -1,0 +1,62 @@
+import { expect, test as base, type Page } from '@playwright/test';
+import { GAME_TICK_TIME, TICKS_PER_DAY } from '../../src/config/game';
+
+type Colony = {
+  berries?: number;
+  fields?: number;
+  lodges?: number;
+  residents?: string[];
+};
+
+function snapshot({ berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
+  const record = (state: object) => JSON.stringify({ state, version: 0 });
+  return JSON.stringify({
+    'berry-storage': record({ berries }),
+    'berry-field-storage': record({ berryFields: fields }),
+    'lodge-storage': record({ lodges }),
+    'beaver-storage': record({
+      beavers: residents.map(name => ({ name, health: 100, age: 0, birthday: 0 })),
+    }),
+  });
+}
+
+function createGame(page: Page) {
+  const button = (name: RegExp) => page.getByRole('button', { name });
+  return {
+    button,
+    stat: (resource: string) => page.getByTestId(resource + '-count-stats'),
+    jobs: page.getByRole('heading', { name: 'Job Board' }),
+    async gather(count: number) {
+      for (let i = 0; i < count; i++) await button(/Gather Berries/).click();
+    },
+    advanceDays: (days: number) => page.clock.runFor(days * TICKS_PER_DAY * GAME_TICK_TIME),
+  };
+}
+
+export const test = base.extend<{ game: ReturnType<typeof createGame>; colony: Colony | undefined }>({
+  colony: [undefined, { option: true }],
+  // Seed the context once so a reload always reads the game's own save.
+  storageState: async ({ baseURL, colony }, provide) => {
+    await provide({
+      cookies: [],
+      origins: colony ? [{
+        origin: new URL(baseURL!).origin,
+        localStorage: [{ name: 'damn-beavers:save:v1', value: snapshot(colony) }],
+      }] : [],
+    });
+  },
+  game: async ({ page }, provide) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+    await page.clock.pauseAt(new Date('2026-01-01T10:00:05Z'));
+    await page.goto('./');
+    const game = createGame(page);
+    await expect(game.button(/Gather Berries/)).toBeVisible();
+    await expect(page.getByText('Dev Controls')).toHaveCount(0);
+    await provide(game);
+    expect(errors).toEqual([]);
+  },
+});
+
+export { expect };
