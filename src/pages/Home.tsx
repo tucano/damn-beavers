@@ -1,3 +1,5 @@
+import { useTimeStore } from '@/store/useTimeStore';
+import { OfflineReturn } from '@/components/ui/OfflineReturn';
 import { RiverProjects } from '@/components/ui/RiverProjects';
 import { AppBar } from '@/components/ui/AppBar';
 import { ActivityLog } from '@/components/ui/ActivityLog';
@@ -10,6 +12,11 @@ import { useGameTime } from '@/hooks/useGameTime';
 import { useLodgeStore } from '@/store/useLodgeStore';
 
 function Home() {
+  const away = useTimeStore(state => state.offlineDays > 0);
+  return away ? <OfflineReturn /> : <Dashboard />;
+}
+
+function Dashboard() {
   useGameTime();
   const hasLodge = useLodgeStore(state => state.lodges > 0);
 

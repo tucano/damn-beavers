@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useTimeStore } from './useTimeStore';
+import { elapsedDays, useTimeStore } from './useTimeStore';
 import { act } from '@testing-library/react';
 import { TICKS_PER_DAY } from '@/config/game';
 
@@ -66,5 +66,30 @@ describe('useTimeStore', () => {
         expect(useTimeStore.getState().days).toBe(0);
         expect(useTimeStore.getState().ticks).toBe(0);
         expect(useTimeStore.getState().isPaused).toBe(false);
+    });
+});
+
+describe('offline time', () => {
+    it('ignores legacy, invalid, future and brief timestamps and caps whole days', () => {
+        const now = 1_000_000;
+        for (const value of [undefined, null, NaN, 0, '123', now + 1, now - 9999]) {
+            expect(elapsedDays(value, now)).toBe(0);
+        }
+        expect(elapsedDays(now - 10999, now)).toBe(10);
+        expect(elapsedDays(1, now)).toBe(400);
+    });
+
+    it('applies elapsed time only once and respects pause and skip', () => {
+        const { resolveAbsence, reset } = useTimeStore.getState();
+        reset();
+        useTimeStore.setState({ offlineDays: 11 });
+        resolveAbsence(true);
+        resolveAbsence(true);
+        expect(useTimeStore.getState().ticks).toBe(110);
+        useTimeStore.setState({ offlineDays: 11 });
+        resolveAbsence(false);
+        useTimeStore.setState({ offlineDays: 11, isPaused: true });
+        resolveAbsence(true);
+        expect(useTimeStore.getState()).toMatchObject({ ticks: 110, offlineDays: 0 });
     });
 });

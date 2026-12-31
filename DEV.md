@@ -38,6 +38,10 @@ Run `npm run test:e2e` with Google Chrome installed and port 4173 free. Playwrig
 
 See the [Playwright guide](e2e/README.md) for focused runs, screenshots and failure reports.
 
+## Offline simulation benchmark
+
+Run `npx vitest bench --run src/store/simulation.bench.ts`. On the development machine a well-fed colony of 4 took 0.48 ms on average for 400 days. With 100 residents the same jump took 3.38 ms and 4,000 days took 34.13 ms. These timings cover simulation only. The one-year limit bounds the work and spans every season.
+
 ## Header graphics
 
 The [source PNG](assets/damn-beavers-logo.png) is used by the README. Keep it outside `public/` so Vite ships only the optimized variants and [SVG favicon](public/favicon.svg). If the artwork changes, regenerate the transparent WebP files from the repository root with the `cwebp` encoder.

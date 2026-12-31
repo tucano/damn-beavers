@@ -18,6 +18,8 @@ export const DAYS_IN_YEAR = WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS + AUTUMN_DAY
 
 // Game tick time
 // 10 ticks per day means 100ms per tick
+export const OFFLINE_MIN_DAYS = 10;
+export const OFFLINE_MAX_DAYS = DAYS_IN_YEAR;
 export const GAME_TICK_TIME = 1000 / TICKS_PER_DAY;
 
 // Buildings & Production

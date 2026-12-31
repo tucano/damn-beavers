@@ -64,7 +64,7 @@ The reference gives wood several competing uses early. Matching isolated numbers
 - [ ] **Wood economy.** Evaluate the reserve duration and first lodge price separately.
 - [ ] **Arrivals during shortages.** Evaluate whether hungry colonies should keep attracting replacements. Arrivals currently depend on free housing regardless of food supply.
 - [ ] **Winter preparation.** Compare protecting fields with planting more of them before winter.
-- [ ] **Offline progress.** Benchmark long jumps before choosing a limit. The current loop visits every beaver on every tick. Compare bounded catch-up with the reference’s [elapsed-time handling](https://kittensgame.com/web/js/time.js) and verify that pausing never accrues time.
+- [x] **Offline progress.** Offer up to one year of catch-up on return. Paused colonies stay paused.
 
 ## 3. Engineering Era — planned
 

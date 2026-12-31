@@ -54,7 +54,7 @@ For example, five winter fields produce 15.75 berries per day. With two beavers 
 
 **Pause** stops the clock. Gathering, purchases and job changes still work. The game saves the colony as a single snapshot in browser local storage about once a second when changes are pending and flushes pending changes when you hide or leave the page. Reloading restores the colony and pause state.
 
-**One tab controls the colony at a time.** Close the active tab and click **Try again** in another tab to load the latest save. This requires a browser with Web Locks on HTTPS or localhost. Local development and GitHub Pages have separate saves. Background tabs can run slowly. There is no catch-up for time spent away.
+**One tab controls the colony at a time.** Close the active tab and click **Try again** in another tab to load the latest save. This requires a browser with Web Locks on HTTPS or localhost. Local development and GitHub Pages have separate saves. Background tabs can run slowly. When you reopen a running save after at least ten seconds away, choose **Advance** or **Skip elapsed time**. Each whole second counts as one game day, up to 400 days. The clock waits for your choice. Advancing includes meals, starvation, arrivals and work. A paused save or a save without a timestamp skips catch-up.
 
 **Unsaved changes** means the latest progress exists only in this tab. Keep it open, allow site storage or free space without clearing this site’s data, then click **Retry save**. If you leave before saving succeeds, you can lose changes since the last successful save. If the game cannot read your save at startup, it stops before starting a new colony. Restore access and click **Try again**.
 

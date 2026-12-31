@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.22 — returning to the colony
+
+Offer a choice to simulate elapsed time or skip it. Resolve the decision once per absence and preserve paused and legacy saves.
+
 ## 0.1.21 — earthen banks
 
 Assign Mud Diggers after building the Workshop. Spend mud to preserve summer yields on individual fields in winter.
