@@ -2,10 +2,7 @@ import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useWoodStore } from './useWoodStore';
-import {
-    LODGE_BASE_COST_WOOD,
-    LODGE_PRICE_RATIO
-} from '@/config/game';
+import { lodgeCost } from '@/utils/buildingCosts';
 
 interface LodgeState {
     lodges: number;
@@ -21,7 +18,7 @@ export const useLodgeStore = create<LodgeState>()(
                 const { lodges } = get();
                 const woodStore = useWoodStore.getState();
 
-                const woodCost = Math.floor(LODGE_BASE_COST_WOOD * Math.pow(LODGE_PRICE_RATIO, lodges));
+                const woodCost = lodgeCost(lodges);
 
                 if (woodStore.wood >= woodCost) {
                     woodStore.increaseWood(-woodCost);

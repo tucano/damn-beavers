@@ -102,3 +102,17 @@ describe('VillageActions Component', () => {
         expect(useLodgeStore.getState().lodges).toBe(1);
     });
 });
+
+it('rejects fractional balances below the price even when they round up', () => {
+    useBerryFieldStore.setState({ berryFields: 0 });
+    useLodgeStore.setState({ lodges: 0 });
+    useBerryStore.setState({ berries: 9.999 });
+    useWoodStore.setState({ wood: 49.999 });
+    render(<VillageActions />);
+    expect(screen.getByRole('button', { name: /Berry Field/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Lodge/ })).toBeDisabled();
+    useBerryFieldStore.getState().buildBerryField();
+    useLodgeStore.getState().buildLodge();
+    expect(useBerryStore.getState().berries).toBe(9.999);
+    expect(useWoodStore.getState().wood).toBe(49.999);
+});

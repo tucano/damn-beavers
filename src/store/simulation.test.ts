@@ -105,3 +105,30 @@ it.each([100, 200, 300, 400])('matches accelerated batches with single ticks acr
   }
   expect(run(true)).toEqual(run(false));
 });
+
+it('matches a day jump when starvation frees a place for a same-tick arrival', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  function run(jump: boolean) {
+    useTimeStore.getState().reset();
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryFieldStore.setState({ berryFields: 5 });
+    useBerryStore.setState({ berries: 0 });
+    useWoodStore.setState({ wood: 0 });
+    useBeaverStore.getState().setBeavers([
+      { name: 'Ash', age: 0, birthday: 0, health: 100 },
+      { name: 'Fir', age: 0, birthday: 0, health: 0.5, job: 'woodGnawer' },
+    ]);
+    const clock = useTimeStore.getState();
+    if (jump) clock.increaseDays(1);
+    else for (let i = 0; i < TICKS_PER_DAY; i++) clock.tick();
+    return {
+      beavers: useBeaverStore.getState().beavers,
+      wood: useWoodStore.getState().wood,
+      berries: useBerryStore.getState().berries,
+    };
+  }
+  const result = run(true);
+  expect(result).toEqual(run(false));
+  expect(result.wood).toBe(0);
+  expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1, health: 95.5 });
+});

@@ -1,3 +1,5 @@
+import { BERRIES_PER_WOOD } from '@/config/game';
+import { useBerryStore } from './useBerryStore';
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -5,12 +7,13 @@ import { persist } from 'zustand/middleware';
 interface WoodState {
     wood: number;
     increaseWood: (amount: number) => void;
+    gnawWood: () => void;
     reset: () => void;
 }
 
 export const useWoodStore = create<WoodState>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             wood: 0,
             increaseWood: (amount: number) =>
                 set((state) => {
@@ -18,6 +21,12 @@ export const useWoodStore = create<WoodState>()(
                     if (!Number.isFinite(next)) return state;
                     return { wood: Math.max(0, next) };
                 }),
+            gnawWood: () => {
+                const food = useBerryStore.getState();
+                if (food.berries < BERRIES_PER_WOOD) return;
+                food.increaseBerries(-BERRIES_PER_WOOD);
+                get().increaseWood(1);
+            },
             reset: () => set({ wood: 0 }),
         }),
         {

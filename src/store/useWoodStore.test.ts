@@ -1,3 +1,4 @@
+import { useBerryStore } from './useBerryStore';
 import { renderHook, act } from '@testing-library/react';
 import { useWoodStore } from './useWoodStore';
 
@@ -60,4 +61,14 @@ describe('useWoodStore', () => {
 
         expect(result.current.wood).toBe(0);
     });
+});
+
+it('rechecks berries on every conversion and retains the fractional remainder', () => {
+    useBerryStore.setState({ berries: 199.999 });
+    useWoodStore.setState({ wood: 0 });
+    const convert = useWoodStore.getState().gnawWood;
+    convert();
+    convert();
+    expect(useWoodStore.getState().wood).toBe(1);
+    expect(useBerryStore.getState().berries).toBeCloseTo(99.999);
 });

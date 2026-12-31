@@ -71,6 +71,6 @@ Use a separate browser profile for gameplay tests. For a quick browser check, bu
 - [Home](src/pages/Home.tsx) assembles the React dashboard from [UI components](src/components/ui) styled with Tailwind CSS and Lucide icons.
 - [useGameTime](src/hooks/useGameTime.ts) advances the [clock](src/store/useTimeStore.ts) every 100 ms at normal speed. Ten ticks make one day. Four 100-day seasons make a year, starting in winter.
 - [Zustand stores](src/store) share a [storage adapter](src/store/saveStorage.ts). It reads legacy keys until the first successful snapshot and then uses `damn-beavers:save:v1`. The [simulation](src/store/simulation.ts) processes each tick in order, from harvest through feeding and aging to wood production and new arrivals. Live ticks and day jumps use the same code.
-- [Game constants](src/config/game.ts) define timing, rates and building costs. [Village Actions](src/components/ui/VillageActions.tsx) currently defines the manual exchange rate. [Calendar helpers](src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
+- [Game constants](src/config/game.ts) define timing, rates and building costs. [Building costs](src/utils/buildingCosts.ts) are shared by the action buttons and the stores. A leading `<` on a balance means rounding would otherwise show a whole unit you cannot spend yet. [Calendar helpers](src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
 
 Created with the help of Gemini - Built for the Beaver Empire.

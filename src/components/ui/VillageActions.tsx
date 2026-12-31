@@ -4,12 +4,8 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 
-import {
-    BERRY_FIELD_BASE_COST,
-    BERRY_FIELD_PRICE_RATIO,
-    LODGE_BASE_COST_WOOD,
-    LODGE_PRICE_RATIO
-} from '@/config/game';
+import { BERRIES_PER_WOOD } from '@/config/game';
+import { berryFieldCost, lodgeCost } from '@/utils/buildingCosts';
 import { VillageActionButton } from './VillageActionButton';
 
 export function VillageActions() {
@@ -17,42 +13,15 @@ export function VillageActions() {
     const increaseBerries = useBerryStore((state) => state.increaseBerries);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const buildBerryField = useBerryFieldStore((state) => state.buildBerryField);
-    const increaseWood = useWoodStore((state) => state.increaseWood);
+    const gnawWood = useWoodStore((state) => state.gnawWood);
     const lodges = useLodgeStore((state) => state.lodges);
     const buildLodge = useLodgeStore((state) => state.buildLodge);
 
-    const handleGatherBerries = () => {
-        increaseBerries(1);
-    };
-
-    const canAffordGnaw = useBerryStore((state) => state.berries >= 100);
-
-    const handleGatherWood = () => {
-        if (canAffordGnaw) {
-            increaseBerries(-100);
-            increaseWood(1);
-        }
-    };
-
-    const nextFieldCost = Math.floor(BERRY_FIELD_BASE_COST * Math.pow(BERRY_FIELD_PRICE_RATIO, berryFields));
-    // Select boolean result directly to avoid re-renders on every berry change
+    const nextFieldCost = berryFieldCost(berryFields);
+    const nextLodgeWoodCost = lodgeCost(lodges);
+    const canAffordGnaw = useBerryStore((state) => state.berries >= BERRIES_PER_WOOD);
     const canAffordField = useBerryStore((state) => state.berries >= nextFieldCost);
-
-    const handleBuildBerryField = () => {
-        if (canAffordField) {
-            buildBerryField();
-        }
-    };
-
-    const nextLodgeWoodCost = Math.floor(LODGE_BASE_COST_WOOD * Math.pow(LODGE_PRICE_RATIO, lodges));
-    // Select boolean result directly to avoid re-renders on every wood change
     const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
-
-    const handleBuildLodge = () => {
-        if (canAffordLodge) {
-            buildLodge();
-        }
-    };
 
     return (
         <section className="bg-gray-900/60 border border-gray-700 rounded-xl p-6 shadow-md h-full min-h-[400px]">
@@ -65,7 +34,7 @@ export function VillageActions() {
                 {/* Gather Actions Grid */}
                 <div className="grid grid-cols-1 gap-3">
                     <VillageActionButton
-                        onClick={handleGatherBerries}
+                        onClick={() => increaseBerries(1)}
                         label="Gather Berries"
                         subLabel="+1 Berry"
                         icon={Barrel}
@@ -73,10 +42,10 @@ export function VillageActions() {
                         variant="gather"
                     />
                     <VillageActionButton
-                        onClick={handleGatherWood}
+                        onClick={gnawWood}
                         disabled={!canAffordGnaw}
                         label="Gnaw Wood"
-                        subLabel="+1 Wood (-100 Berries)"
+                        subLabel={`+1 Wood (-${BERRIES_PER_WOOD} Berries)`}
                         icon={TreePine}
                         gradientClasses="from-[#5D2E0C] to-[#3D1F08] hover:from-[#8B4513] hover:to-[#5D2E0C] border-[#1A0D04]"
                         variant="gather"
@@ -88,7 +57,7 @@ export function VillageActions() {
                 {/* Build Actions */}
                 <div className="grid grid-cols-1 gap-3">
                     <VillageActionButton
-                        onClick={handleBuildBerryField}
+                        onClick={buildBerryField}
                         disabled={!canAffordField}
                         label={`Berry Field (${berryFields})`}
                         subLabel={`Cost: ${nextFieldCost} Berries`}
@@ -98,7 +67,7 @@ export function VillageActions() {
                     />
 
                     <VillageActionButton
-                        onClick={handleBuildLodge}
+                        onClick={buildLodge}
                         disabled={!canAffordLodge}
                         label={`Lodge (${lodges})`}
                         subLabel={`Cost: ${nextLodgeWoodCost} Wood`}

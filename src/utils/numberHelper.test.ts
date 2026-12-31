@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatResource } from './numberHelper';
+import { formatBalance, formatResource } from './numberHelper';
 
 describe('numberHelper', () => {
   describe('formatResource', () => {
@@ -20,4 +20,10 @@ describe('numberHelper', () => {
       expect(formatResource(-5.5)).toBe('-5.50');
     });
   });
+});
+
+it('distinguishes affordable balances from rounded purchase thresholds', () => {
+  expect(formatBalance(99.999)).toBe('<100.00');
+  expect(formatBalance(100)).toBe('100.00');
+  expect(formatBalance(10.126)).toBe('10.13');
 });

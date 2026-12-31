@@ -5,7 +5,7 @@ import { useWoodStore } from '@/store/useWoodStore';
 import { useMudStore } from '@/store/useMudStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
-import { formatResource } from '@/utils/numberHelper';
+import { formatBalance, formatResource } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
 import { harvestPerTick } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
@@ -40,7 +40,7 @@ export function Statistics() {
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
                     <span className="text-gray-400 text-sm">Total Wood</span>
                     <span data-testid="wood-count-stats" className="font-mono text-white">
-                        {formatResource(wood)}
+                        {formatBalance(wood)}
                     </span>
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
@@ -52,7 +52,7 @@ export function Statistics() {
                 <div className="flex justify-between items-center py-2 border-b border-gray-800/50">
                     <span className="text-gray-400 text-sm">Total Berries</span>
                     <span data-testid="berry-count-stats" className="font-mono text-white">
-                        {formatResource(berries)}
+                        {formatBalance(berries)}
                     </span>
                 </div>
                 <div className="text-sm space-y-1">
