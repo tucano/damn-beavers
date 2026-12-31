@@ -2,6 +2,10 @@
 
 See the [roadmap](ROADMAP.md) for experiments and future work.
 
+## 0.1.27 — roadmap priorities
+
+Moved completed playtest findings into their release entries. Ranked winter planning, unlock guidance and field choices ahead of the proposed Engineering Era.
+
 ## 0.1.26 — Mud in the resource bar
 
 Show Mud between Wood and Berries from the first day. Keep legacy balances visible and update the counter as workers dig and players protect fields.
@@ -16,7 +20,7 @@ Cover offline choices, job changes, field protection and restoration of damaged 
 
 ## 0.1.23 — Wood Era balance
 
-Reduce the Workshop price from 30 to 25 wood and the cost per protected field from 10 to 2.5 mud. Compare direct expansion with Workshop-first openings in Chrome.
+Reduced the Workshop price from 30 to 25 wood and field protection from 10 to 2.5 mud. Kept the first lodge at 50 wood after [comparing opening times](docs/balance.md#opening-strategies) with Kittens Game. Building the Workshop first brought the second lodge forward by 15 days with six fields and delayed it by four to six days with larger farms.
 
 ## 0.1.22 — returning to the colony
 
@@ -32,11 +36,11 @@ Unlock Riverbank Projects with the first lodge. Invest 30 wood to double Wood Gn
 
 ## 0.1.19 — second lodge benchmarks
 
-Compare three opening strategies through day 500, including the first four residents’ winter survival.
+Measured second-lodge purchases on days 306, 186 and 146 with 6, 12 and 20 fields respectively. The [winter survival check](docs/balance.md#winter-risk) tracked the original four residents through day 500.
 
 ## 0.1.18 — first-year playtest
 
-Replay the first 400 days with one batch conversion and two controlled arrivals in production Chrome.
+Replayed the first 400 days with one batch conversion and two controlled arrivals in production Chrome. The [20-field opening](docs/balance.md#first-year-baseline) reached housing on day 103.
 
 ## 0.1.17 — deployment smoke tests
 
