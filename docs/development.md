@@ -60,7 +60,7 @@ For gameplay changes, install Chrome and run `npm run test:e2e`. Leave port 4173
 | `npm run test:e2e -- --project=development` | Check the Debug Panel and shared behavior |
 | `npm run test:e2e:report` | Inspect failures, traces and screenshots |
 
-Keep rates, base prices and ratios in [game.ts](../src/config/game.ts). Use [buildingCosts.ts](../src/utils/buildingCosts.ts) and [storage.ts](../src/utils/storage.ts) for calculated prices. Derive functional test inputs from these settings. Keep explicit expected values for recorded balance outcomes and verify formulas independently. Test purchases just below and at the displayed cost. In [simulation tests](../tests/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is 10 ticks.
+Keep rates, base prices and ratios in [game.ts](../src/config/game.ts). Use [buildingCosts.ts](../src/utils/buildingCosts.ts) and [storage.ts](../src/utils/storage.ts) for calculated prices. Derive functional test inputs from these settings. Keep explicit expected values for recorded balance outcomes and verify formulas independently. Test purchases just below and at the displayed cost. In [simulation tests](../tests/simulation/simulateTicks.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is 10 ticks.
 
 ## Playtests
 

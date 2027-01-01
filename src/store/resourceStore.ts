@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { capacity, cappedBalance, emptyBuildings, storageCost, type Amounts, type Resource } from '@/utils/storage';
-import { saveStorage } from './saveStorage';
+import { saveStorage } from '@/saves/saveStorage';
 
 interface CapacityState {
   buildings: Amounts;

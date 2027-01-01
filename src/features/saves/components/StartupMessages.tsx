@@ -1,6 +1,6 @@
 import { useMessages } from '@/i18n';
 import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
-import { recoveredSaves } from '@/store/saveStorage';
+import { recoveredSaves } from '@/saves/saveStorage';
 
 export type StartupError = 'busy' | 'locks' | 'read' | 'openError'
 

@@ -5,7 +5,7 @@ import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
-import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
+import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversion';
 import { foodReserve, surplusWood } from '@/utils/economy';
 
 beforeEach(() => {

@@ -1,5 +1,5 @@
-import { simulateTicks } from './simulation';
-import { flushSaves, saveStorage } from './saveStorage';
+import { simulateTicks } from '@/simulation/simulateTicks';
+import { flushSaves, saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_GAME_SETTINGS, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';

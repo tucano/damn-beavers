@@ -1,6 +1,6 @@
 import { DAYS_IN_YEAR, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
-import { recoveredSaves, useSaveError } from '@/store/saveStorage';
+import { recoveredSaves, useSaveError } from '@/saves/saveStorage';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import {

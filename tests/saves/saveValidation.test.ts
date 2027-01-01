@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { readSave } from '@/store/saveValidation';
+import { readSave } from '@/saves/saveValidation';
 
 it.each([
   [{ workshop: true }, true, 0, false],

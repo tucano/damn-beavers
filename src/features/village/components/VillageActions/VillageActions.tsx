@@ -8,7 +8,7 @@ import { WinterForecast } from '@/features/food/components/WinterForecast/Winter
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBeaverStore } from '@/store/beaverStore';
-import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
+import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversion';
 import { foodReserve, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
 

@@ -1,5 +1,5 @@
 import { MAX_LOG_ENTRIES } from '@/config/runtime';
-import { saveStorage } from './saveStorage';
+import { saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { LogEntry, LogType } from '../types/log';

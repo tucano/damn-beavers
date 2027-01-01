@@ -1,5 +1,5 @@
 import { useMessages } from '@/i18n';
-import { flushSaves, useSaveError } from '@/store/saveStorage';
+import { flushSaves, useSaveError } from '@/saves/saveStorage';
 
 export function SaveWarning() {
   const t = useMessages();

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getCapacity, useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
-import { flushSaves, SAVE_KEY } from '@/store/saveStorage';
+import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
 
 describe.each([
   { resource: 'berries', saveKey: 'berry-storage', store: useBerryStore },

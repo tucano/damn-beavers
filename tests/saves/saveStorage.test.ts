@@ -1,6 +1,6 @@
 import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '@/config/runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/store/saveStorage';
+import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/saves/saveStorage';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
@@ -234,7 +234,7 @@ it('keeps staging independent of current and legacy production saves', async () 
     const production = JSON.stringify({ 'berry-storage': JSON.stringify({ state: { berries: 99 } }) });
     localStorage.setItem(SAVE_KEY, production);
     localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 88 } }));
-    const staging = await import('@/store/saveStorage');
+    const staging = await import('@/saves/saveStorage');
     expect(staging.SAVE_KEY).toBe('damn-beavers-devel:save:v1');
     const storage = staging.saveStorage<{ berries: number }>();
     expect(storage.getItem('berry-storage')).toBeNull();

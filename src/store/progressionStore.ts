@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { saveStorage } from './saveStorage';
+import { saveStorage } from '@/saves/saveStorage';
 
 const initial = { berryField: false, gnawWood: false, batchWood: false, lodge: false };
 type Discoveries = typeof initial;

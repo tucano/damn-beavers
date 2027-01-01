@@ -1,6 +1,6 @@
 import { storagePrefix } from '@/config/environment';
 import { expect, it, vi } from 'vitest';
-import { runSaveSession } from '@/store/saveSession';
+import { runSaveSession } from '@/saves/saveSession';
 
 it('starts only the owner, holds the lock until pagehide and lets the next owner load fresh data', async () => {
   let held = false;

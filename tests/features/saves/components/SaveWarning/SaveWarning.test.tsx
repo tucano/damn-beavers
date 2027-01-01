@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { flushSaves, saveStorage, SAVE_KEY, useSaveError } from '@/store/saveStorage';
+import { flushSaves, saveStorage, SAVE_KEY, useSaveError } from '@/saves/saveStorage';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
 
 it.each([

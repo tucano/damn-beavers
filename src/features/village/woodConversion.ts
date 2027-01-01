@@ -1,9 +1,9 @@
 import { BERRIES_PER_WOOD } from '@/config/game';
 import { foodReserve, surplusWood } from '@/utils/economy';
 import { woodSpace } from '@/utils/storage';
-import { useBeaverStore } from './beaverStore';
-import { useLodgeStore } from './lodgeStore';
-import { getCapacity, useBerryStore, useWoodStore } from './resourceStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { getCapacity, useBerryStore, useWoodStore } from '@/store/resourceStore';
 
 export function gnawWood() {
     const food = useBerryStore.getState();

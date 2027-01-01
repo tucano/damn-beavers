@@ -1,5 +1,5 @@
 import { MAX_BEAVER_HEALTH } from '@/config/game';
-import { saveStorage } from './saveStorage';
+import { saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Beaver } from '@/types/beaver';

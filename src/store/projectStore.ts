@@ -6,7 +6,7 @@ import {
   RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
   SAWMILL_LEVELS, WORKSHOP_COST,
 } from '@/config/game';
-import { saveStorage } from './saveStorage';
+import { saveStorage } from '@/saves/saveStorage';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
 

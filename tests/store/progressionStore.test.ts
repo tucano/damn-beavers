@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from 'vitest';
 import { useProgressionStore } from '@/store/progressionStore';
-import { flushSaves, SAVE_KEY } from '@/store/saveStorage';
+import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
 
 const locked = { berryField: false, gnawWood: false, batchWood: false, lodge: false };
 

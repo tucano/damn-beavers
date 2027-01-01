@@ -4,7 +4,7 @@ import { storageCost } from '@/utils/storage';
 import {
   buildStorage, getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
 } from '@/store/resourceStore';
-import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
+import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversion';
 
 beforeEach(() => {
   useCapacityStore.getState().reset();

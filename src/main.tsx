@@ -2,8 +2,8 @@ import { RecoveryNotice, StartupMessage, type StartupError } from './features/sa
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/globals.css'
-import { runSaveSession } from './store/saveSession'
-import { closeSaves, useSaveError } from './store/saveStorage'
+import { runSaveSession } from './saves/saveSession'
+import { closeSaves, useSaveError } from './saves/saveStorage'
 
 const root = createRoot(document.getElementById('root')!)
 let closed = false
