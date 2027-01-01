@@ -56,7 +56,23 @@ Open `simulation-results/report.html` in a browser to see the summaries and expa
 
 Each scenario has a directory under `simulation-results/` containing `config.json`, raw CSV, summary CSV and experiment JSON. The experiment JSON records its exact configuration, seed, run count and Git commit when available. `config.json` reflects the latest invocation for that scenario. Each invocation replaces the combined HTML and comparison CSV and updates the experiment files it runs. The tables below record earlier baseline runs.
 
-### First year
+### Scenario comparison
+
+This run used commit `3146ed5` and `npm run simulate -- --scenario all --runs 10000 --seed 42`. The table averages equally across strategies in capped storage mode, with 10,000 runs per experiment and scenario.
+
+| Scenario | Fourth lodge by year end | No deaths in the second winter | Colony emptied at least once over five winters |
+| --- | ---: | ---: | ---: |
+| `baseline` | 80% | 55.64% | 44.36% |
+| `harshWinter` | 80% | 46.60% | 53.40% |
+| `mildWinter` | 80% | 75.52% | 24.48% |
+| `cheaperHousing` | 100% | 55.64% | 44.36% |
+| `expensiveStorage` | 80% | 55.64% | 44.36% |
+| `longerWinter` | 80% | 46.76% | 53.24% |
+
+- **Progression.** With cheaper housing, the fourth lodge came 29.0 days earlier on average among the 8,000 pairs that reached it in both scenarios. The Housing opening rose from zero completions to all 2,000. More expensive storage delayed the fourth lodge by 1.6 days on average among completing pairs. The longer winter delayed the first lodge by 16.6 days and extended the year by 25 days. The two winter yield variants affect winters after the first year.
+- **Survival.** The Prepared strategy kept the second winter death-free in 99.12% of baseline runs, 98.52% in the harsh winter and 97.00% in the longer winter. The survival experiment starts with established colonies and makes no lodge purchases, so the lodge discount has no effect in this setup.
+
+### Baseline progression in the first year
 
 Median day reached across 2,000 pairs per strategy. Zero dates in the CSV mean unreached and are excluded from medians.
 
@@ -68,7 +84,7 @@ Median day reached across 2,000 pairs per strategy. Zero dates in the CSV mean u
 | Research | 20 | 0 | 3 | 109 → 109 | 286 → 296 |
 | Balanced | 20 | 1 | 1 | 109 → 114 | 290 → 307 |
 
-### Five winters
+### Baseline survival over five winters
 
 Each strategy uses 2,500 pairs starting with 12–28 fields and 3–5 full lodges. Balanced and Prepared deposit up to {{ STORE_CAPACITY }} berries before conversion.
 
