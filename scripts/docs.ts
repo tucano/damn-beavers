@@ -1,12 +1,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '../src/config/runtime.ts';
-import * as game from '../src/config/game.ts';
+import { DEFAULT_GAME_CONFIG as game } from '../src/config/game.ts';
 import { harvestPerTick } from '../src/utils/berryYield.ts';
 import { lodgeCost } from '../src/utils/buildingCosts.ts';
 import { capacity, storageCost } from '../src/utils/storage.ts';
 
-const secondsPerDay = game.TICKS_PER_DAY * game.GAME_TICK_TIME / 1000;
+const secondsPerDay = game.GAME_DAY_MS / 1000;
 const lodgeDemand = game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_TICK;
 const springEnd = game.WINTER_DAYS + game.SPRING_DAYS;
 

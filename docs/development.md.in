@@ -18,6 +18,18 @@ The **Debug Panel** changes the active save even while paused. Add one resident,
 
 The browser batches save writes for up to {{ SAVE_DELAY_MS }} ms under normal scheduling. Live and restored activity logs retain the latest {{ MAX_LOG_ENTRIES }} entries. Accelerated play uses `BATCH_INTERVAL_MS` and `MAX_TICKS_PER_BATCH` to bound work after a stall.
 
+## Game configuration
+
+Edit `DEFAULT_GAME_SETTINGS` in [game.ts](../src/config/game.ts) to change the shared defaults. `createGameConfig()` accepts partial overrides and returns a frozen configuration. Existing named constants read from `DEFAULT_GAME_CONFIG`, which also supplies the Debug Panel's values and the [generated constants table](constants.md).
+
+```ts
+const config = createGameConfig({ WINTER_DAYS: 125, WINTER_YIELD: 0.2 });
+```
+
+The season lengths determine `DAYS_IN_YEAR` and the one-year offline limit. `GAME_DAY_MS / TICKS_PER_DAY` gives the tick duration in milliseconds. `SURVEY_DAYS * TICKS_PER_DAY` gives the survey workload in ticks for one worker. Production, consumption and arrival rates still use their existing per-tick units, so changing `TICKS_PER_DAY` also changes their daily effects.
+
+A custom configuration is a standalone value. The browser and simulation commands currently use the shared defaults.
+
 ## Documentation
 
 Edit the `.md.in` file beside each generated guide. Use double braces around a [game constant](constants.md), such as `BERRY_FIELD_BASE_COST` for the first field price (see [the README template](../README.md.in)). [The generator](../scripts/docs.ts) also calculates calendar boundaries, real-time durations and food requirements. Keep recorded test and simulation results fixed until the experiments are repeated.

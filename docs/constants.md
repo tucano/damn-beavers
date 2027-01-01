@@ -9,6 +9,7 @@
 | Constant | Value |
 | --- | ---: |
 | `TICKS_PER_DAY` | 10 |
+| `GAME_DAY_MS` | 1,000 |
 
 ## Food and health
 
@@ -83,6 +84,7 @@
 | --- | ---: |
 | `SURVEY_WOOD` | 15 |
 | `SURVEY_MUD` | 5 |
+| `SURVEY_DAYS` | 10 |
 | `SURVEY_WORK` | 100 |
 
 ## Research and food storage

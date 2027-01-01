@@ -15,7 +15,7 @@ import { useLogStore } from '@/store/useLogStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import * as gameConstants from '@/config/game';
+import { DEFAULT_GAME_CONFIG } from '@/config/game';
 
 export function DebugPanel() {
     const t = useMessages();
@@ -132,7 +132,7 @@ export function DebugPanel() {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-line">
-                                {Object.entries(gameConstants).map(([key, value]) => (
+                                {Object.entries(DEFAULT_GAME_CONFIG).map(([key, value]) => (
                                     <tr key={key} className="hover:bg-inset">
                                         <td className="px-3 py-1 tabular-nums">{key}</td>
                                         <td className="px-3 py-1 tabular-nums text-muted">{t.decimal(value)}</td>

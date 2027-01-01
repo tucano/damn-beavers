@@ -7,6 +7,7 @@
 | Constant | Value |
 | --- | ---: |
 | `TICKS_PER_DAY` | {{ TICKS_PER_DAY }} |
+| `GAME_DAY_MS` | {{ GAME_DAY_MS }} |
 
 ## Food and health
 
@@ -81,6 +82,7 @@
 | --- | ---: |
 | `SURVEY_WOOD` | {{ SURVEY_WOOD }} |
 | `SURVEY_MUD` | {{ SURVEY_MUD }} |
+| `SURVEY_DAYS` | {{ SURVEY_DAYS }} |
 | `SURVEY_WORK` | {{ SURVEY_WORK }} |
 
 ## Research and food storage

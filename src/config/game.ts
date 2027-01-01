@@ -1,72 +1,153 @@
 // Shared balance for the browser, simulations and generated guides.
-export const TICKS_PER_DAY = 10;
+export const DEFAULT_GAME_SETTINGS = Object.freeze({
+  TICKS_PER_DAY: 10,
 
-// Resource Consumption (Per Tick)
-export const BERRY_CONSUMPTION_PER_TICK = 0.85;
-export const MAX_BEAVER_HEALTH = 100;
-export const STARVATION_DAMAGE_PER_TICK = 0.5;
-export const HEALTH_RECOVERY_PER_TICK = 0.05;
-export const FIRST_WINTER_YIELD = 0.5;
-export const WINTER_YIELD = 0.25;
-export const SPRING_YIELD = 1.5;
+  // Resource Consumption (Per Tick)
+  BERRY_CONSUMPTION_PER_TICK: 0.85,
+  MAX_BEAVER_HEALTH: 100,
+  STARVATION_DAMAGE_PER_TICK: 0.5,
+  HEALTH_RECOVERY_PER_TICK: 0.05,
+  FIRST_WINTER_YIELD: 0.5,
+  WINTER_YIELD: 0.25,
+  SPRING_YIELD: 1.5,
 
-// Season lengths
-export const WINTER_DAYS = 100;
-export const SPRING_DAYS = 100;
-export const SUMMER_DAYS = 100;
-export const AUTUMN_DAYS = 100;
-export const DAYS_IN_YEAR = WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS + AUTUMN_DAYS;
+  // Season lengths
+  WINTER_DAYS: 100,
+  SPRING_DAYS: 100,
+  SUMMER_DAYS: 100,
+  AUTUMN_DAYS: 100,
 
-// Game tick time
-// One real second per game day. Production and consumption rates are per tick.
-export const OFFLINE_MIN_DAYS = 10;
-export const OFFLINE_MAX_DAYS = DAYS_IN_YEAR;
-export const GAME_TICK_TIME = 1000 / TICKS_PER_DAY;
+  // Clock and offline progress
+  GAME_DAY_MS: 1000,
+  OFFLINE_MIN_DAYS: 10,
 
-// Buildings & Production
-export const BERRIES_PER_WOOD = 100;
-export const WOOD_RESERVE_DAYS = 10;
-export const BERRY_FIELD_BASE_COST = 10;
-export const BERRY_FIELD_PRICE_RATIO = 1.18;
-export const BERRY_FIELD_PRODUCTION_PER_TICK = 0.63;
+  // Buildings & Production
+  BERRIES_PER_WOOD: 100,
+  WOOD_RESERVE_DAYS: 10,
+  BERRY_FIELD_BASE_COST: 10,
+  BERRY_FIELD_PRICE_RATIO: 1.18,
+  BERRY_FIELD_PRODUCTION_PER_TICK: 0.63,
 
-export const LODGE_BASE_COST_WOOD = 50;
-export const LODGE_PRICE_RATIO = 1.75;
-export const LODGE_CAPACITY = 2;
-export const BEAVER_ARRIVAL_RATE = 0.01;
-export const BEAVER_GROWTH_RATIO = 0.75;
-export const WOOD_GNAWER_PRODUCTION_PER_TICK = 0.018;
+  LODGE_BASE_COST_WOOD: 50,
+  LODGE_PRICE_RATIO: 1.75,
+  LODGE_CAPACITY: 2,
+  BEAVER_ARRIVAL_RATE: 0.01,
+  BEAVER_GROWTH_RATIO: 0.75,
+  WOOD_GNAWER_PRODUCTION_PER_TICK: 0.018,
 
-export const MUD_PER_TICK = 0.125;
-export const FIELD_PROTECTION_BASE_DAYS = 6;
-export const FIELD_PROTECTION_PRICE_RATIO = 1.15;
-export const SAWMILL_LEVELS = 3;
-export const SAWMILL_MULTIPLIER = 1.5;
-export const SAWMILL_BASE_WOOD = 25;
-export const SAWMILL_BASE_SCIENCE = 10;
-export const SAWMILL_PRICE_RATIO = 2;
-export const SAWMILL_MIN_LODGES = 2;
-export const WORKSHOP_COST = 25;
-export const WORKSHOP_MULTIPLIER = 2;
+  MUD_PER_TICK: 0.125,
+  FIELD_PROTECTION_BASE_DAYS: 6,
+  FIELD_PROTECTION_PRICE_RATIO: 1.15,
+  SAWMILL_LEVELS: 3,
+  SAWMILL_MULTIPLIER: 1.5,
+  SAWMILL_BASE_WOOD: 25,
+  SAWMILL_BASE_SCIENCE: 10,
+  SAWMILL_PRICE_RATIO: 2,
+  SAWMILL_MIN_LODGES: 2,
+  WORKSHOP_COST: 25,
+  WORKSHOP_MULTIPLIER: 2,
 
-export const SURVEY_WOOD = 15;
-export const SURVEY_MUD = 5;
-export const SURVEY_WORK = 10 * TICKS_PER_DAY;
+  SURVEY_WOOD: 15,
+  SURVEY_MUD: 5,
+  SURVEY_DAYS: 10,
 
-export const SCIENCE_PER_TICK = 0.125;
-export const RESEARCH_COST = 10;
-export const IRRIGATOR_FIELDS = 3;
-export const IRRIGATION_PER_FIELD = 0.315;
-export const STORE_WOOD = 20;
-export const STORE_CAPACITY = 2000;
+  SCIENCE_PER_TICK: 0.125,
+  RESEARCH_COST: 10,
+  IRRIGATOR_FIELDS: 3,
+  IRRIGATION_PER_FIELD: 0.315,
+  STORE_WOOD: 20,
+  STORE_CAPACITY: 2000,
 
-// Each building adds one initial capacity of its resource.
-export const BERRY_CAPACITY = 1000;
-export const WOOD_CAPACITY = 100;
-export const MUD_CAPACITY = 25;
-export const SCIENCE_CAPACITY = 50;
-export const BERRY_STORE_WOOD = 10;
-export const WOOD_PILE_WOOD = 15;
-export const MUD_PIT_WOOD = 10;
-export const LIBRARY_WOOD = 25;
-export const STORAGE_PRICE_RATIO = 1.5;
+  // Each building adds one initial capacity of its resource.
+  BERRY_CAPACITY: 1000,
+  WOOD_CAPACITY: 100,
+  MUD_CAPACITY: 25,
+  SCIENCE_CAPACITY: 50,
+  BERRY_STORE_WOOD: 10,
+  WOOD_PILE_WOOD: 15,
+  MUD_PIT_WOOD: 10,
+  LIBRARY_WOOD: 25,
+  STORAGE_PRICE_RATIO: 1.5,
+});
+
+export type GameSettings = { -readonly [Key in keyof typeof DEFAULT_GAME_SETTINGS]: number };
+
+export function createGameConfig(overrides: Partial<GameSettings> = {}) {
+  const settings: GameSettings = { ...DEFAULT_GAME_SETTINGS };
+  for (const key of Object.keys(settings) as (keyof GameSettings)[]) {
+    const value = overrides[key];
+    if (value !== undefined) settings[key] = value;
+  }
+
+  const daysInYear = settings.WINTER_DAYS + settings.SPRING_DAYS + settings.SUMMER_DAYS + settings.AUTUMN_DAYS;
+  return Object.freeze({
+    ...settings,
+    DAYS_IN_YEAR: daysInYear,
+    OFFLINE_MAX_DAYS: daysInYear,
+    GAME_TICK_TIME: settings.GAME_DAY_MS / settings.TICKS_PER_DAY,
+    SURVEY_WORK: settings.SURVEY_DAYS * settings.TICKS_PER_DAY,
+  });
+}
+
+export type GameConfig = ReturnType<typeof createGameConfig>;
+export const DEFAULT_GAME_CONFIG = createGameConfig();
+
+// Existing consumers use the default configuration through these named exports.
+export const {
+  TICKS_PER_DAY,
+  BERRY_CONSUMPTION_PER_TICK,
+  MAX_BEAVER_HEALTH,
+  STARVATION_DAMAGE_PER_TICK,
+  HEALTH_RECOVERY_PER_TICK,
+  FIRST_WINTER_YIELD,
+  WINTER_YIELD,
+  SPRING_YIELD,
+  WINTER_DAYS,
+  SPRING_DAYS,
+  SUMMER_DAYS,
+  AUTUMN_DAYS,
+  DAYS_IN_YEAR,
+  OFFLINE_MIN_DAYS,
+  OFFLINE_MAX_DAYS,
+  GAME_TICK_TIME,
+  BERRIES_PER_WOOD,
+  WOOD_RESERVE_DAYS,
+  BERRY_FIELD_BASE_COST,
+  BERRY_FIELD_PRICE_RATIO,
+  BERRY_FIELD_PRODUCTION_PER_TICK,
+  LODGE_BASE_COST_WOOD,
+  LODGE_PRICE_RATIO,
+  LODGE_CAPACITY,
+  BEAVER_ARRIVAL_RATE,
+  BEAVER_GROWTH_RATIO,
+  WOOD_GNAWER_PRODUCTION_PER_TICK,
+  MUD_PER_TICK,
+  FIELD_PROTECTION_BASE_DAYS,
+  FIELD_PROTECTION_PRICE_RATIO,
+  SAWMILL_LEVELS,
+  SAWMILL_MULTIPLIER,
+  SAWMILL_BASE_WOOD,
+  SAWMILL_BASE_SCIENCE,
+  SAWMILL_PRICE_RATIO,
+  SAWMILL_MIN_LODGES,
+  WORKSHOP_COST,
+  WORKSHOP_MULTIPLIER,
+  SURVEY_WOOD,
+  SURVEY_MUD,
+  SURVEY_WORK,
+  SCIENCE_PER_TICK,
+  RESEARCH_COST,
+  IRRIGATOR_FIELDS,
+  IRRIGATION_PER_FIELD,
+  STORE_WOOD,
+  STORE_CAPACITY,
+  BERRY_CAPACITY,
+  WOOD_CAPACITY,
+  MUD_CAPACITY,
+  SCIENCE_CAPACITY,
+  BERRY_STORE_WOOD,
+  WOOD_PILE_WOOD,
+  MUD_PIT_WOOD,
+  LIBRARY_WOOD,
+  STORAGE_PRICE_RATIO,
+} = DEFAULT_GAME_CONFIG;
