@@ -46,7 +46,6 @@ export const it: typeof en = {
   withdrawSome: amount => `Preleva ${amount}`,
   surveyPercent: '% rilievo',
   license: 'Licenza MIT',
-  licenseText: 'Testo della licenza',
   closeLicense: 'Chiudi licenza',
   village: 'Azioni del villaggio',
   gather: 'Raccogli bacche',

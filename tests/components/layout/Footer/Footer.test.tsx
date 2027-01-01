@@ -7,11 +7,13 @@ import { Footer } from '@/components/layout/Footer/Footer';
 
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
-it('links the copyright, bundled license and current package version', () => {
+it('links the copyright and current package version and includes a closed license dialog', () => {
   render(<Footer />);
   expect(screen.getByRole('link', { name: '© 2026 tucano' })).toHaveAttribute('href', 'https://github.com/tucano');
-  expect(screen.getByRole('link', { name: 'MIT License' })).toHaveAttribute('href', '#license');
-  expect(screen.getByLabelText('License text')).toHaveTextContent('Copyright (c) 2026 tucano');
+  expect(screen.getByRole('button', { name: 'MIT License' })).toHaveAttribute('aria-haspopup', 'dialog');
+  const dialog = screen.getByRole('dialog', { hidden: true });
+  expect(dialog).not.toHaveAttribute('open');
+  expect(dialog).toHaveTextContent('Copyright (c) 2026 tucano');
   expect(screen.getByRole('link', { name: 'v' + version })).toHaveAttribute('href', expect.stringContaining('/docs/CHANGELOG.md'));
 });
 

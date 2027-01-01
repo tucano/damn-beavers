@@ -29,7 +29,6 @@ export const en = {
   withdrawSome: (amount: string) => `Withdraw ${amount}`,
   surveyPercent: '% survey',
   license: 'MIT License',
-  licenseText: 'License text',
   closeLicense: 'Close license',
   village: 'Village Actions',
   gather: 'Gather Berries',
