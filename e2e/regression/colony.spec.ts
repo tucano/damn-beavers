@@ -20,7 +20,7 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await expect(game.button(/Berry Field/)).toHaveCount(0);
   await expect(game.button(/Lodge/)).toHaveCount(0);
   await pause.click();
-  await game.gather(80);
+  await game.gather(92);
   for (let i = 0; i < 6; i++) await game.button(/Berry Field/).click();
   await expect(game.button(/Berry Field/)).toBeDisabled();
   await expect(game.stat('berry')).toHaveText('1.00');

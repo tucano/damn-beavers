@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 import { WINTER_DAYS } from '../../src/config/game';
 
-test.use({ colony: { berries: 17, fields: 5, lodges: 1, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { berries: 22, fields: 5, lodges: 1, residents: ['Ash', 'Fir'] } });
 
 test('J04 Feed a full lodge through winter', async ({ game, page }) => {
   await game.button(/Berry Field/).click();

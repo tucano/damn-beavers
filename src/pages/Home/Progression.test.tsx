@@ -40,7 +40,7 @@ it('unlocks digging, updates the winter balance and stops at the last field', ()
   useTimeStore.getState().setPaused(true);
   useLodgeStore.setState({ lodges: 1 });
   useWoodStore.setState({ wood: 25 });
-  useMudStore.setState({ mud: 5 });
+  useMudStore.setState({ mud: 10 });
   useBeaverStore.getState().addBeavers(1);
   render(<Home />);
   fireEvent.click(screen.getByRole('button', { name: /Build Workshop/ }));

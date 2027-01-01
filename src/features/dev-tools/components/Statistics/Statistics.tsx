@@ -6,7 +6,7 @@ import { useBeaverStore } from '@/store/useBeaverStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
-import { formatBalance, formatPercent, formatResource } from '@/utils/numberHelper';
+import { formatBalance, formatPercent, formatRate } from '@/utils/numberHelper';
 import { useTimeStore } from '@/store/useTimeStore';
 import { canWelcome, harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
@@ -62,12 +62,12 @@ export function Statistics() {
                 <div className="my-3 space-y-1.5 rounded-lg bg-inset p-3 text-sm">
                     <div className="flex flex-wrap gap-x-2 justify-between text-muted">
                         <span>Berries / day</span>
-                        <span className="tabular-nums">+{formatResource(harvest)} − {formatResource(demand)}</span>
+                        <span className="tabular-nums">+{formatRate(harvest)} − {formatRate(demand)}</span>
                     </div>
                     <div className="flex justify-between">
                         <span>Net / day</span>
                         <span className={net < 0 ? 'tabular-nums text-gold' : 'tabular-nums text-moss'}>
-                            {net > 0 ? '+' : ''}{formatResource(net)}
+                            {net > 0 ? '+' : ''}{formatRate(net)}
                         </span>
                     </div>
                     {beavers.length > 0 && <WinterForecast population={beavers.length} />}

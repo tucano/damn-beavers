@@ -12,6 +12,8 @@ Run `npm run test:e2e -- --list` to see the individual cases without launching C
 | `npm run test:e2e -- --project=production` | Player journeys, economy and shared regressions |
 | `npm run test:e2e -- --project=development` | Debug Panel and shared regressions |
 | `npm run test:e2e -- e2e/regression/saves.spec.ts` | Tab ownership, damaged records, quota and storage permissions in both builds |
+| `npm run test:e2e -- e2e/economy` | Production opening strategies, planting versus protection and winter survival |
+| `npm run test:e2e -- e2e/regression/projects.spec.ts e2e/regression/engineering.spec.ts e2e/regression/hunger.spec.ts` | Workshop, mud, research, food and recovery in both builds |
 | `npm run test:e2e:smoke` | J01, J02, J03 and J05 |
 | `npm run test:e2e -- --grep J04` | Full winter only |
 | `npm run test:e2e:headed` | Watch Chrome |
@@ -19,6 +21,8 @@ Run `npm run test:e2e -- --list` to see the individual cases without launching C
 | `npm run test:e2e:report` | Open the last HTML report, including traces and screenshots for failures |
 
 The [Village Actions test](../e2e/regression/village-actions.spec.ts) attaches its screenshot to the HTML report.
+
+The [economy scenarios](../e2e/economy/progression.spec.ts) fix arrival times and check the [current baseline](balance.md). J04 starts with residents and tests a successful winter. The six-field expansion scenario checks that all four original residents die without intervention. Neither scenario measures how often players make those decisions. Use the [manual comparison](journeys/README.md#second-winter-playtest) for that question.
 
 ## Adding a journey
 

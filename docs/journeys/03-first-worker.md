@@ -8,4 +8,6 @@ Start with six fields and one empty lodge. Wait for the first arrival, then assi
 
 **Playtest** — What tells the player that a new arrival still needs a job?
 
+**Manual follow-up** — After building the Workshop, can the player tell how much wood came from workers and how much came from berry conversions?
+
 [Automated check](../../e2e/journeys/first-worker.spec.ts)

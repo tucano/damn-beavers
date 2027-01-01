@@ -1,4 +1,4 @@
-import { DAYS_IN_YEAR, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '@/config/game';
+import { DAYS_IN_YEAR, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../config/game.ts';
 
 export type Season = 'Winter' | 'Spring' | 'Summer' | 'Autumn';
 

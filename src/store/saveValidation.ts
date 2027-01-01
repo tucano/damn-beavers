@@ -1,5 +1,5 @@
 import { isJob } from '@/types/beaver';
-import { MAX_BEAVER_HEALTH, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
+import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
 
@@ -56,8 +56,12 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
     }
     case 'project-storage': {
       const validSurvey = isCount(state.survey) && state.survey <= SURVEY_WORK && state.workshop === true;
-      const research = { science: 0, stored: 0, storage: false, irrigation: false };
+      const research = { sawmill: 0, science: 0, stored: 0, storage: false, irrigation: false };
       if (validSurvey && state.survey === SURVEY_WORK) {
+        if (state.sawmill !== undefined) {
+          if (isCount(state.sawmill) && state.sawmill <= SAWMILL_LEVELS) research.sawmill = state.sawmill;
+          else reportDamage();
+        }
         for (const key of ['storage', 'irrigation'] as const) {
           if (state[key] !== undefined && typeof state[key] !== 'boolean') reportDamage();
           research[key] = state[key] === true;

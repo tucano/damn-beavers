@@ -26,16 +26,17 @@ test('dig mud and protect a winter field across reload', async ({ game, page }) 
   await expect(game.button(/^Assign 1 Mud Digger$/)).toHaveCount(0);
   await game.button(/Convert surplus/).click();
   await game.button(/Build Workshop/).click();
-  await expect(page.getByText(/Switching a Wood Gnawer/)).toContainText('0.72 wood');
+  await expect(page.getByText(/Switching a Wood Gnawer/)).toContainText('2.16 wood');
   await game.button(/^Assign 1 Mud Digger$/).click();
   await expect(game.button(/Protect Field/)).toBeDisabled();
-  await game.advanceDays(2);
+  await game.advanceDays(6);
   const counter = page.getByTestId('mud-count-header');
-  await expect(counter).toHaveText('2.50');
-  await expect(page.getByText('Mud 2.50')).toBeVisible();
+  await expect(counter).toHaveText('7.50');
+  await expect(page.getByText('Mud 7.50')).toBeVisible();
   await game.button(/Protect Field/).click();
   await expect(counter).toHaveCount(0);
   await page.reload();
+  await expect(game.button(/Protect Field/)).toContainText('8.75 Mud');
   await expect(page.getByText('Protected fields 1/6')).toBeVisible();
   await expect(page.getByText('Mud 0.00')).toBeVisible();
   if (test.info().project.name === 'development') {
@@ -45,7 +46,7 @@ test('dig mud and protect a winter field across reload', async ({ game, page }) 
   await game.advanceDays(1);
   await expect(counter).toHaveText('1.25');
   await expect(page.getByText('Mud 1.25')).toBeVisible();
-  await expect(game.stat('berry')).toHaveText('178.85');
+  await expect(game.stat('berry')).toHaveText('186.45');
   await game.button(/^Unassign all Mud Diggers$/).click();
   await expect(game.button(/^Assign all Wood Gnawers$/)).toBeEnabled();
 });

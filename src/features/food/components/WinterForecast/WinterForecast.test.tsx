@@ -17,7 +17,7 @@ it('counts stored food toward the final winter day for projected residents', () 
   expect(screen.getByText(/8.50 berries needed/)).toHaveTextContent('covered by stocks');
 });
 
-it('keeps the hypothetical housing comparison stable as time and stocks change', () => {
+it('changes the housing forecast for later winters independently of stocks', () => {
   useBerryFieldStore.setState({ berryFields: 1 });
   useProjectStore.setState({ protectedFields: 0, irrigation: false, stored: 0 });
   useTimeStore.setState({ ticks: 696 });
@@ -28,11 +28,13 @@ it('keeps the hypothetical housing comparison stable as time and stocks change',
   expect(screen.getByText(/Daily shortfall/)).toHaveTextContent('13.85 berries');
   const before = container.textContent;
   act(() => {
-    useTimeStore.setState({ ticks: 1000 });
+
     useBerryStore.setState({ berries: 500 });
     useProjectStore.setState({ stored: 100 });
   });
   expect(container.textContent).toBe(before);
-  act(() => useBerryFieldStore.setState({ berryFields: 6 }));
+  act(() => useTimeStore.setState({ ticks: 1000 }));
+  expect(screen.getByText(/Winter food needed/)).toHaveTextContent('1.575/day');
+  act(() => useBerryFieldStore.setState({ berryFields: 12 }));
   expect(screen.getByText(/Daily surplus/)).toHaveTextContent('1.90 berries');
 });

@@ -1,0 +1,110 @@
+import {
+  BERRY_CONSUMPTION_PER_TICK, SCIENCE_PER_TICK, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
+  LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, SURVEY_WORK, TICKS_PER_DAY,
+} from '../config/game.ts';
+import type { Beaver } from '../types/beaver.ts';
+import { canWelcome, harvestPerTick, shareMeal } from './berryYield.ts';
+import { woodPerTick } from './economy.ts';
+
+export interface Colony {
+  berries: number;
+  wood: number;
+  mud: number;
+  science: number;
+  stored: number;
+  fields: number;
+  protectedFields: number;
+  lodges: number;
+  workshop: boolean;
+  sawmill: number;
+  irrigation: boolean;
+  survey: number | null;
+  beavers: Beaver[];
+}
+
+export interface Events {
+  roll: (tick: number) => number;
+  name: () => string;
+  death: (beaver: Beaver) => void;
+  surveyed: () => void;
+  arrival: () => void;
+}
+
+const HEALTH_EPSILON = 1e-10;
+
+// Mutate an isolated frame. Live callers pass the published roster for copy-on-write.
+export function colonyTick(state: Colony, tick: number, events: Events, original?: Beaver[]) {
+  const { fields } = state;
+  let { beavers, berries, stored, survey, science, wood, mud } = state;
+  const capacity = state.lodges * LODGE_CAPACITY;
+  const rate = woodPerTick(state);
+  let irrigators = 0;
+  if (state.irrigation) {
+    for (const resident of beavers) if (resident.job === 'irrigator') irrigators++;
+  }
+  const day = Math.floor(tick / TICKS_PER_DAY);
+  const newDay = tick % TICKS_PER_DAY === 0;
+  // The boundary tick finishes the old day's harvest before the calendar rolls over.
+  berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY), state.protectedFields, irrigators);
+
+  const meal = shareMeal(berries + stored, beavers.length);
+  // Only draw the missing ration from protected stocks.
+  const shortfall = beavers.length * BERRY_CONSUMPTION_PER_TICK - berries;
+  if (shortfall > 0) stored = Math.max(0, stored - shortfall);
+  berries = Math.max(0, -shortfall);
+
+  // Copy the roster only when health, age or membership actually changes.
+  let workers = 0;
+  let diggers = 0;
+  let surveyors = 0;
+  for (let i = 0; i < beavers.length; i++) {
+    const beaver = beavers[i];
+    const recovering = meal.recovery > 0 && beaver.health < MAX_BEAVER_HEALTH;
+    if (recovering || meal.damage > 0 || newDay) {
+      let health = beaver.health - meal.damage;
+      if (recovering) {
+        health += meal.recovery;
+        if (health >= MAX_BEAVER_HEALTH - HEALTH_EPSILON) health = MAX_BEAVER_HEALTH;
+      }
+      if (beavers === original) beavers = [...beavers];
+      if (meal.damage > 0 && health <= HEALTH_EPSILON) {
+        events.death(beaver);
+        if (beaver.job === 'irrigator' && state.irrigation) irrigators--;
+        beavers.splice(i--, 1);
+        continue;
+      }
+      if (original) beavers[i] = { ...beaver, health, age: beaver.age + Number(newDay) };
+      else {
+        beaver.health = health;
+        if (newDay) beaver.age++;
+      }
+    }
+    if (beaver.job === 'woodGnawer') workers++;
+    if (state.workshop && beaver.job === 'mudDigger') diggers++;
+    if (beaver.job === 'surveyor') surveyors++;
+    if (survey === SURVEY_WORK && beaver.job === 'researcher') science += SCIENCE_PER_TICK;
+  }
+  if (survey !== null && survey < SURVEY_WORK && surveyors) {
+    survey = Math.min(SURVEY_WORK, survey + surveyors);
+    if (survey === SURVEY_WORK) {
+      beavers = beavers.map(b => b.job === 'surveyor' ? { ...b, job: undefined } : b);
+      events.surveyed();
+    }
+  }
+  wood += workers * rate;
+  mud += diggers * MUD_PER_TICK;
+  if (beavers.length < capacity
+    && canWelcome(meal, harvestPerTick(fields, day, state.protectedFields, irrigators), beavers.length)
+    && events.roll(tick) < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
+    if (beavers === original) beavers = [...beavers];
+    beavers.push({ name: events.name(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
+    events.arrival();
+  }
+  state.beavers = beavers;
+  state.berries = berries;
+  state.stored = stored;
+  state.survey = survey;
+  state.science = science;
+  state.wood = wood;
+  state.mud = mud;
+}

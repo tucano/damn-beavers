@@ -8,4 +8,6 @@ Start with six fields, 5,170 berries, no wood and no housing. Choose Convert sur
 
 **Playtest** — Can the player predict how much food will remain and find the Job Board unaided?
 
+**Manual follow-up** — Does the player expect the ten-day reserve to cover an entire winter?
+
 [Automated check](../../e2e/journeys/first-lodge.spec.ts)

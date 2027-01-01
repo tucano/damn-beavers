@@ -40,13 +40,13 @@ it('protects only unprotected fields with sufficient mud and a workshop', () => 
   protectField();
   expect(useMudStore.getState().mud).toBe(20);
   useProjectStore.setState({ workshop: true });
-  useMudStore.setState({ mud: 2.49 });
+  useMudStore.setState({ mud: 7.49 });
   protectField();
   expect(useProjectStore.getState().protectedFields).toBe(0);
   useMudStore.setState({ mud: 20 });
   protectField();
   protectField();
-  expect(useMudStore.getState().mud).toBe(17.5);
+  expect(useMudStore.getState().mud).toBe(12.5);
   expect(useProjectStore.getState().protectedFields).toBe(1);
   reset();
   expect(useProjectStore.getState().protectedFields).toBe(0);
@@ -99,4 +99,37 @@ it('requires the survey, science and wood and never charges twice for research',
   expect(useBerryStore.getState().berries).toBe(5170);
   reset();
   expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: false, irrigation: false, stored: 0 });
+});
+
+it('requires a completed survey, housing and payment for each of three sawmill levels', () => {
+  const { reset, upgradeSawmill } = useProjectStore.getState();
+  reset();
+  useProjectStore.setState({ workshop: true, science: 70 });
+  useLodgeStore.setState({ lodges: 4 });
+  useWoodStore.setState({ wood: 175 });
+  upgradeSawmill();
+  expect(useProjectStore.getState().sawmill).toBe(0);
+  useProjectStore.setState({ survey: 100 });
+  for (const [level, wood, science] of [[0, 25, 10], [1, 50, 20], [2, 100, 40]]) {
+    useLodgeStore.setState({ lodges: level + 1 });
+    upgradeSawmill();
+    useLodgeStore.setState({ lodges: level + 2 });
+    useWoodStore.setState({ wood: wood - 0.01 });
+    upgradeSawmill();
+    useWoodStore.setState({ wood });
+    useProjectStore.setState({ science: science - 0.01 });
+    upgradeSawmill();
+    expect(useProjectStore.getState().sawmill).toBe(level);
+    useProjectStore.setState({ science });
+    upgradeSawmill();
+    expect(useProjectStore.getState()).toMatchObject({ sawmill: level + 1, science: 0 });
+    expect(useWoodStore.getState().wood).toBe(0);
+  }
+  useLodgeStore.setState({ lodges: 5 });
+  useWoodStore.setState({ wood: 200 });
+  useProjectStore.setState({ science: 80 });
+  upgradeSawmill();
+  expect(useProjectStore.getState()).toMatchObject({ sawmill: 3, science: 80 });
+  reset();
+  expect(useProjectStore.getState().sawmill).toBe(0);
 });

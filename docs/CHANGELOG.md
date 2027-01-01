@@ -1,6 +1,12 @@
 # Damn Beavers release history
 
-See the [roadmap](../ROADMAP.md) for experiments and future work.
+For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
+
+## 0.3.0 — winter, production and simulations
+
+Increase field and bank prices exponentially. Ordinary fields produce 25% of normal yield in winters from Year 2 onward. Show the reserve needed for current residents before conversion and flag harsher winters on offline return. Add three River Sawmill levels after surveying. Existing colonies keep their banks and start with no sawmill upgrades. See [Chrome measurements](balance.md).
+
+Add [paired simulations](simulations.md) for progression and five winters. Resource caps remain experimental.
 
 ## 0.2.3 — progressive interface and Debug Panel
 

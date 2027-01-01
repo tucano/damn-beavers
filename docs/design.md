@@ -32,6 +32,10 @@ In development, **Debug Panel** occupies a full-width row below the header and c
 
 Edit the [Tailwind theme](../tailwind.config.js) for colors and font stacks, [shared styles](../src/styles/globals.css) for typography and control states, and [Home](../src/pages/Home/Home.tsx) for the responsive grid.
 
+## Winter planning
+
+For banks, show the mud already available and the remaining digger-days. For conversions, compare the reserve with the coming winter's deficit at current staffing. Keep the lodge forecast labeled for full housing so the two populations are easy to distinguish. Check readable prices on narrow screens and keyboard access before relying on a warning.
+
 ## Header graphics
 
 The [source PNG](assets/damn-beavers-logo.png) is used by the README. Keep it outside `public/` so Vite ships only the optimized variants and [SVG favicon](../public/favicon.svg). If the artwork changes, regenerate the transparent WebP files from the repository root with the `cwebp` encoder.

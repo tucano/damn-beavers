@@ -1,8 +1,8 @@
 import {
   BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_PRODUCTION_PER_TICK, HEALTH_RECOVERY_PER_TICK,
-  SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD, IRRIGATION_PER_FIELD, IRRIGATOR_FIELDS,
-} from '@/config/game';
-import { getSeason } from './gameTimeHelper';
+  DAYS_IN_YEAR, FIRST_WINTER_YIELD, SPRING_YIELD, STARVATION_DAMAGE_PER_TICK, WINTER_YIELD, IRRIGATION_PER_FIELD, IRRIGATOR_FIELDS,
+} from '../config/game.ts';
+import { getSeason } from './gameTimeHelper.ts';
 
 export function irrigationBonus(fields: number, workers: number) {
   return Math.min(fields, IRRIGATOR_FIELDS * workers) * IRRIGATION_PER_FIELD;
@@ -10,7 +10,8 @@ export function irrigationBonus(fields: number, workers: number) {
 
 export function harvestPerTick(fields: number, day: number, protectedFields = 0, irrigators = 0) {
   const season = getSeason(day);
-  const modifier = season === 'Winter' ? WINTER_YIELD : season === 'Spring' ? SPRING_YIELD : 1;
+  const winter = day < DAYS_IN_YEAR ? FIRST_WINTER_YIELD : WINTER_YIELD;
+  const modifier = season === 'Winter' ? winter : season === 'Spring' ? SPRING_YIELD : 1;
   const sheltered = season === 'Winter' ? Math.min(fields, protectedFields) : 0;
   return (fields - sheltered) * BERRY_FIELD_PRODUCTION_PER_TICK * modifier
     + sheltered * BERRY_FIELD_PRODUCTION_PER_TICK + irrigationBonus(fields, irrigators);

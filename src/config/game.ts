@@ -6,7 +6,8 @@ export const BERRY_CONSUMPTION_PER_TICK = 0.85;
 export const MAX_BEAVER_HEALTH = 100;
 export const STARVATION_DAMAGE_PER_TICK = 0.5;
 export const HEALTH_RECOVERY_PER_TICK = 0.05;
-export const WINTER_YIELD = 0.5;
+export const FIRST_WINTER_YIELD = 0.5;
+export const WINTER_YIELD = 0.25;
 export const SPRING_YIELD = 1.5;
 
 // Season lengths
@@ -26,7 +27,7 @@ export const GAME_TICK_TIME = 1000 / TICKS_PER_DAY;
 export const BERRIES_PER_WOOD = 100;
 export const WOOD_RESERVE_DAYS = 10;
 export const BERRY_FIELD_BASE_COST = 10;
-export const BERRY_FIELD_PRICE_RATIO = 1.12;
+export const BERRY_FIELD_PRICE_RATIO = 1.18;
 export const BERRY_FIELD_PRODUCTION_PER_TICK = 0.63;
 
 export const LODGE_BASE_COST_WOOD = 50;
@@ -37,7 +38,14 @@ export const BEAVER_GROWTH_RATIO = 0.75;
 export const WOOD_GNAWER_PRODUCTION_PER_TICK = 0.018;
 
 export const MUD_PER_TICK = 0.125;
-export const FIELD_PROTECTION_COST = 2.5;
+export const FIELD_PROTECTION_BASE_DAYS = 6;
+export const FIELD_PROTECTION_PRICE_RATIO = 1.15;
+export const SAWMILL_LEVELS = 3;
+export const SAWMILL_MULTIPLIER = 1.5;
+export const SAWMILL_BASE_WOOD = 25;
+export const SAWMILL_BASE_SCIENCE = 10;
+export const SAWMILL_PRICE_RATIO = 2;
+export const SAWMILL_MIN_LODGES = 2;
 export const WORKSHOP_COST = 25;
 export const WORKSHOP_MULTIPLIER = 2;
 

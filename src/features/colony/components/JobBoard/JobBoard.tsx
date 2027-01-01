@@ -1,3 +1,4 @@
+import { formatRate } from '@/utils/numberHelper';
 import { Panel } from '@/components/common/Panel/Panel';
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import { Briefcase } from 'lucide-react';
@@ -61,7 +62,7 @@ export function JobBoard() {
                                 <div>
                                     <span className="font-bold text-ink block">{label}</span>
                                     <span className="text-xs text-muted">
-                                        +{(locked ? 0 : output * TICKS_PER_DAY).toFixed(2)} {resource} / day
+                                        +{formatRate(locked ? 0 : output * TICKS_PER_DAY)} {resource} / day
                                     </span>
                                 </div>
                                 <span className="text-xl tabular-nums text-ink">{workers}</span>

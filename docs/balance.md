@@ -1,59 +1,54 @@
-# Wood Era balance
+# Colony balance and progression
 
 [Current player rules](../README.md) · [Balance constants](../src/config/game.ts) · [Open questions](../ROADMAP.md)
 
 ## Opening strategies
 
-Run `npm run test:e2e -- e2e/economy` to replay the [production scenarios](../e2e/economy/progression.spec.ts). Start with ten gathers and one field. Buy at most one field per day until the target is reached. Use a single surplus conversion as soon as it funds each purchase at a daily check. Assign a Wood Gnawer six and twelve days after each lodge. The clock and arrivals are controlled. These tests measure progression. Discoverability requires human playtests.
-
-The [base exchange](https://kittensgame.com/web/js/workshop.js) costs 100 food per wood in both games. For the reference estimate, start with one field and zero food. Each day add 1.875 food per field in spring and 1.25 in summer. Buy at most one field per day at `10 × 1.12^fieldsOwned`, keeping fractional prices. After reaching the target, save 500 food for five conversions. Multiply elapsed days by two seconds. Ignore caps, weather, bonuses and input time. The Damn Beavers columns are measured in production Chrome, with one second per game day and the batch reserve included.
+Run `npm run test:e2e -- e2e/economy` in [Chrome](browser-tests.md). The [progression tests](../e2e/economy/progression.spec.ts) buy at most one field daily after ten gathers, then convert surplus when it funds the next purchase. Assign workers six and twelve days after each lodge. Dates are elapsed game days. For random arrivals and experimental storage see [simulations](simulations.md).
 
 | Fields | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 6 | 122 | 162 | 198 | 306 | 291 |
-| 12 | 100 | 118 | 139 | 186 | 190 |
-| 20 | 114 | 103 | 116 | 146 | 152 |
+| 6 | 122 | 162 | 198 | 307 | 292 |
+| 12 | 100 | 120 | 141 | 187 | 192 |
+| 20 | 114 | 109 | 122 | 152 | 158 |
 
-The 50-wood lodge stays because the two larger openings reach housing within 18 seconds of the simplified reference model. With 6 fields the gap is 40 seconds. The [reference library](https://kittensgame.com/web/js/buildings.js) costs 25 wood and opens research. Our Workshop opens a second job. At 25 instead of 30 wood, its payback with two workers drops from 83.3 to 69.4 days. Building it first now advances the second lodge by 15 days with six fields and delays it by four to six days with larger farms. These runs keep both workers on wood.
-
-One protected field adds the winter output of one more bare field. At the old price a digger gave up eight days of boosted wood, worth 288 berries at the manual exchange rate. At 2.5 mud the trade costs two days, equivalent to 72 berries. Field 19 costs 76 berries. New fields still produce in every season. Protection preserves food stocks when wood and labor are available.
-
-## Winter risk
-
-In the direct expansion runs, the six-, twelve- and twenty-field openings took 22, 28 and 36 clicks through the second lodge. These counts include gathering, fields, two batches, two lodges and two assignments. After housing four workers, stop spending and suppress replacement arrivals. All four original residents died by day 500 with six fields. All four stayed healthy with twelve or twenty. Six unprotected fields leave a winter deficit of 15.1 berries per day, so the ten-day conversion reserve can run out.
+The reference hut estimates start with one field, spring yield of 1.875 food/day, fractional prices and five 100-food conversions. They exclude bonuses and input time. At normal speed one Damn Beavers day takes a second.
 
 ## First-year baseline
 
-With twenty fields by day 26, buy only the first lodge and assign two workers on days 109 and 115. On day 400 both workers had full health, 103.68 wood and 38,893.65 berries. Pause and reload preserved the balances. One batch replaced 50 single conversions. An earlier run limited to one single conversion per day reached the first lodge on day 105. The conversion policy and random arrivals differed between runs.
+With twenty fields, the first qualifying batch produces 51 wood. With just one lodge, workers assigned on days 115 and 121 finish day 400 with 102.52 wood and 37,817.75 berries. Pause and reload preserved both balances.
 
-## Reference mechanics
+With Workshop first, research competes with housing. Two diggers take two days to fund the survey mud. Five days of surveying and four of research then unlock the first sawmill if wood is available.
 
-Comparison with the public JavaScript of [Kittens Game](https://kittensgame.com/web/) ([web version 1.6.1.12](https://kittensgame.com/web/version.json), [revision 183](https://kittensgame.com/web/build.version.json)). These are base values before bonuses or weather. The links track the live release.
+| 20 fields, Workshop first | Lodge 1 | Lodge 2 | Lodge 3 | Lodge 4 |
+| --- | ---: | ---: | ---: | ---: |
+| Previous model | 103 | 152 | 207 | 301 |
+| Field ratio 1.18 | 109 | 158 | 214 | 308 |
+| 1.18 and sawmills | 109 | 158 | 223 | 290 |
 
-| Mechanic | Kittens Game | Damn Beavers |
-| --- | --- | --- |
-| [Clock](https://kittensgame.com/web/game.js) and [seasons](https://kittensgame.com/web/js/calendar.js) | 5 ticks/s, 10 ticks/day, spring first, winter yield 25% | 10 ticks/s, 10 ticks/day, winter first, winter yield 50% |
-| [Fields and housing](https://kittensgame.com/web/js/buildings.js) | Field costs 10 and grows by ×1.12, producing 0.125 per tick before seasonal effects. A hut costs 5 wood and grows by ×2.5. | Same starting field cost and ratio, 0.63 per tick. Lodge costs 50 wood and grows by ×1.75, matching the reference’s storage barn pricing. Both huts and lodges add two places. |
-| [Population and work](https://kittensgame.com/web/js/village.js) | Arrival progress accumulates at 0.01 per tick. Base food demand is 0.85 and wood output is 0.018 per worker per tick. | One random arrival roll per tick with room. Same base demand and worker output per tick, twice the nominal rate per second. |
-| [Unlocks](https://kittensgame.com/web/js/science.js) | Early buildings appear at resource thresholds. Housing opens village management. A library enables scholars and research. Calendar leads to Agriculture, opening farming and storage. | All five village actions are visible initially. The first lodge reveals jobs and the Workshop. The Workshop unlocks Mud Diggers. |
-| [Elapsed time](https://kittensgame.com/web/js/time.js) | The early redshift limit is ten years, with two seconds per day. | Players choose whether to advance up to one year. See the [benchmark](development.md#offline-simulation-benchmark). |
+Sawmills delay lodge three by nine days but advance lodge four by 18. Level three finishes on day 322. Eight workers then produce 9.72 wood/day. Both colonies stopped spending after their final purchase and survived winter at full health.
+
+## Winter risk
+
+In Chrome, eight healthy residents entered winter with 20 fields and 6,000 berries. Demand was 68/day and the unprotected harvest was 31.5/day. The tests suppress replacements to track the original residents.
+
+| Strategy | Edible stock after spending | Outcome |
+| --- | ---: | --- |
+| Keep food | 6,000 | All eight stayed healthy |
+| Convert surplus | 700 | All eight died on winter day 57 |
+| Deposit 2,000 then convert | 2,700 | All eight reached spring at 30.15% health |
+| Protect eight fields then convert | 738 | All eight stayed healthy with 868 berries left |
+
+The last run started eleven days earlier with the same stocks. Eight diggers collected 110 mud and spent 106.25. The autumn surplus added 638 berries before conversion. With no banks, full meals require 3,650 berries and survival requires more than 2,290. The warning reflects current staffing and food after conversion. Future arrivals and spending can change the outcome.
+
+With fixed daily demand D, harvest H and stock B, a healthy resident loses `5 × max(0, 100 × (D − H) − B) / D` health over winter, capped at death. This assumes no changes to staffing or spending. An 80% ration for the entire winter is lethal on the final tick. See [winter tests](../e2e/economy/second-winter.spec.ts).
 
 ## Planting or protecting five fields
 
-In the Workshop-first runs, fill both lodges and compare two choices on day 390. Either buy five fields immediately or move one of four Wood Gnawers to digging for ten days and protect five fields on day 400. Return the digger to wood for winter. All four residents survived to day 500 in all six runs.
+On day 358 plant five fields or dig for 42 days and protect five on day 400. Planting costs 190, 518 or 1,958 berries starting from 6, 12 or 20 fields. It adds 1,323 autumn berries and 787.5 winter berries. Banks cost 52.5 mud, forgo 15.12 Workshop wood and add 2,362.5 winter berries. Four residents survived all six runs.
 
-| Starting fields | Berries spent planting | Extra berries left by planting vs protecting on day 500 |
-| ---: | ---: | ---: |
-| 6 | 123 | +192 |
-| 12 | 244 | +71 |
-| 20 | 611 | −296 |
+## Reference mechanics
 
-The five new fields earn 315 berries before winter. Both strategies then add 15.75 winter berries per day. Protecting saves the purchase price but gives up 3.60 wood. Keep both costs for now. Planting favors early expansion and protection preserves immediate reserves on larger farms.
+[Kittens Game](https://kittensgame.com/web/) 1.6.1.12.r184 starts in spring. Its [fields and huts](https://kittensgame.com/web/js/buildings.js) grow in price by ×1.12 and ×2.5. Both games start with a [100-to-one exchange](https://kittensgame.com/web/js/workshop.js). Its [research](https://kittensgame.com/web/js/science.js) unlocks jobs and buildings together.
 
-## Survey or housing
-
-A second lodge costs 87 wood. Starting a survey with an existing Workshop costs 15 wood and 5 mud. Starting from zero mud takes four digger-days, then ten surveyor-days. With two beavers the project takes seven days. Replacing two boosted Wood Gnawers for that time gives up 5.04 wood. The combined cost is 20.04 wood toward the next lodge, before further conversions.
-
-## Irrigation or reserves
-
-For a full winter with six ordinary fields and four residents, two Irrigators produce enough extra food to finish with 380 berries from an empty start. They give up 72 wood over 100 days compared with two boosted Wood Gnawers. A Food Store with 1,510 berries instead covers the exact deficit, leaving all four workers free. Storage protects food from spending and does not create food. Both cases are covered by [simulation tests](../src/store/engineering.test.ts).
+[Axes](https://kittensgame.com/web/js/workshop.js) add bonuses to one job multiplier. Mills apply a separate [production factor](https://kittensgame.com/web/game.js). With mineral and iron axes and three basic mills, two woodcutters yield `2 × 0.018 × (1 + 0.70 + 0.50) × (1 + 0.30) = 0.10296` wood/tick before other effects. Damn Beavers compounds worker output across three sawmill levels.

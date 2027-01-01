@@ -5,14 +5,15 @@ import { useMudStore } from './useMudStore';
 import { useBerryStore } from './useBerryStore';
 import {
   RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
-  FIELD_PROTECTION_COST, WORKSHOP_COST, WORKSHOP_MULTIPLIER, WOOD_GNAWER_PRODUCTION_PER_TICK,
+  SAWMILL_LEVELS, WORKSHOP_COST,
 } from '@/config/game';
 import { saveStorage } from './saveStorage';
+import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './useLodgeStore';
 import { useWoodStore } from './useWoodStore';
 
 const initial = {
-  workshop: false, protectedFields: 0, survey: null as number | null,
+  workshop: false, sawmill: 0, protectedFields: 0, survey: null as number | null,
   science: 0, irrigation: false, storage: false, stored: 0,
 };
 
@@ -23,6 +24,8 @@ interface Projects {
   stored: number;
   research: (branch: 'irrigation' | 'storage') => void;
   transfer: (deposit: boolean) => void;
+  sawmill: number;
+  upgradeSawmill: () => void;
   workshop: boolean;
   survey: number | null;
   startSurvey: () => void;
@@ -62,12 +65,22 @@ export const useProjectStore = create<Projects>()(persist(
       mud.increaseMud(-SURVEY_MUD);
       set({ survey: 0 });
     },
+    upgradeSawmill: () => {
+      const { sawmill, science, survey } = get();
+      if (survey !== SURVEY_WORK || sawmill >= SAWMILL_LEVELS) return;
+      const cost = sawmillCost(sawmill);
+      const wood = useWoodStore.getState();
+      if (useLodgeStore.getState().lodges < cost.lodges || wood.wood < cost.wood || science < cost.science) return;
+      wood.increaseWood(-cost.wood);
+      set({ sawmill: sawmill + 1, science: science - cost.science });
+    },
     protectField: () => {
       const { workshop, protectedFields } = get();
       const mud = useMudStore.getState();
+      const cost = protectionCost(protectedFields);
       if (!workshop || protectedFields >= useBerryFieldStore.getState().berryFields
-        || mud.mud < FIELD_PROTECTION_COST) return;
-      mud.increaseMud(-FIELD_PROTECTION_COST);
+        || mud.mud < cost) return;
+      mud.increaseMud(-cost);
       set({ protectedFields: protectedFields + 1 });
     },
     buildWorkshop: () => {
@@ -81,5 +94,4 @@ export const useProjectStore = create<Projects>()(persist(
   { name: 'project-storage', storage: saveStorage<Projects>() },
 ));
 
-export const woodPerTick = ({ workshop }: Projects) =>
-  WOOD_GNAWER_PRODUCTION_PER_TICK * (workshop ? WORKSHOP_MULTIPLIER : 1);
+export { woodPerTick } from '@/utils/economy';

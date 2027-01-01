@@ -8,4 +8,6 @@ Start fresh, pause, gather 11 berries and buy a field. Reload immediately. Wait 
 
 **Playtest** — How does the player tell whether the clock restarted on reload?
 
+**Manual follow-up** — Can the player explain why a paused return skips the elapsed-time choice and what would happen to meals in a running save?
+
 [Automated check](../../e2e/journeys/return-to-colony.spec.ts)

@@ -1,3 +1,4 @@
+import { formatRate } from '@/utils/numberHelper';
 import { useEffect } from 'react';
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
@@ -88,6 +89,7 @@ export function VillageActions() {
                         variant="wood"
                     />
                 )}
+                {population > 0 && <WinterForecast population={population} spending={batch * BERRIES_PER_WOOD} />}
             </div>
 
             {(showField || showBuildingActions) && (
@@ -98,7 +100,7 @@ export function VillageActions() {
                             disabled={!canAffordField}
                             label="Berry Field"
                             subLabel={`Cost: ${nextFieldCost} Berries`}
-                            tooltip={`Owned: ${berryFields} · +${fieldYield.toFixed(2)} berries/day this season`}
+                            tooltip={`Owned: ${berryFields} · +${formatRate(fieldYield)} berries/day this season`}
                             icon={Wheat}
                             variant="field"
                         />

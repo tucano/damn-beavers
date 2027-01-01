@@ -22,3 +22,6 @@ export function formatPercent(value: number): string {
   if (value < 100 && rounded === 100) return '>99.99%';
   return `${rounded}%`;
 }
+
+// Later harvests and sawmill rates can include half a hundredth per day.
+export const formatRate = (value: number) => value.toFixed(3).replace(/0$/, '');

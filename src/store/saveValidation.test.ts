@@ -10,7 +10,7 @@ it.each([
 ] as const)('restores project data safely from %j', (state, workshop, protectedFields, damaged) => {
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
-  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedFields, survey: null, science: 0, stored: 0, irrigation: false, storage: false });
+  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedFields, survey: null, sawmill: 0, science: 0, stored: 0, irrigation: false, storage: false });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 
@@ -31,4 +31,12 @@ it.each([
   const raw = JSON.stringify({ state: { workshop: true, ...values } });
   expect(readSave('project-storage', raw, report)?.state).toMatchObject({ science, stored });
   expect(report.mock.calls.length > 0).toBe(damaged);
+});
+
+it.each([0, 1, 3, -1, 1.5, 4])('validates sawmill level %i', sawmill => {
+  const report = vi.fn();
+  const raw = JSON.stringify({ state: { workshop: true, survey: 100, sawmill } });
+  const valid = [0, 1, 3].includes(sawmill);
+  expect(readSave('project-storage', raw, report)?.state).toMatchObject({ sawmill: valid ? sawmill : 0 });
+  expect(report).toHaveBeenCalledTimes(valid ? 0 : 1);
 });

@@ -28,6 +28,12 @@ Use `npm test` for watch mode. When changing simulation logic, compare individua
 
 Run `npm run coverage` to check the 90% project-wide thresholds for statements, branches, functions and lines. View `coverage/index.html` or use `coverage/lcov.info`.
 
+### Reviewing balance changes
+
+Compare [simulations](simulations.md) with the [Chrome baseline](balance.md). When implementing a trial, put shared values in [game configuration](../src/config/game.ts). Calculate exponential prices from the unrounded base and count owned. Check the displayed price and actual deduction just below and exactly at the threshold, then reload. Use the same harvest calculation for forecasts and meals.
+
+Compare a single tick, a day jump and offline catch-up across elapsed days 100, 200, 300 and 400. Include one colony with stored food and one with no reserves. Check deaths by original resident, since arrivals can mask losses. Record deliberate changes to expected economy milestones before updating the player guide.
+
 ### Browser regression checks
 
 Run `npm run test:e2e` for gameplay changes. The [Playwright guide](browser-tests.md) covers setup, project selection and reports. Use the [player journeys](journeys/README.md) for human playtests.

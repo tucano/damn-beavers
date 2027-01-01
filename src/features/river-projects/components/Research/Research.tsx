@@ -1,5 +1,7 @@
-import { Warehouse, Waves } from 'lucide-react';
-import { IRRIGATOR_FIELDS, IRRIGATION_PER_FIELD, RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, TICKS_PER_DAY } from '@/config/game';
+import { sawmillCost } from '@/utils/buildingCosts';
+import { useLodgeStore } from '@/store/useLodgeStore';
+import { Axe, Warehouse, Waves } from 'lucide-react';
+import { SAWMILL_LEVELS, SAWMILL_MULTIPLIER, IRRIGATOR_FIELDS, IRRIGATION_PER_FIELD, RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, TICKS_PER_DAY } from '@/config/game';
 import { useProjectStore } from '@/store/useProjectStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useBerryStore } from '@/store/useBerryStore';
@@ -7,7 +9,9 @@ import { formatBalance } from '@/utils/numberHelper';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
 export function Research() {
-  const { science, research, irrigation, storage, stored, transfer } = useProjectStore();
+  const { sawmill, upgradeSawmill, science, research, irrigation, storage, stored, transfer } = useProjectStore();
+  const lodges = useLodgeStore(state => state.lodges);
+  const cost = sawmillCost(sawmill);
   const wood = useWoodStore(state => state.wood);
   const berries = useBerryStore(state => state.berries);
   const action = 'rounded-lg bg-raised px-3 py-2 text-sm font-semibold disabled:opacity-50';
@@ -17,8 +21,15 @@ export function Research() {
         <h3>Research</h3>
         <span className="tabular-nums">{formatBalance(science)} Science</span>
       </div>
-      {(!irrigation || !storage) && (
-        <p className="text-xs text-muted">Assign Researchers to earn Science. You can complete both projects in either order.</p>
+      {(!irrigation || !storage || sawmill < SAWMILL_LEVELS) && (
+        <p className="text-xs text-muted">Assign Researchers to earn Science. Choose food security or faster wood production.</p>
+      )}
+      <p className="text-sm text-moss">River Sawmill · Level {sawmill}/{SAWMILL_LEVELS}</p>
+      {sawmill < SAWMILL_LEVELS && (
+        <VillageActionButton label={sawmill ? 'Upgrade Sawmill' : 'Build Sawmill'} icon={Axe} variant="wood"
+          subLabel={`Cost: ${cost.science} Science · ${cost.wood} Wood`}
+          benefit={`Requires ${cost.lodges} lodges · ${SAWMILL_MULTIPLIER}× Wood Gnawer production`}
+          disabled={lodges < cost.lodges || science < cost.science || wood < cost.wood} onClick={upgradeSawmill} />
       )}
       {irrigation ? (
         <p className="text-sm text-moss">Irrigation ready · Assign Irrigators on the Job Board.</p>

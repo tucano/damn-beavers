@@ -24,6 +24,8 @@ The [deployment workflow](../.github/workflows/deploy.yml) is already checked in
 
 The smoke tests use Google Chrome on the Ubuntu runner. A failing check blocks deployment. Download the Playwright report from the failed run within seven days when available.
 
+The smoke suite skips the [economy scenarios](browser-tests.md) and full winter journey. Run those separately when reviewing gameplay changes. Keep proposed values on the roadmap until the corresponding rules ship.
+
 Configure Pages to serve the root of `gh-pages`. Treat that branch as generated output. Edit source on a development branch. After a release, check the workflow result and open the published game to verify that scripts, styles and the logo load under `/damn-beavers/`.
 
 ## Build and publish commands

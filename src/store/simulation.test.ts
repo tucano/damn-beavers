@@ -329,3 +329,36 @@ it('completes a survey once across a season change and releases surviving worker
   run(true);
   useProjectStore.getState().reset();
 });
+
+it.each([400, 800])('applies harsh winter after the last autumn tick at day %i, including catch-up', boundary => {
+  function run(mode: 'tick' | 'jump' | 'offline') {
+    useTimeStore.setState({ days: boundary - 1, ticks: (boundary - 1) * TICKS_PER_DAY, isPaused: false });
+    useProjectStore.getState().reset();
+    useProjectStore.setState({ workshop: true, survey: 100, sawmill: 3, protectedFields: 1 });
+    useBerryFieldStore.setState({ berryFields: 3 });
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryStore.setState({ berries: 0 });
+    useWoodStore.setState({ wood: 0 });
+    useBeaverStore.getState().reset();
+    useBeaverStore.getState().addBeavers(2);
+    useBeaverStore.getState().assignJob('woodGnawer', 2);
+    const clock = useTimeStore.getState();
+    if (mode === 'tick') {
+      for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
+    } else if (mode === 'jump') clock.increaseDays(2);
+    else {
+      useTimeStore.setState({ offlineDays: 2 });
+      clock.resolveAbsence(true);
+    }
+    return {
+      berries: useBerryStore.getState().berries, wood: useWoodStore.getState().wood,
+      health: useBeaverStore.getState().beavers.map(b => b.health),
+    };
+  }
+  const result = run('tick');
+  expect(run('jump')).toEqual(result);
+  expect(run('offline')).toEqual(result);
+  expect(result.wood).toBeCloseTo(4.86);
+  expect(result.berries).toBe(0);
+  for (const hp of result.health) expect(hp).toBeCloseTo(100 - 5 * (34 - 18.9 - 9.45) / 17);
+});

@@ -1,18 +1,22 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { GAME_TICK_TIME, TICKS_PER_DAY } from '../../src/config/game';
+import { GAME_TICK_TIME, SURVEY_WORK, TICKS_PER_DAY } from '../../src/config/game';
 
 export const saveKey = 'damn-beavers:save:v1';
 
 type Colony = {
+  days?: number;
+  foodStore?: boolean;
   berries?: number;
   fields?: number;
   lodges?: number;
   residents?: string[];
 };
 
-function snapshot({ berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
+function snapshot({ days = 0, foodStore, berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
   const record = (state: object) => JSON.stringify({ state, version: 0 });
   return JSON.stringify({
+    'time-storage': JSON.stringify({ state: { ticks: days * TICKS_PER_DAY, isPaused: false }, version: 1 }),
+    ...(foodStore && { 'project-storage': record({ workshop: true, survey: SURVEY_WORK, storage: true }) }),
     'berry-storage': record({ berries }),
     'berry-field-storage': record({ berryFields: fields }),
     'lodge-storage': record({ lodges }),
