@@ -14,3 +14,4 @@ Read [README.md](README.md) for playable features and [ROADMAP.md](ROADMAP.md) f
 - Keep shared balance values in `src/config/game.ts`. Check units carefully. One day is ten ticks. Update tests beside the stores or components affected by a change.
 - When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. Keep the equivalence checks in `src/store/simulation.test.ts` passing.
 - For code changes, run `npm test -- --run`, `npm run lint` and `npm run build`. For gameplay changes, also exercise the affected interactions in the browser.
+- Run simulation commands (`npm run simulate*`) and end-to-end test suites only when the user explicitly requests them.

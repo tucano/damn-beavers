@@ -26,7 +26,7 @@ const preview: Preview = {
   },
   initialGlobals: { locale: 'en' },
   beforeEach({ parameters, globals }) {
-    seedPreview(parameters.colony as PreviewOptions | undefined);
+    if (parameters.colony !== false) seedPreview(parameters.colony as PreviewOptions | undefined);
     setLanguage(globals.locale);
     return resetPreview;
   },
