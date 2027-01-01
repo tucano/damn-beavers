@@ -1,12 +1,28 @@
 /// <reference types="vitest" />
 import path from 'path';
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
+function readGitCommit() {
+  try {
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: __dirname,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return '';
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   base: '/damn-beavers/',
   plugins: [react()],
+  define: {
+    'import.meta.env.VITE_GIT_COMMIT': JSON.stringify(command === 'serve' ? readGitCommit() : ''),
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -30,4 +46,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
