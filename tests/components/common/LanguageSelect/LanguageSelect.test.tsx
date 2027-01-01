@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { setLanguage } from '@/i18n';
-import { LanguageSelect } from '@/components/common/LanguageSelect';
+import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 
 afterEach(() => {
   vi.restoreAllMocks();
