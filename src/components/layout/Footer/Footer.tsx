@@ -1,4 +1,4 @@
-import { LanguageSelect } from '@/components/common/LanguageSelect';
+import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 import { useMessages } from '@/i18n';
 import { version } from '../../../../package.json';
 import license from '../../../../LICENSE?raw';
