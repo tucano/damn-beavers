@@ -6,6 +6,8 @@ Damn Beavers is an incremental colony game inspired by [Kittens Game](https://ki
 
 [Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
+Choose **English** or **Italiano** in the footer. The game starts in Italian for Italian browsers and in English otherwise. Your choice is saved locally and applies immediately.
+
 ## Your first colony
 
 1. Gather ten berries and buy a **Berry Field**. It grows food automatically. The next field costs 11 berries. Each price grows by ×1.18 before rounding down.

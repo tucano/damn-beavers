@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n';
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
 import { resetPanelPreferences } from '@/store/panelPreferences';
@@ -15,6 +16,7 @@ import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import * as gameConstants from '@/config/game';
 
 export function DebugPanel() {
+    const t = useMessages();
     const addBeavers = useBeaverStore(state => state.addBeavers);
     const increaseBerries = useBerryStore(state => state.increaseBerries);
     const increaseWood = useWoodStore(state => state.increaseWood);
@@ -23,7 +25,7 @@ export function DebugPanel() {
     const setTimeMultiplier = useTimeStore(state => state.setTimeMultiplier);
 
     const resetCalendar = () => {
-        if (!window.confirm('Return to the first day of winter? Existing beavers keep their ages and their birthdays move to day one.')) return;
+        if (!window.confirm(t.confirmTime)) return;
         const colony = useBeaverStore.getState();
         colony.setBeavers(colony.beavers.map(beaver => ({ ...beaver, birthday: 0 })));
         useTimeStore.setState({ ticks: 0, days: 0 });
@@ -31,7 +33,7 @@ export function DebugPanel() {
     };
 
     const resetColony = () => {
-        if (!window.confirm('Erase this local colony, including all beavers, buildings, resources and logs? A new colony will start at 1× speed.')) return;
+        if (!window.confirm(t.confirmAll)) return;
         resetPanelPreferences();
         useBerryStore.getState().reset();
         useBeaverStore.getState().reset();
@@ -54,7 +56,7 @@ export function DebugPanel() {
     };
 
     return (
-        <Panel panelId="debug-panel" title="Debug Panel" icon={Settings2}>
+        <Panel panelId="debug-panel" title={t.debug} icon={Settings2}>
             <div className="space-y-4">
                 <Statistics />
                 <div>
@@ -64,19 +66,19 @@ export function DebugPanel() {
                             aria-describedby="housing-bypass"
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
-                            + Beaver
+                            {t.addBeaver}
                         </button>
                         <button
                             onClick={() => increaseBerries(1000)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
-                            +1000 Berries
+                            {t.addBerries}
                         </button>
                         <button
                             onClick={() => increaseWood(10)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
-                            +10 Wood
+                            {t.addWood}
                         </button>
                         <button
                             onClick={toggleSpeed}
@@ -85,52 +87,52 @@ export function DebugPanel() {
                                 : 'bg-raised hover:bg-line text-ink border-line'
                                 }`}
                         >
-                            {timeMultiplier === 100 ? '1x Speed' : '100x Speed'}
+                            {timeMultiplier === 100 ? t.normal : t.fast}
                         </button>
                     </div>
                     <p id="housing-bypass" className="mt-2 text-xs text-muted">
-                        + Beaver ignores housing capacity.
+                        {t.ignoreHousing}
                     </p>
                 </div>
 
                 <fieldset className="border-t border-line pt-2">
                     <legend className="pr-2 text-xs font-bold uppercase tracking-widest text-muted">
-                        Local save resets
+                        {t.reset}
                     </legend>
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={resetCalendar}
                             className="flex-auto py-2 px-3 rounded-lg border border-gold/60 text-sm font-semibold text-gold hover:bg-gold/10"
                         >
-                            Reset Time
+                            {t.resetTime}
                         </button>
                         <button
                             onClick={resetColony}
                             className="flex-auto py-2 px-3 rounded-lg border border-danger/60 text-sm font-semibold text-danger bg-danger/10 hover:bg-danger/20"
                         >
-                            Reset All
+                            {t.resetAll}
                         </button>
                     </div>
                     <p className="mt-2 text-xs text-muted">
-                        Reset Time keeps the colony, speed and pause state. Reset All erases the colony.
+                        {t.resetHint}
                     </p>
                 </fieldset>
 
                 <details>
-                    <summary className="cursor-pointer rounded-lg py-2 text-sm font-semibold text-muted">Game Constants</summary>
-                    <div className="max-h-64 overflow-auto rounded-lg border border-line" role="region" aria-label="Game Constants" tabIndex={0}>
-                        <table className="w-full text-left text-xs text-muted" aria-label="Game Constants">
+                    <summary className="cursor-pointer rounded-lg py-2 text-sm font-semibold text-muted">{t.constants}</summary>
+                    <div className="max-h-64 overflow-auto rounded-lg border border-line" role="region" aria-label={t.constants} tabIndex={0}>
+                        <table className="w-full text-left text-xs text-muted" aria-label={t.constants}>
                             <thead className="sticky top-0 bg-raised uppercase text-muted">
                                 <tr>
-                                    <th className="px-3 py-2">Name</th>
-                                    <th className="px-3 py-2">Value</th>
+                                    <th className="px-3 py-2">{t.name}</th>
+                                    <th className="px-3 py-2">{t.value}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-line">
                                 {Object.entries(gameConstants).map(([key, value]) => (
                                     <tr key={key} className="hover:bg-inset">
                                         <td className="px-3 py-1 tabular-nums">{key}</td>
-                                        <td className="px-3 py-1 tabular-nums text-muted">{value.toString()}</td>
+                                        <td className="px-3 py-1 tabular-nums text-muted">{t.decimal(value)}</td>
                                     </tr>
                                 ))}
                             </tbody>

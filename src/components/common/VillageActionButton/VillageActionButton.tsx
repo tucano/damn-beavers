@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n';
 import { useId, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -24,6 +25,7 @@ export function VillageActionButton({
     icon: Icon,
     variant,
 }: VillageActionButtonProps) {
+    const t = useMessages();
     const tooltipId = useId();
     const [showTooltip, setShowTooltip] = useState(false);
     const button = (
@@ -39,7 +41,7 @@ export function VillageActionButton({
     );
     if (!tooltip) return button;
     return (
-        <div className="relative" role="group" aria-label={`${label} details`}
+        <div className="relative" role="group" aria-label={t.details(label)}
             tabIndex={disabled ? 0 : undefined} aria-describedby={disabled ? tooltipId : undefined}
             onMouseEnter={() => setShowTooltip(true)} onMouseLeave={() => setShowTooltip(false)}
             onFocus={() => setShowTooltip(true)}

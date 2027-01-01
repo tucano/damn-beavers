@@ -1,4 +1,4 @@
-import { formatRate } from '@/utils/numberHelper';
+import { useMessages } from '@/i18n';
 import { useEffect } from 'react';
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
@@ -18,6 +18,7 @@ import { berryFieldCost, lodgeCost } from '@/utils/buildingCosts';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
 export function VillageActions() {
+    const t = useMessages();
     const fieldYield = useTimeStore(state => harvestPerTick(1, state.days) * TICKS_PER_DAY);
     const increaseBerries = useBerryStore((state) => state.increaseBerries);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
@@ -53,13 +54,13 @@ export function VillageActions() {
     }, [discover, showField, showGnaw, showBatch, showBuildingActions]);
 
     return (
-        <Panel panelId="village-actions" title="Village Actions" icon={Pickaxe}>
+        <Panel panelId="village-actions" title={t.village} icon={Pickaxe}>
 
             <div className="grid gap-2.5">
                 <VillageActionButton
                     onClick={() => increaseBerries(1)}
-                    label="Gather Berries"
-                    subLabel="+1 Berry"
+                    label={t.gather}
+                    subLabel={t.oneBerry}
                     icon={Barrel}
                     variant="berries"
                 />
@@ -67,8 +68,8 @@ export function VillageActions() {
                     <VillageActionButton
                         onClick={gnawWood}
                         disabled={!canAffordGnaw}
-                        label="Gnaw Wood"
-                        subLabel={`+1 Wood (-${BERRIES_PER_WOOD} Berries)`}
+                        label={t.gnaw}
+                        subLabel={t.gnawCost(BERRIES_PER_WOOD)}
                         icon={TreePine}
                         variant="wood"
                     />
@@ -77,13 +78,13 @@ export function VillageActions() {
                     <VillageActionButton
                         onClick={() => convertSurplus(batch)}
                         disabled={batch === 0}
-                        label="Convert surplus"
+                        label={t.convert}
                         subLabel={batch > 0
-                            ? `+${batch} Wood · ${batch * BERRIES_PER_WOOD} Berries`
-                            : `Requires ${reserve + BERRIES_PER_WOOD} Berries`}
+                            ? t.batch(batch, batch * BERRIES_PER_WOOD)
+                            : t.required(reserve + BERRIES_PER_WOOD)}
                         tooltip={<>
-                            {batch > 0 ? `Spend ${batch * BERRIES_PER_WOOD} berries.` : `Requires ${reserve + BERRIES_PER_WOOD} berries.`}{' '}
-                            Keep at least {reserve} berries ({WOOD_RESERVE_DAYS} days).
+                            {batch > 0 ? t.spend(batch * BERRIES_PER_WOOD) : t.requires(reserve + BERRIES_PER_WOOD)}{' '}
+                            {t.keep(reserve, WOOD_RESERVE_DAYS)}
                         </>}
                         icon={TreePine}
                         variant="wood"
@@ -98,9 +99,9 @@ export function VillageActions() {
                         <VillageActionButton
                             onClick={buildBerryField}
                             disabled={!canAffordField}
-                            label="Berry Field"
-                            subLabel={`Cost: ${nextFieldCost} Berries`}
-                            tooltip={`Owned: ${berryFields} · +${formatRate(fieldYield)} berries/day this season`}
+                            label={t.field}
+                            subLabel={t.fieldCost(nextFieldCost)}
+                            tooltip={t.yield(berryFields, t.formatRate(fieldYield))}
                             icon={Wheat}
                             variant="field"
                         />
@@ -109,13 +110,13 @@ export function VillageActions() {
                         <VillageActionButton
                             onClick={buildLodge}
                             disabled={!canAffordLodge}
-                            label="Build Lodge"
-                            subLabel={`Cost: ${nextLodgeWoodCost} Wood`}
+                            label={t.buildLodge}
+                            subLabel={t.woodCost(nextLodgeWoodCost)}
                             tooltip={<>
-                                <span className="block">Owned: {lodges} · Adds {LODGE_CAPACITY} housing places</span>
-                                <span className="block">Total capacity after building: {(lodges + 1) * LODGE_CAPACITY}</span>
+                                <span className="block">{t.places(lodges, LODGE_CAPACITY)}</span>
+                                <span className="block">{t.totalPlaces((lodges + 1) * LODGE_CAPACITY)}</span>
                                 {lodges === 0 && (
-                                    <span className="block mt-1 text-xs text-moss">Unlocks the Job Board and Workshop</span>
+                                    <span className="block mt-1 text-xs text-moss">{t.unlockJobs}</span>
                                 )}
                                 <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
                             </>}

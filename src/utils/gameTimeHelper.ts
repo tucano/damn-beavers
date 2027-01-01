@@ -1,3 +1,4 @@
+import { en } from '../i18n/en.ts';
 import { DAYS_IN_YEAR, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../config/game.ts';
 
 export type Season = 'Winter' | 'Spring' | 'Summer' | 'Autumn';
@@ -16,7 +17,7 @@ export const getSeason = (totalDays: number): Season => {
     }
 };
 
-export const formatGameTime = (totalDays: number): string => {
+export const formatGameTime = (totalDays: number, t = en): string => {
     const year = Math.floor(totalDays / DAYS_IN_YEAR) + 1;
     const dayOfYear = totalDays % DAYS_IN_YEAR;
     const season = getSeason(totalDays);
@@ -33,23 +34,15 @@ export const formatGameTime = (totalDays: number): string => {
         seasonDay = dayOfYear - (WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS) + 1;
     }
 
-    return `Year ${year} - ${season} - Day ${seasonDay}`;
+    return t.date(year, t.seasons[season], seasonDay);
 };
 
-export const formatBeaverAge = (days: number): string => {
+export const formatBeaverAge = (days: number, t = en): string => {
     const years = Math.floor(days / DAYS_IN_YEAR);
     const remainingDays = days % DAYS_IN_YEAR;
 
-    if (years === 0) {
-        return `${remainingDays} day${remainingDays !== 1 ? 's' : ''}`;
-    }
-
-    const yearString = `${years} year${years !== 1 ? 's' : ''}`;
-
-    if (remainingDays === 0) {
-        return yearString;
-    }
-
-    const dayString = `${remainingDays} day${remainingDays !== 1 ? 's' : ''}`;
-    return `${yearString} and ${dayString}`;
+    const dayString = `${remainingDays} ${remainingDays === 1 ? t.day : t.days}`;
+    if (!years) return dayString;
+    const yearString = `${years} ${years === 1 ? t.year : t.years}`;
+    return remainingDays ? `${yearString} ${t.and} ${dayString}` : yearString;
 };

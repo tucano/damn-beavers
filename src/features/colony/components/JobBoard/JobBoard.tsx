@@ -1,4 +1,4 @@
-import { formatRate } from '@/utils/numberHelper';
+import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
 import { Briefcase } from 'lucide-react';
@@ -6,7 +6,6 @@ import { useBeaverStore } from '@/store/useBeaverStore';
 import { irrigationBonus } from '@/utils/berryYield';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
-import { jobNames } from '@/types/beaver';
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant: 'assign' | 'unassign';
@@ -24,6 +23,7 @@ function JobButton({ variant, ...props }: JobButtonProps) {
 }
 
 export function JobBoard() {
+    const t = useMessages();
     const rate = useProjectStore(woodPerTick);
     const beavers = useBeaverStore((state) => state.beavers);
     const assignJob = useBeaverStore((state) => state.assignJob);
@@ -36,22 +36,22 @@ export function JobBoard() {
     const irrigation = useProjectStore(state => state.irrigation);
     const fields = useBerryFieldStore(state => state.berryFields);
     const jobs = [
-        { id: 'woodGnawer', resource: 'Wood', production: rate, locked: false },
-        { id: 'mudDigger', resource: 'Mud', production: MUD_PER_TICK, locked: !workshop },
-        { id: 'surveyor', resource: '% survey', production: 100 / SURVEY_WORK, locked: !surveying },
-        { id: 'researcher', resource: 'Science', production: SCIENCE_PER_TICK, locked: !surveyed },
-        { id: 'irrigator', resource: 'Berries', production: 0, locked: !irrigation },
+        { id: 'woodGnawer', resource: t.wood, production: rate, locked: false },
+        { id: 'mudDigger', resource: t.mud, production: MUD_PER_TICK, locked: !workshop },
+        { id: 'surveyor', resource: t.surveyPercent, production: 100 / SURVEY_WORK, locked: !surveying },
+        { id: 'researcher', resource: t.science, production: SCIENCE_PER_TICK, locked: !surveyed },
+        { id: 'irrigator', resource: t.berries, production: 0, locked: !irrigation },
     ] as const;
 
     return (
-        <Panel panelId="job-board" title="Job Board" icon={Briefcase}>
+        <Panel panelId="job-board" title={t.jobs} icon={Briefcase}>
             <div className="flex justify-between items-center mb-4 text-sm text-muted">
-                <span>Unemployed Beavers:</span>
+                <span>{t.idle}</span>
                 <span className="text-ink font-bold">{unemployed}</span>
             </div>
             <div className="space-y-4">
                 {jobs.map(({ id, resource, production, locked }) => {
-                    const label = jobNames[id];
+                    const label = t.jobsById[id][0];
                     const workers = beavers.filter(b => b.job === id).length;
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
                     if (locked && !workers) return null;
@@ -62,7 +62,7 @@ export function JobBoard() {
                                 <div>
                                     <span className="font-bold text-ink block">{label}</span>
                                     <span className="text-xs text-muted">
-                                        +{formatRate(locked ? 0 : output * TICKS_PER_DAY)} {resource} / day
+                                        +{t.formatRate(locked ? 0 : output * TICKS_PER_DAY)} {resource} / {t.day}
                                     </span>
                                 </div>
                                 <span className="text-xl tabular-nums text-ink">{workers}</span>
@@ -72,18 +72,18 @@ export function JobBoard() {
                                     const adding = variant === 'assign';
                                     const available = adding ? unemployed : workers;
                                     const change = adding ? assignJob : unassignJob;
-                                    const verb = adding ? 'Assign' : 'Unassign';
+                                    const verb = adding ? t.assign : t.unassign;
                                     return (
                                         <div key={variant} className="flex flex-auto gap-1">
                                             {(adding ? [1, 5, 'all'] as const : ['all', 5, 1] as const).map(count => {
                                                 const amount = count === 'all' ? available : count;
                                                 return (
                                                     <JobButton key={count} variant={variant}
-                                                        aria-label={`${verb} ${count} ${label}${count === 1 ? '' : 's'}`}
+                                                        aria-label={t.jobAction(verb, count, t.jobsById[id][count === 1 ? 0 : 1])}
                                                         onClick={() => change(id, amount)}
                                                         disabled={(adding && locked) || !amount || amount > available}
-                                                        title={count === 'all' ? verb + ' All' : undefined}>
-                                                        {adding ? '+' : '-'}{count === 1 ? '' : count === 'all' ? 'All' : count}
+                                                        title={count === 'all' ? verb + ' ' + t.all : undefined}>
+                                                        {adding ? '+' : '-'}{count === 1 ? '' : count === 'all' ? t.all : count}
                                                     </JobButton>
                                                 );
                                             })}

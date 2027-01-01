@@ -2,6 +2,10 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.3.1 — language selection and Italian
+
+Switch between English and Italian in the footer, including on offline return. The game remembers the selection separately from colony saves. Existing activity messages, dates, resource counters and tooltips follow the selected language.
+
 ## 0.3.0 — winter, production and simulations
 
 Increase field and bank prices exponentially. Ordinary fields produce 25% of normal yield in winters from Year 2 onward. Show the reserve needed for current residents before conversion and flag harsher winters on offline return. Add three River Sawmill levels after surveying. Existing colonies keep their banks and start with no sawmill upgrades. See [Chrome measurements](balance.md).

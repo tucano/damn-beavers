@@ -1,18 +1,19 @@
+import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
-import { isJob, jobNames } from '@/types/beaver';
-import { formatPercent } from '@/utils/numberHelper';
+import { isJob } from '@/types/beaver';
 import { Users } from 'lucide-react';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { formatBeaverAge } from '@/utils/gameTimeHelper';
 
 export function BeaverList() {
+    const t = useMessages();
     const { beavers } = useBeaverStore();
 
     return (
-        <Panel panelId="your-beavers" title="Your Beavers" icon={Users}>
+        <Panel panelId="your-beavers" title={t.colony} icon={Users}>
             <div className="max-h-[25rem] space-y-2 overflow-y-auto">
                 {beavers.length === 0 ? (
-                    <p className="text-muted text-sm italic">No beavers in your colony yet.</p>
+                    <p className="text-muted text-sm italic">{t.emptyColony}</p>
                 ) : (
                     beavers.map((beaver, index) => (
                         <div
@@ -22,10 +23,10 @@ export function BeaverList() {
                         >
                             <div className="flex flex-wrap gap-x-2 justify-between items-center">
                                 <span className="font-bold text-ink">{beaver.name}</span>
-                                <span className="text-xs text-muted">Age: {formatBeaverAge(beaver.age)}</span>
+                                <span className="text-xs text-muted">{t.age(formatBeaverAge(beaver.age, t))}</span>
                             </div>
                             <p className="text-xs text-muted mb-2">
-                                {isJob(beaver.job) ? jobNames[beaver.job] : 'Unemployed'}
+                                {isJob(beaver.job) ? t.jobsById[beaver.job][0] : t.unemployed}
                             </p>
                             <div className="w-full bg-line rounded-full h-1.5 overflow-hidden">
                                 <div
@@ -36,8 +37,8 @@ export function BeaverList() {
                                 />
                             </div>
                             <div className="flex justify-between mt-1">
-                                <span className="text-[10px] text-muted uppercase font-bold">Health</span>
-                                <span className="text-[10px] text-muted tabular-nums">{formatPercent(beaver.health)}</span>
+                                <span className="text-[10px] text-muted uppercase font-bold">{t.health}</span>
+                                <span className="text-[10px] text-muted tabular-nums">{t.formatPercent(beaver.health)}</span>
                             </div>
                         </div>
                     ))

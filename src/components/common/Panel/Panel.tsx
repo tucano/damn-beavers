@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n';
 import { useId, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { togglePanel, usePanelPreferences } from '@/store/panelPreferences';
@@ -11,9 +12,10 @@ interface PanelProps {
 }
 
 export function Panel({ panelId, title, icon: Icon, heading: Heading = 'h2', children }: PanelProps) {
+  const t = useMessages();
   const expanded = usePanelPreferences(state => !state.overrides.includes(panelId));
   const contentId = useId();
-  const action = expanded ? 'Collapse' : 'Expand';
+  const action = expanded ? t.collapse : t.expand;
 
   return (
     <section className="game-panel">

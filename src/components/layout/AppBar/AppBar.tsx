@@ -1,3 +1,4 @@
+import { useMessages } from '@/i18n';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
 import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
@@ -7,7 +8,6 @@ import { useMudStore } from '@/store/useMudStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
-import { formatBalance } from '@/utils/numberHelper';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 
@@ -32,6 +32,7 @@ function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
 }
 
 export function AppBar() {
+    const t = useMessages();
     const lodges = useLodgeStore(state => state.lodges);
     const berries = useBerryStore(state => state.berries);
     const population = useBeaverStore(state => state.beavers.length);
@@ -40,7 +41,7 @@ export function AppBar() {
     const days = useTimeStore(state => state.days);
     const isPaused = useTimeStore(state => state.isPaused);
     const togglePause = useTimeStore(state => state.togglePause);
-    const clockAction = isPaused ? 'Resume' : 'Pause';
+    const clockAction = isPaused ? t.resume : t.pause;
 
     return (
         <header className="sticky top-0 z-10 border-b border-line bg-inset/95 backdrop-blur">
@@ -57,7 +58,7 @@ export function AppBar() {
                     />
                 </h1>
                 <div className="flex items-center gap-2 rounded-lg border border-line bg-panel py-1 pl-2 pr-1 sm:gap-3 sm:pl-3">
-                    <span className="max-w-24 text-xs font-medium text-muted tabular-nums sm:max-w-none">{formatGameTime(days)}</span>
+                    <span className="max-w-24 text-xs font-medium text-muted tabular-nums sm:max-w-none">{formatGameTime(days, t)}</span>
                     <button
                         type="button"
                         onClick={togglePause}
@@ -69,10 +70,10 @@ export function AppBar() {
                     </button>
                 </div>
                 <dl className="col-span-2 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-1.5 sm:gap-2 lg:col-span-1">
-                    {(lodges > 0 || population > 0) && <Resource id="beaver" label="Beavers" value={population} color="text-gold" icon={Home} />}
-                    {wood > 0 && <Resource id="wood" label="Wood" value={formatBalance(wood)} color="text-bark" icon={TreePine} />}
-                    {mud > 0 && <Resource id="mud" label="Mud" value={formatBalance(mud)} color="text-river" icon={Layers} />}
-                    <Resource id="berry" label="Berries" value={formatBalance(berries)} color="text-moss" icon={Leaf} />
+                    {(lodges > 0 || population > 0) && <Resource id="beaver" label={t.beavers} value={population} color="text-gold" icon={Home} />}
+                    {wood > 0 && <Resource id="wood" label={t.wood} value={t.formatBalance(wood)} color="text-bark" icon={TreePine} />}
+                    {mud > 0 && <Resource id="mud" label={t.mud} value={t.formatBalance(mud)} color="text-river" icon={Layers} />}
+                    <Resource id="berry" label={t.berries} value={t.formatBalance(berries)} color="text-moss" icon={Leaf} />
                 </dl>
             </div>
         </header>
