@@ -7,8 +7,10 @@ import { closeSaves, useSaveError } from './saves/saveStorage'
 
 const root = createRoot(document.getElementById('root')!)
 let closed = false
+let stopProgression: (() => void) | undefined
 window.addEventListener('pagehide', () => {
   closed = true
+  stopProgression?.()
   root.unmount()
   closeSaves()
 }, { once: true })
@@ -22,12 +24,16 @@ function showMessage(reason: StartupError) {
 }
 
 void runSaveSession(navigator.locks, async () => {
-  const { default: Home } = await import('./pages/Home/Home')
+  const [{ default: Home }, { trackVillageProgression }] = await Promise.all([
+    import('./pages/Home/Home'),
+    import('./features/village/villageProgression'),
+  ])
   if (closed) return
   if (useSaveError.getState() === 'read') {
     showMessage('read')
     return
   }
+  stopProgression = trackVillageProgression()
   root.render(
     <StrictMode>
       <RecoveryNotice />

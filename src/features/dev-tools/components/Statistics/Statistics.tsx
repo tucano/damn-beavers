@@ -7,10 +7,9 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
-import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from '@/utils/food';
+import { foodStatus } from '@/features/food/foodStatus';
 import { dayAtTick } from '@/utils/gameTime';
 import { housingCapacity } from '@/utils/economy';
-import { MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
     const t = useMessages();
@@ -25,14 +24,11 @@ export function Statistics() {
     const irrigators = useIrrigators();
     const stored = useProjectStore(state => state.stored);
     const protectedFields = useProjectStore(state => state.protectedFields);
-    const fields = { berryFields, protectedFields };
-    const crop = berryHarvestPerTick(fields, day, irrigators);
-    const harvest = crop * TICKS_PER_DAY;
-    const meal = shareMeal(berries + stored + crop, beavers.length);
-    const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
-    const demand = berryDemandPerTick(beavers.length) * TICKS_PER_DAY;
-    const net = harvest - demand;
     const totalCapacity = housingCapacity(lodges);
+    const { harvest, demand, net, meal, recovering, arrivalsPaused } = foodStatus({
+        beavers, capacity: totalCapacity, fields: { berryFields, protectedFields },
+        irrigators, berries, stored, day, followingDay,
+    });
 
     return (
         <section aria-label={t.stats}>
@@ -83,8 +79,7 @@ export function Statistics() {
                             {t.reserves}
                         </p>
                     )}
-                    {beavers.length < totalCapacity &&
-                        !canWelcome(meal, berryHarvestPerTick(fields, followingDay, irrigators), beavers.length) && (
+                    {arrivalsPaused && (
                         <p className="text-xs text-gold">{t.arrivalsPaused}</p>
                     )}
                     {recovering && (

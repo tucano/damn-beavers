@@ -32,11 +32,19 @@ export function JobBoard() {
     const unassignJob = useBeaverStore((state) => state.unassignJob);
 
     const workshop = useProjectStore(state => state.workshop);
-    const unemployed = beavers.filter(b => !b.job).length;
     const surveying = useProjectStore(state => state.survey !== null && state.survey < SURVEY_WORK);
     const surveyed = useProjectStore(state => state.survey === SURVEY_WORK);
     const irrigation = useProjectStore(state => state.irrigation);
     const fields = useBerryFieldStore(state => state.berryFields);
+    const workersByJob: Record<JobId, number> = {
+        woodGnawer: 0, mudDigger: 0, surveyor: 0, researcher: 0, irrigator: 0,
+    };
+    let unemployed = 0;
+    for (const { job } of beavers) {
+        if (job) workersByJob[job]++;
+        else unemployed++;
+    }
+
     const jobs = {
         woodGnawer: { resource: t.wood, production: rate, locked: false },
         mudDigger: { resource: t.mud, production: MUD_PER_TICK, locked: !workshop },
@@ -55,7 +63,7 @@ export function JobBoard() {
                 {jobIds.map(id => {
                     const { resource, production, locked } = jobs[id];
                     const label = t.jobsById[id][0];
-                    const workers = beavers.filter(b => b.job === id).length;
+                    const workers = workersByJob[id];
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
                     if (locked && !workers) return null;
                     const output = id === 'irrigator' ? irrigationBonusPerTick(fields, workers) : workers * production;

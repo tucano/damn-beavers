@@ -1,13 +1,13 @@
 import { useBerryStore, useCapacity, useCapacityStore, useWoodStore } from '@/store/resourceStore';
 import { woodSpace, storageCost } from '@/utils/storage';
 import { useMessages } from '@/i18n';
-import { useEffect } from 'react';
 import { useProgressionStore } from '@/store/progressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBeaverStore } from '@/store/beaverStore';
+import { availableDiscoveries } from '@/features/village/villageProgression';
 import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversion';
 import { foodReserve, housingCapacity, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
@@ -41,23 +41,15 @@ export function VillageActions() {
     const wood = useWoodStore(state => state.wood);
     const hasHousing = lodges > 0 || population > 0;
     const discoveries = useProgressionStore();
-    const showBuildingActions = discoveries.lodge || wood > 0 || hasHousing;
     const canAffordGnaw = useBerryStore((state) => state.berries >= BERRIES_PER_WOOD);
     const canAffordField = useBerryStore((state) => state.berries >= nextFieldCost);
     const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
 
-    const showField = discoveries.berryField || canAffordField || berryFields > 0;
-    const showGnaw = discoveries.gnawWood || canAffordGnaw || wood > 0 || hasHousing;
-    const showBatch = discoveries.batchWood || batch > 0;
-    const discover = discoveries.discover;
-    useEffect(() => {
-        discover({
-            berryField: showField,
-            gnawWood: showGnaw,
-            batchWood: showBatch,
-            lodge: showBuildingActions,
-        });
-    }, [discover, showField, showGnaw, showBatch, showBuildingActions]);
+    const available = availableDiscoveries({ canAffordField, canAffordGnaw, berryFields, wood, hasHousing, batch });
+    const showField = discoveries.berryField || available.berryField;
+    const showGnaw = discoveries.gnawWood || available.gnawWood;
+    const showBatch = discoveries.batchWood || available.batchWood;
+    const showBuildingActions = discoveries.lodge || available.lodge;
 
     return (
         <Panel panelId="village-actions" title={t.village} icon={Pickaxe}>

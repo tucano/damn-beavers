@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react';
 import type { Preview } from '@storybook/react-vite';
 import { setLanguage } from '../src/i18n';
 import { resetPreview, seedPreview, type PreviewOptions } from '../src/storybook/scenarios';
+import { trackVillageProgression } from '../src/features/village/villageProgression';
 import '../src/styles/globals.css';
 
 const preview: Preview = {
@@ -28,7 +29,11 @@ const preview: Preview = {
   beforeEach({ parameters, globals }) {
     if (parameters.colony !== false) seedPreview(parameters.colony as PreviewOptions | undefined);
     setLanguage(globals.locale);
-    return resetPreview;
+    const stopProgression = trackVillageProgression();
+    return () => {
+      stopProgression();
+      resetPreview();
+    };
   },
   decorators: [
     function ApplyLanguage(Story, { globals }) {

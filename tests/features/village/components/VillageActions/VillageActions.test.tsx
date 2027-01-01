@@ -2,12 +2,13 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { useProgressionStore } from '@/store/progressionStore';
 import { useTimeStore } from '@/store/timeStore';
 import { TICKS_PER_DAY } from '@/config/game';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
+import { trackVillageProgression } from '@/features/village/villageProgression';
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({
@@ -19,6 +20,9 @@ vi.mock('lucide-react', () => ({
     Home: () => <div data-testid="home-icon" />,
 }));
 
+let stopProgression: () => void;
+afterEach(() => stopProgression());
+
 beforeEach(() => {
     useProgressionStore.getState().reset();
     useBeaverStore.getState().reset();
@@ -26,6 +30,7 @@ beforeEach(() => {
     useWoodStore.getState().reset();
     useBerryFieldStore.getState().reset();
     useLodgeStore.getState().reset();
+    stopProgression = trackVillageProgression();
 });
 
 describe('VillageActions Component', () => {
@@ -70,8 +75,8 @@ describe('VillageActions Component', () => {
         expect(useWoodStore.getState().wood).toBe(1);
     });
 
-    it('shows the cost and protected balance, then converts the surplus in one click', () => {
-        useBerryStore.setState({ berries: 5170.25 });
+    it('shows the cost and protected balance, then converts the surplus in one click', async () => {
+        await act(async () => { useBerryStore.setState({ berries: 5170.25 }); });
         render(<VillageActions />);
         const button = screen.getByRole('button', { name: /Convert surplus/ });
         expect(button).toHaveTextContent('+50 Wood');
@@ -83,8 +88,8 @@ describe('VillageActions Component', () => {
         expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
     });
 
-    it('updates the threshold for additional housing and fractional balances', () => {
-        useBerryStore.setState({ berries: 439.999 });
+    it('updates the threshold for additional housing and fractional balances', async () => {
+        await act(async () => { useBerryStore.setState({ berries: 439.999 }); });
         render(<VillageActions />);
         const button = screen.getByRole('button', { name: /Convert surplus/ });
         expect(button).toHaveTextContent('+2 Wood');
@@ -182,7 +187,7 @@ it('keeps wood actions hidden after planting until the required berries are avai
     expect(screen.queryByRole('button', { name: /Convert surplus/ })).not.toBeInTheDocument();
 });
 
-it('uses exact balances for each conversion threshold', () => {
+it('uses exact balances for each conversion threshold', async () => {
     useLodgeStore.getState().reset();
     useBerryStore.setState({ berries: 99.999 });
     render(<VillageActions />);
@@ -191,7 +196,7 @@ it('uses exact balances for each conversion threshold', () => {
     expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
     act(() => useBerryStore.setState({ berries: 269.999 }));
     expect(screen.queryByRole('button', { name: /Convert surplus/ })).not.toBeInTheDocument();
-    act(() => useBerryStore.setState({ berries: 270 }));
+    await act(async () => { useBerryStore.setState({ berries: 270 }); });
     fireEvent.click(screen.getByRole('button', { name: /Convert surplus/ }));
     expect(useBerryStore.getState().berries).toBe(170);
     expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();

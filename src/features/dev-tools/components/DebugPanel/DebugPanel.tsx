@@ -1,59 +1,20 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
-import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
-import { useProgressionStore } from '@/store/progressionStore';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
-import { resetPanelPreferences } from '@/store/panelPreferencesStore';
 import { Panel } from '@/components/common/Panel/Panel';
-import { useProjectStore } from '@/store/projectStore';
 import { Settings2 } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useLogStore } from '@/store/logStore';
 import { useTimeStore } from '@/store/timeStore';
-import { useLodgeStore } from '@/store/lodgeStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { DEFAULT_GAME_CONFIG } from '@/config/game';
+import { resetCalendar, resetColony, toggleDebugSpeed } from '@/features/dev-tools/debugCommands';
 
 export function DebugPanel() {
     const t = useMessages();
     const addBeavers = useBeaverStore(state => state.addBeavers);
     const adjustBerries = useBerryStore(state => state.adjustBalance);
     const adjustWood = useWoodStore(state => state.adjustBalance);
-    const addLog = useLogStore(state => state.addLog);
     const timeMultiplier = useTimeStore(state => state.timeMultiplier);
-    const setTimeMultiplier = useTimeStore(state => state.setTimeMultiplier);
-
-    const resetCalendar = () => {
-        if (!window.confirm(t.confirmTime)) return;
-        const colony = useBeaverStore.getState();
-        colony.setBeavers(colony.beavers.map(beaver => ({ ...beaver, birthday: 0 })));
-        useTimeStore.setState({ ticks: 0, days: 0 });
-        addLog('Calendar reset to the first day of winter.', 'info');
-    };
-
-    const resetColony = () => {
-        if (!window.confirm(t.confirmAll)) return;
-        resetPanelPreferences();
-        useBerryStore.getState().reset();
-        useBeaverStore.getState().reset();
-        useWoodStore.getState().reset();
-        useMudStore.getState().reset();
-        useProjectStore.getState().reset();
-        useCapacityStore.getState().reset();
-        useLogStore.getState().reset();
-        useTimeStore.getState().reset();
-        useLodgeStore.getState().reset();
-        useBerryFieldStore.getState().reset();
-        useProgressionStore.getState().reset();
-        addLog('Welcome to your new colony, Overseer.', 'info');
-        addLog('System initialized.', 'info');
-    };
-
-    const toggleSpeed = () => {
-        const newMultiplier = timeMultiplier === DEBUG_SPEED ? 1 : DEBUG_SPEED;
-        setTimeMultiplier(newMultiplier);
-        addLog(`Time speed set to ${newMultiplier}x`, 'info');
-    };
 
     return (
         <Panel panelId="debug-panel" title={t.debug} icon={Settings2}>
@@ -81,7 +42,7 @@ export function DebugPanel() {
                             {t.addWood}
                         </button>
                         <button
-                            onClick={toggleSpeed}
+                            onClick={toggleDebugSpeed}
                             className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg transition-all border ${timeMultiplier === DEBUG_SPEED
                                 ? 'bg-gold/10 text-gold border-gold/50 hover:bg-gold/20'
                                 : 'bg-raised hover:bg-line text-ink border-line'
@@ -101,13 +62,17 @@ export function DebugPanel() {
                     </legend>
                     <div className="flex flex-wrap gap-2">
                         <button
-                            onClick={resetCalendar}
+                            onClick={() => {
+                                if (window.confirm(t.confirmTime)) resetCalendar();
+                            }}
                             className="flex-auto py-2 px-3 rounded-lg border border-gold/60 text-sm font-semibold text-gold hover:bg-gold/10"
                         >
                             {t.resetTime}
                         </button>
                         <button
-                            onClick={resetColony}
+                            onClick={() => {
+                                if (window.confirm(t.confirmAll)) resetColony();
+                            }}
                             className="flex-auto py-2 px-3 rounded-lg border border-danger/60 text-sm font-semibold text-danger bg-danger/10 hover:bg-danger/20"
                         >
                             {t.resetAll}
