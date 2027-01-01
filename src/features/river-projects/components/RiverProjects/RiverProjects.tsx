@@ -1,3 +1,4 @@
+import { useCapacity } from '@/store/useCapacityStore';
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { Survey } from '../Survey/Survey';
@@ -19,6 +20,7 @@ export function RiverProjects() {
   const mud = useMudStore(state => state.mud);
   const { workshop, buildWorkshop, protectedFields, protectField } = useProjectStore();
   const rate = useProjectStore(woodPerTick);
+  const mudLimit = useCapacity('mud');
   const cost = protectionCost(protectedFields);
   const winter = useTimeStore(state => winterDay(state.ticks));
   const digging = Math.ceil(Math.max(0, cost - mud) / MUD_PER_TICK);
@@ -43,7 +45,7 @@ export function RiverProjects() {
           {fields > protectedFields && (
             <div className="space-y-1 rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
               <p>{t.plant(berryFieldCost(fields), t.formatRate(winterField))}</p>
-              <p>{digging > 0
+              <p>{cost > mudLimit && mud < cost ? t.expandStorage(t.storageNames.mud) : digging > 0
                 ? t.digTime(digging / TICKS_PER_DAY, (digging * rate).toFixed(2))
                 : t.enoughMud}</p>
             </div>

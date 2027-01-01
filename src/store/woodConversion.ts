@@ -1,3 +1,5 @@
+import { getCapacity } from './useCapacityStore';
+import { woodSpace } from '@/utils/storage';
 import { BERRIES_PER_WOOD } from '@/config/game';
 import { foodReserve, surplusWood } from '@/utils/economy';
 export { foodReserve, surplusWood };
@@ -15,7 +17,7 @@ export function convertSurplus(previewedWood: number) {
         useBeaverStore.getState().beavers.length,
     );
     // Recheck the latest colony and never spend more than the displayed amount.
-    const units = Math.min(previewedWood, surplusWood(food.berries, reserve));
+    const units = Math.min(previewedWood, woodSpace(wood.wood, getCapacity('wood')), surplusWood(food.berries, reserve));
     const cost = units * BERRIES_PER_WOOD;
     if (!units || food.berries - cost < reserve || wood.wood + units === wood.wood) return;
     food.increaseBerries(-cost);

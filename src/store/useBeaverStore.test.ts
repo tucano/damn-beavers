@@ -106,7 +106,7 @@ describe('useBeaverStore', () => {
     it('should increase age by DAYS_IN_YEAR after DAYS_IN_YEAR days', () => {
       act(() => {
         useBeaverStore.getState().addBeavers(1);
-        useBerryStore.getState().increaseBerries(5000); // Give them food
+        useBerryStore.setState({ berries: 5000 }); // Existing stock for a full year
       });
 
       // Advance DAYS_IN_YEAR - 1 days

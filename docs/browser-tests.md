@@ -11,6 +11,7 @@ Run `npm run test:e2e -- --list` to see the individual cases without launching C
 | `npm run test:e2e` | Both projects |
 | `npm run test:e2e -- --project=production` | Player journeys, economy and shared regressions |
 | `npm run test:e2e -- --project=development` | Debug Panel and shared regressions |
+| `npm run test:e2e -- e2e/regression/storage.spec.ts` | Resource limits, upgrades, withdrawals and persistence |
 | `npm run test:e2e -- e2e/regression/saves.spec.ts` | Tab ownership, damaged records, quota and storage permissions in both builds |
 | `npm run test:e2e -- e2e/economy` | Production opening strategies, planting versus protection and winter survival |
 | `npm run test:e2e -- e2e/regression/projects.spec.ts e2e/regression/engineering.spec.ts e2e/regression/hunger.spec.ts` | Workshop, mud, research, food and recovery in both builds |

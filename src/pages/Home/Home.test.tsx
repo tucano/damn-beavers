@@ -21,6 +21,7 @@ beforeEach(() => {
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({
     Hammer: () => null,
+    Warehouse: () => null,
     TreePine: () => <div data-testid="tree-pine-icon" />,
     Pickaxe: () => <div data-testid="pickaxe-icon" />,
     Barrel: () => <div data-testid="barrel-icon" />,

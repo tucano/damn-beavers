@@ -11,11 +11,24 @@ Choose **English** or **Italiano** in the footer. The game starts in Italian for
 ## Your first colony
 
 1. Gather ten berries and buy a **Berry Field**. It grows food automatically. The next field costs 11 berries. Each price grows by ×1.18 before rounding down.
-2. **Gnaw Wood** exchanges 100 berries for one wood. **Convert surplus** makes whole units while reserving ten days of food for all housing places or current residents, whichever is greater. It plans for at least two beavers. With 5,170 berries you get 50 wood and keep 170. Single conversions and purchases can spend that reserve.
+2. **Gnaw Wood** exchanges 100 berries for one wood. **Convert surplus** makes whole units while reserving ten days of food for all housing places or current residents, whichever is greater. It plans for at least two beavers. At the initial limit of 1,000 berries, convert in batches to fund the first lodge. Single conversions and purchases can spend that reserve.
 3. Build a **Lodge** for 50 wood to open the Job Board. Each lodge adds two places. Prices grow by ×1.75. With room, a full meal and enough food for the newcomer’s next ration, the arrival chance is 1.75% per tick, about 5.7 eligible days on average.
 4. Assign unemployed arrivals with **+** or **+All**. Each Wood Gnawer produces 0.18 wood/day. Save 87 wood for a second lodge or spend 25 on a **Workshop** to double worker output and unlock digging.
 
 Actions appear as you progress. Hover or focus buttons for details, including disabled actions. Escape closes tooltips. A leading `<` means a rounded balance is still below the displayed whole unit.
+
+## Resource storage
+
+Build storage with wood. Each purchase adds the initial capacity and increases that building’s base price by ×1.5 per level, rounded up. Convert only as much as fits. A full store loses excess production after meals, including while offline. Older saves keep surplus stock until spent.
+
+| Building | Capacity per level | First cost in wood |
+| --- | ---: | ---: |
+| Berry Store | 1,000 berries | 10 |
+| Wood Pile | 100 wood | 15 |
+| Mud Pit | 25 mud | 10 |
+| Library | 50 Science | 25 |
+
+The third lodge costs 153 wood, so buy a Wood Pile first. The Mud Pit appears with digging and the Library after the survey.
 
 ## Riverbank projects
 
@@ -26,7 +39,7 @@ After the Workshop, Mud Diggers gather 1.25 mud/day each. **Protect Field** buil
 | Project | Cost | Effect |
 | --- | --- | --- |
 | Irrigation | 10 Science | Each Irrigator tends up to three fields, adding 3.15 berries per field daily in all seasons. |
-| Food Store | 10 Science and 20 wood | Deposit up to 2,000 berries for meals only. Withdraw all to spend them. Loose resources are uncapped. |
+| Food Store | 10 Science and 20 wood | Deposit up to 2,000 berries for meals only. Withdraw up to the free space in berry storage. |
 | River Sawmill | 10, 20, 40 Science and 25, 50, 100 wood | Levels require two, three and four lodges. Each boosts worker output by ×1.5, reaching 1.215 wood/day per worker. Conversions stay unchanged. |
 
 ## Keeping the colony fed

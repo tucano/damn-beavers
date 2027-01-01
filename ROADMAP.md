@@ -4,7 +4,9 @@
 
 ## Next balance checks
 
-- [ ] Repeat the [storage comparison](docs/simulations.md) with regular wood spending before deciding whether to introduce caps.
+- [ ] Evaluate late-game storage growth before expanding past six lodges. The twelfth Wood Pile costs more than the maximum stock at eleven piles.
+
+- [ ] Repeat the [storage comparison](docs/simulations.md) with regular wood spending and measure how often limits delay construction.
 
 - [ ] Give new players the [journey goals](docs/journeys/README.md) without instructions. Track time to housing, first bank and first survey. Check whether players understand the projected shortage before converting.
 - [ ] Compare natural autumn spending with the controlled second-winter scenarios. Measure casualties and recovery with random arrivals. Test an optional winter reserve if the ten-day minimum causes unintended losses.

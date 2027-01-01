@@ -96,7 +96,12 @@ it('requires the survey, science and wood and never charges twice for research',
   expect(useProjectStore.getState().stored).toBe(2000);
   expect(useBerryStore.getState().berries).toBe(3170);
   transfer(false);
-  expect(useBerryStore.getState().berries).toBe(5170);
+  expect(useBerryStore.getState().berries).toBe(3170);
+  expect(useProjectStore.getState().stored).toBe(2000);
+  useBerryStore.setState({ berries: 900 });
+  transfer(false);
+  expect(useBerryStore.getState().berries).toBe(1000);
+  expect(useProjectStore.getState().stored).toBe(1900);
   reset();
   expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: false, irrigation: false, stored: 0 });
 });

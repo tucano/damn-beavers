@@ -16,6 +16,7 @@ test('Italian browser, live language switch and saved preference', async ({ page
   await gather.click();
   const berries = page.getByTestId('berry-count-header');
   await expect(berries).toHaveText('1,00');
+  await expect(page.getByRole('button', { name: /^Magazzino di bacche/ })).toContainText('Costo in legno: 10');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByLabel('Lingua').selectOption('en');
   await expect(berries).toHaveText('1.00');

@@ -33,7 +33,7 @@ it.each([true, false])('waits for the return decision, advance = %s', advance =>
   expect(!!screen.queryByText(/limited to one year/)).toBe(advance);
   fireEvent.click(screen.getByRole('button', { name: advance ? 'Advance 400 days' : 'Skip elapsed time' }));
   expect(screen.getByText('Village Actions')).toBeVisible();
-  expect(useBerryStore.getState().berries).toBeCloseTo(advance ? 2520 : 0);
+  expect(useBerryStore.getState().berries).toBeCloseTo(advance ? 1000 : 0);
 });
 
 it('unlocks digging, updates the winter balance and stops at the last field', () => {

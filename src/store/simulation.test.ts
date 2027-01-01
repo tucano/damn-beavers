@@ -362,3 +362,30 @@ it.each([400, 800])('applies harsh winter after the last autumn tick at day %i, 
   expect(result.berries).toBe(0);
   for (const hp of result.health) expect(hp).toBeCloseTo(100 - 5 * (34 - 18.9 - 9.45) / 17);
 });
+
+it('limits each tick before a harsh winter and preserves a legacy surplus without growing it', () => {
+  function run(jump: boolean) {
+    const start = DAYS_IN_YEAR - 1;
+    useTimeStore.setState({ ticks: start * TICKS_PER_DAY, days: start });
+    useLodgeStore.setState({ lodges: 2 });
+    useProjectStore.getState().reset();
+    useProjectStore.setState({ workshop: true, survey: 100, science: 49.9 });
+    useBerryStore.setState({ berries: 999 });
+    useWoodStore.setState({ wood: 120 });
+    useMudStore.setState({ mud: 24.9 });
+    useBerryFieldStore.setState({ berryFields: 6 });
+    useBeaverStore.getState().setBeavers(['researcher', 'woodGnawer', 'mudDigger', 'woodGnawer'].map(job =>
+      ({ name: job, age: 0, birthday: start, health: 100, job })));
+    const clock = useTimeStore.getState();
+    if (jump) clock.increaseDays(2);
+    else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
+    return {
+      berries: useBerryStore.getState().berries, wood: useWoodStore.getState().wood,
+      mud: useMudStore.getState().mud, science: useProjectStore.getState().science,
+    };
+  }
+  const result = run(true);
+  expect(result).toEqual(run(false));
+  expect(result).toMatchObject({ wood: 120, mud: 25, science: 50 });
+  expect(result.berries).toBeCloseTo(1000 + 6 * 1.575 - 34);
+});

@@ -17,7 +17,7 @@ for (const choice of ['advance', 'skip', 'paused']) {
     } else {
       await expect(game.button(/^Resume$/)).toBeVisible();
     }
-    const balance = choice === 'advance' ? '2521.58' : '3.15';
+    const balance = choice === 'advance' ? '1000.00' : '3.15';
     await expect(game.stat('berry')).toHaveText(balance);
     await page.reload();
     await expect(game.stat('berry')).toHaveText(balance);

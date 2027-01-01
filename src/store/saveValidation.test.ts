@@ -40,3 +40,14 @@ it.each([0, 1, 3, -1, 1.5, 4])('validates sawmill level %i', sawmill => {
   expect(readSave('project-storage', raw, report)?.state).toMatchObject({ sawmill: valid ? sawmill : 0 });
   expect(report).toHaveBeenCalledTimes(valid ? 0 : 1);
 });
+
+it('restores valid storage counts without hydrating invalid levels or actions', () => {
+  const report = vi.fn();
+  const raw = JSON.stringify({ state: {
+    buildings: { berries: 2, wood: 1.5, mud: -1, science: 9999 }, reset: 'invalid',
+  } });
+  expect(readSave('capacity-storage', raw, report)?.state).toEqual({
+    buildings: { berries: 2, wood: 0, mud: 0, science: 0 },
+  });
+  expect(report).toHaveBeenCalled();
+});

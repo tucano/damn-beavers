@@ -7,6 +7,7 @@ import { AppBar } from '@/components/layout/AppBar/AppBar';
 import { ActivityLog } from '@/features/colony/components/ActivityLog/ActivityLog';
 import { DebugPanel } from '@/features/dev-tools/components/DebugPanel/DebugPanel';
 import { BeaverList } from '@/features/colony/components/BeaverList/BeaverList';
+import { StoragePanel } from '@/features/village/components/StoragePanel/StoragePanel';
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
 import { JobBoard } from '@/features/colony/components/JobBoard/JobBoard';
 import { useGameTime } from '@/hooks/useGameTime';
@@ -36,6 +37,7 @@ function Dashboard() {
         <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
           <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
             <VillageActions />
+            <StoragePanel />
           </div>
 
           <div className="min-w-0 space-y-4 md:col-start-1 md:row-start-1">

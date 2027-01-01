@@ -25,18 +25,25 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await expect(game.button(/Berry Field/)).toBeDisabled();
   await expect(game.stat('berry')).toHaveText('1.00');
   await resume.click();
-  await game.advanceDays(200);
+  await game.advanceDays(100);
   await pause.click();
-  await expect(game.stat('berry')).toHaveText('7561.00');
+  await expect(game.stat('berry')).toHaveText('1000.00');
+  await expect(game.button(/Gather Berries/)).toBeDisabled();
 
   const single = game.button(/Gnaw Wood/);
   const batch = game.button(/Convert surplus/);
   await single.click();
   await expect(game.stat('wood')).toHaveText('1.00');
-  await expect(batch).toContainText('+72 Wood');
+  await expect(batch).toContainText('+7 Wood');
   await batch.click();
-  await expect(game.stat('berry')).toHaveText('261.00');
-  await expect(game.stat('wood')).toHaveText('73.00');
+  await resume.click();
+  for (let i = 0; i < 6; i++) {
+    await game.advanceDays(15);
+    await batch.click();
+  }
+  await pause.click();
+  await expect(game.stat('berry')).toHaveText('200.00');
+  await expect(game.stat('wood')).toHaveText('56.00');
   await expect(batch).toBeDisabled();
   await expect(single).toBeEnabled();
   await expect(game.jobs).toHaveCount(0);
@@ -46,7 +53,7 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   const assign = game.button(/^Assign 1 Wood Gnawer$/);
   await expect(assign).toBeDisabled();
   await expect(mud).toHaveText('37.00');
-  await expect(game.stat('wood')).toHaveText('23.00');
+  await expect(game.stat('wood')).toHaveText('6.00');
   await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 1/);
 
   await resume.click();
@@ -59,13 +66,13 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await resume.click();
   await game.advanceDays(1);
   await pause.click();
-  await expect(game.stat('wood')).toHaveText('23.18');
+  await expect(game.stat('wood')).toHaveText('6.18');
   const berries = await game.stat('berry').innerText();
   await page.reload();
   await expect(resume).toBeVisible();
   await game.advanceDays(2);
   await expect(game.stat('berry')).toHaveText(berries);
-  await expect(game.stat('wood')).toHaveText('23.18');
+  await expect(game.stat('wood')).toHaveText('6.18');
   await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 1/);
   await expect(game.jobs).toBeVisible();
   await expect(mud).toHaveText('37.00');

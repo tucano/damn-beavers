@@ -2,6 +2,7 @@ import {
   BERRY_CONSUMPTION_PER_TICK, SCIENCE_PER_TICK, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
   LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, SURVEY_WORK, TICKS_PER_DAY,
 } from '../config/game.ts';
+import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
 import { canWelcome, harvestPerTick, shareMeal } from './berryYield.ts';
 import { woodPerTick } from './economy.ts';
@@ -33,7 +34,7 @@ export interface Events {
 const HEALTH_EPSILON = 1e-10;
 
 // Mutate an isolated frame. Live callers pass the published roster for copy-on-write.
-export function colonyTick(state: Colony, tick: number, events: Events, original?: Beaver[]) {
+export function colonyTick(state: Colony, tick: number, events: Events, caps: Amounts, original?: Beaver[], lost?: Amounts) {
   const { fields } = state;
   let { beavers, berries, stored, survey, science, wood, mud } = state;
   const capacity = state.lodges * LODGE_CAPACITY;
@@ -100,11 +101,18 @@ export function colonyTick(state: Colony, tick: number, events: Events, original
     beavers.push({ name: events.name(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
     events.arrival();
   }
+  // Apply limits after feeding, before the next tick, also during offline advances.
   state.beavers = beavers;
-  state.berries = berries;
+  state.berries = cappedBalance(state.berries, berries, caps.berries);
   state.stored = stored;
   state.survey = survey;
-  state.science = science;
-  state.wood = wood;
-  state.mud = mud;
+  state.science = cappedBalance(state.science, science, caps.science);
+  state.wood = cappedBalance(state.wood, wood, caps.wood);
+  state.mud = cappedBalance(state.mud, mud, caps.mud);
+  if (lost) {
+    lost.berries += berries - state.berries;
+    lost.wood += wood - state.wood;
+    lost.mud += mud - state.mud;
+    lost.science += science - state.science;
+  }
 }

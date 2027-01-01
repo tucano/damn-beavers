@@ -1,3 +1,5 @@
+import { getCapacity } from './useCapacityStore';
+import { cappedBalance } from '@/utils/storage';
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -16,7 +18,7 @@ export const useBerryStore = create<BerryState>()(
         set((state) => {
           const next = state.berries + amount;
           if (!Number.isFinite(next)) return state;
-          return { berries: Math.max(0, next) };
+          return { berries: cappedBalance(state.berries, next, getCapacity('berries')) };
         }),
       reset: () => set({ berries: 0 }),
     }),

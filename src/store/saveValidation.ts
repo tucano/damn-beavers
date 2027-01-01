@@ -1,3 +1,4 @@
+import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
 import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
@@ -33,6 +34,17 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
   const state = saved.state;
   const version = typeof saved.version === 'number' ? saved.version : undefined;
   switch (key) {
+    case 'capacity-storage': {
+      const buildings = { ...emptyBuildings };
+      const saved = state.buildings;
+      if (!isRecord(saved)) reportDamage();
+      else for (const key of resources) {
+        const n = saved[key];
+        if (isCount(n) && Number.isSafeInteger(storageCost(key, n))) buildings[key] = n;
+        else reportDamage();
+      }
+      return { version, state: { buildings } };
+    }
     case 'beaver-storage': {
       const beavers: Beaver[] = [];
       if (!Array.isArray(state.beavers)) {

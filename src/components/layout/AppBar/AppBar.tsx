@@ -1,3 +1,4 @@
+import { useCapacity } from '@/store/useCapacityStore';
 import { useMessages } from '@/i18n';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
@@ -14,25 +15,32 @@ const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 interface ResourceProps {
     id: string;
     label: string;
+    limit?: number;
     value: number | string;
     color: string;
     icon: LucideIcon;
 }
 
-function Resource({ id, label, value, color, icon: Icon }: ResourceProps) {
+function Resource({ id, label, value, color, limit, icon: Icon }: ResourceProps) {
     return (
         <div className="min-w-0 rounded-lg border border-line bg-panel px-1 py-1.5 min-[380px]:px-2 sm:px-3">
             <dt className="flex items-center gap-1 text-[11px] font-semibold text-muted">
                 <Icon size={13} className={`hidden shrink-0 min-[360px]:block ${color}`} aria-hidden="true" />
                 {label}
             </dt>
-            <dd data-testid={`${id}-count-header`} className={`break-words text-xs min-[380px]:text-sm font-bold tabular-nums sm:text-lg ${color}`}>{value}</dd>
+            <dd className={`break-words text-xs min-[380px]:text-sm font-bold tabular-nums sm:text-lg ${color}`}>
+                <span data-testid={`${id}-count-header`}>{value}</span>
+                {limit && <span className="block text-[11px] font-medium leading-tight text-muted sm:inline"> / {limit}</span>}
+            </dd>
         </div>
     );
 }
 
 export function AppBar() {
     const t = useMessages();
+    const berryLimit = useCapacity('berries');
+    const woodLimit = useCapacity('wood');
+    const mudLimit = useCapacity('mud');
     const lodges = useLodgeStore(state => state.lodges);
     const berries = useBerryStore(state => state.berries);
     const population = useBeaverStore(state => state.beavers.length);
@@ -71,9 +79,9 @@ export function AppBar() {
                 </div>
                 <dl className="col-span-2 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-1.5 sm:gap-2 lg:col-span-1">
                     {(lodges > 0 || population > 0) && <Resource id="beaver" label={t.beavers} value={population} color="text-gold" icon={Home} />}
-                    {wood > 0 && <Resource id="wood" label={t.wood} value={t.formatBalance(wood)} color="text-bark" icon={TreePine} />}
-                    {mud > 0 && <Resource id="mud" label={t.mud} value={t.formatBalance(mud)} color="text-river" icon={Layers} />}
-                    <Resource id="berry" label={t.berries} value={t.formatBalance(berries)} color="text-moss" icon={Leaf} />
+                    {wood > 0 && <Resource id="wood" limit={woodLimit} label={t.wood} value={t.formatBalance(wood)} color="text-bark" icon={TreePine} />}
+                    {mud > 0 && <Resource id="mud" limit={mudLimit} label={t.mud} value={t.formatBalance(mud)} color="text-river" icon={Layers} />}
+                    <Resource id="berry" limit={berryLimit} label={t.berries} value={t.formatBalance(berries)} color="text-moss" icon={Leaf} />
                 </dl>
             </div>
         </header>

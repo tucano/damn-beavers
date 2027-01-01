@@ -1,3 +1,5 @@
+import { useCapacity, useCapacityStore } from '@/store/useCapacityStore';
+import { woodSpace, storageCost } from '@/utils/storage';
 import { useMessages } from '@/i18n';
 import { useEffect } from 'react';
 import { useProgressionStore } from '@/store/useProgressionStore';
@@ -29,7 +31,12 @@ export function VillageActions() {
 
     const population = useBeaverStore(state => state.beavers.length);
     const reserve = foodReserve(lodges, population);
-    const batch = useBerryStore(state => surplusWood(state.berries, reserve));
+    const berryLimit = useCapacity('berries');
+    const woodLimit = useCapacity('wood');
+    const pileCost = useCapacityStore(state => storageCost('wood', state.buildings.wood));
+    const berryFull = useBerryStore(state => state.berries >= berryLimit);
+    const space = useWoodStore(state => woodSpace(state.wood, woodLimit));
+    const batch = useBerryStore(state => Math.min(space, surplusWood(state.berries, reserve)));
     const nextFieldCost = berryFieldCost(berryFields);
     const nextLodgeWoodCost = lodgeCost(lodges);
     const wood = useWoodStore(state => state.wood);
@@ -60,16 +67,17 @@ export function VillageActions() {
                 <VillageActionButton
                     onClick={() => increaseBerries(1)}
                     label={t.gather}
-                    subLabel={t.oneBerry}
+                    disabled={berryFull}
+                    subLabel={berryFull ? t.fullStorage : t.oneBerry}
                     icon={Barrel}
                     variant="berries"
                 />
                 {showGnaw && (
                     <VillageActionButton
                         onClick={gnawWood}
-                        disabled={!canAffordGnaw}
+                        disabled={!canAffordGnaw || !space}
                         label={t.gnaw}
-                        subLabel={t.gnawCost(BERRIES_PER_WOOD)}
+                        subLabel={!space ? t.needWoodSpace : t.gnawCost(BERRIES_PER_WOOD)}
                         icon={TreePine}
                         variant="wood"
                     />
@@ -79,11 +87,11 @@ export function VillageActions() {
                         onClick={() => convertSurplus(batch)}
                         disabled={batch === 0}
                         label={t.convert}
-                        subLabel={batch > 0
+                        subLabel={!space ? t.needWoodSpace : batch > 0
                             ? t.batch(batch, batch * BERRIES_PER_WOOD)
                             : t.required(reserve + BERRIES_PER_WOOD)}
                         tooltip={<>
-                            {batch > 0 ? t.spend(batch * BERRIES_PER_WOOD) : t.requires(reserve + BERRIES_PER_WOOD)}{' '}
+                            {!space ? t.needWoodSpace : batch > 0 ? t.spend(batch * BERRIES_PER_WOOD) : t.requires(reserve + BERRIES_PER_WOOD)}{' '}
                             {t.keep(reserve, WOOD_RESERVE_DAYS)}
                         </>}
                         icon={TreePine}
@@ -101,6 +109,7 @@ export function VillageActions() {
                             disabled={!canAffordField}
                             label={t.field}
                             subLabel={t.fieldCost(nextFieldCost)}
+                            benefit={!canAffordField && nextFieldCost > berryLimit ? t.expandStorage(t.storageNames.berries) : undefined}
                             tooltip={t.yield(berryFields, t.formatRate(fieldYield))}
                             icon={Wheat}
                             variant="field"
@@ -112,6 +121,9 @@ export function VillageActions() {
                             disabled={!canAffordLodge}
                             label={t.buildLodge}
                             subLabel={t.woodCost(nextLodgeWoodCost)}
+                            benefit={!canAffordLodge && nextLodgeWoodCost > woodLimit
+                                ? pileCost > Math.max(wood, woodLimit) ? t.woodLimitReached : t.expandStorage(t.storageNames.wood)
+                                : undefined}
                             tooltip={<>
                                 <span className="block">{t.places(lodges, LODGE_CAPACITY)}</span>
                                 <span className="block">{t.totalPlaces((lodges + 1) * LODGE_CAPACITY)}</span>

@@ -5,6 +5,8 @@ export const saveKey = 'damn-beavers:save:v1';
 
 type Colony = {
   days?: number;
+  wood?: number;
+  buildings?: Partial<Record<'berries' | 'wood' | 'mud' | 'science', number>>;
   foodStore?: boolean;
   berries?: number;
   fields?: number;
@@ -12,11 +14,13 @@ type Colony = {
   residents?: string[];
 };
 
-function snapshot({ days = 0, foodStore, berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
+function snapshot({ wood = 0, buildings, days = 0, foodStore, berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
   const record = (state: object) => JSON.stringify({ state, version: 0 });
   return JSON.stringify({
     'time-storage': JSON.stringify({ state: { ticks: days * TICKS_PER_DAY, isPaused: false }, version: 1 }),
     ...(foodStore && { 'project-storage': record({ workshop: true, survey: SURVEY_WORK, storage: true }) }),
+    'wood-storage': record({ wood }),
+    ...(buildings && { 'capacity-storage': record({ buildings: { berries: 0, wood: 0, mud: 0, science: 0, ...buildings } }) }),
     'berry-storage': record({ berries }),
     'berry-field-storage': record({ berryFields: fields }),
     'lodge-storage': record({ lodges }),

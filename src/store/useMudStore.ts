@@ -1,3 +1,5 @@
+import { getCapacity } from './useCapacityStore';
+import { cappedBalance } from '@/utils/storage';
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -16,7 +18,7 @@ export const useMudStore = create<MudState>()(
                 set((state) => {
                     const next = state.mud + amount;
                     if (!Number.isFinite(next)) return state;
-                    return { mud: Math.max(0, next) };
+                    return { mud: cappedBalance(state.mud, next, getCapacity('mud')) };
                 }),
             reset: () => set({ mud: 0 }),
         }),

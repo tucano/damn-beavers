@@ -1,3 +1,4 @@
+import { useCapacityStore } from '@/store/useCapacityStore';
 import { useMessages } from '@/i18n';
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
@@ -40,6 +41,7 @@ export function DebugPanel() {
         useWoodStore.getState().reset();
         useMudStore.getState().reset();
         useProjectStore.getState().reset();
+        useCapacityStore.getState().reset();
         useLogStore.getState().reset();
         useTimeStore.getState().reset();
         useLodgeStore.getState().reset();

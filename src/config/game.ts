@@ -59,3 +59,14 @@ export const IRRIGATOR_FIELDS = 3;
 export const IRRIGATION_PER_FIELD = 0.315;
 export const STORE_WOOD = 20;
 export const STORE_CAPACITY = 2000;
+
+// Each building adds one initial capacity of its resource.
+export const BERRY_CAPACITY = 1000;
+export const WOOD_CAPACITY = 100;
+export const MUD_CAPACITY = 25;
+export const SCIENCE_CAPACITY = 50;
+export const BERRY_STORE_WOOD = 10;
+export const WOOD_PILE_WOOD = 15;
+export const MUD_PIT_WOOD = 10;
+export const LIBRARY_WOOD = 25;
+export const STORAGE_PRICE_RATIO = 1.5;

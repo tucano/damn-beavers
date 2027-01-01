@@ -1,3 +1,4 @@
+import { useCapacity } from '@/store/useCapacityStore';
 import { useMessages } from '@/i18n';
 import { sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from '@/store/useLodgeStore';
@@ -15,6 +16,7 @@ export function Research() {
   const cost = sawmillCost(sawmill);
   const wood = useWoodStore(state => state.wood);
   const berries = useBerryStore(state => state.berries);
+  const room = Math.max(0, useCapacity('berries') - berries);
   const action = 'rounded-lg bg-raised px-3 py-2 text-sm font-semibold disabled:opacity-50';
   return (
     <div className="grid gap-3 border-t border-line pt-3">
@@ -47,7 +49,9 @@ export function Research() {
           <div className="flex flex-wrap gap-2">
             <button className={action} disabled={berries <= 0 || stored >= STORE_CAPACITY}
               onClick={() => transfer(true)}>{t.store(t.formatBalance(Math.min(berries, STORE_CAPACITY - stored)))}</button>
-            <button className={action} disabled={!stored} onClick={() => transfer(false)}>{t.withdraw}</button>
+            <button className={action} disabled={!stored || !room} onClick={() => transfer(false)}>
+              {room < stored ? t.withdrawSome(t.formatBalance(room)) : t.withdraw}
+            </button>
           </div>
         </div>
       ) : (

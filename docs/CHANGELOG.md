@@ -2,6 +2,10 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.3.2 — resource storage
+
+Add Berry Stores, Wood Piles, Mud Pits and Libraries using the [simulated capacities](simulations.md). The header and storage panel show limits. Conversions and withdrawals respect free space. Existing saves retain excess resources until spent.
+
 ## 0.3.1 — language selection and Italian
 
 Switch between English and Italian in the footer, including on offline return. The game remembers the selection separately from colony saves. Existing activity messages, dates, resource counters and tooltips follow the selected language.

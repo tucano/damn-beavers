@@ -1,3 +1,4 @@
+import { getCapacity } from './useCapacityStore';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useBerryFieldStore } from './useBerryFieldStore';
@@ -52,7 +53,8 @@ export const useProjectStore = create<Projects>()(persist(
       const { storage, stored } = get();
       if (!storage) return;
       const food = useBerryStore.getState();
-      const amount = deposit ? Math.min(food.berries, STORE_CAPACITY - stored) : -stored;
+      const amount = deposit ? Math.min(food.berries, STORE_CAPACITY - stored)
+        : -Math.min(stored, Math.max(0, getCapacity('berries') - food.berries));
       if (!amount || food.berries - amount === food.berries || stored + amount === stored) return;
       food.increaseBerries(-amount);
       set({ stored: stored + amount });

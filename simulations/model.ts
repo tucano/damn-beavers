@@ -2,15 +2,9 @@ import { BERRIES_PER_WOOD, TICKS_PER_DAY } from '../src/config/game.ts';
 import { colonyTick, type Colony, type Events } from '../src/utils/colonyTick.ts';
 import { foodReserve, surplusWood } from '../src/utils/economy.ts';
 
-// Experiment-only assumptions. Capacity increments equal the initial limits.
-export const storageRules = {
-  berries: { capacity: 1000, wood: 10 },
-  wood: { capacity: 100, wood: 15 },
-  mud: { capacity: 25, wood: 10 },
-  science: { capacity: 50, wood: 25 },
-};
-export const priceRatio = 1.5;
-type Resource = keyof typeof storageRules;
+import { storageRules, storageCost, woodSpace, type Resource } from '../src/utils/storage.ts';
+export { storageRules };
+export { STORAGE_PRICE_RATIO as priceRatio } from '../src/config/game.ts';
 
 // A counter-based random draw keeps the same arrival roll on the same tick
 // even when one member of a pair has no vacancies.
@@ -41,31 +35,22 @@ export function createRun(seed: number, limited: boolean) {
     arrival: () => {},
     surveyed: () => {},
   };
-  function limit(key: Resource) {
-    lost[key] += state[key] - caps[key];
-    state[key] = caps[key];
-  }
   function advance(day: number) {
     for (let tick = day * TICKS_PER_DAY + 1; tick <= (day + 1) * TICKS_PER_DAY; tick++) {
-      colonyTick(state, tick, events);
+      colonyTick(state, tick, events, caps, undefined, lost);
       if (deaths && !state.beavers.length) wiped = true;
-      if (!limited) continue;
-      if (state.berries > caps.berries) limit('berries');
-      if (state.wood > caps.wood) limit('wood');
-      if (state.mud > caps.mud) limit('mud');
-      if (state.science > caps.science) limit('science');
     }
   }
   function convert(fraction = 1) {
     const units = surplusWood(state.berries, foodReserve(state.lodges, state.beavers.length));
-    const amount = Math.min(Math.floor(units * fraction), Math.floor(caps.wood - state.wood));
+    const amount = Math.min(Math.floor(units * fraction), woodSpace(state.wood, caps.wood));
     if (amount <= 0) return;
     state.berries -= amount * BERRIES_PER_WOOD;
     state.wood += amount;
     converted += amount;
   }
   function price(key: Resource) {
-    return Math.ceil(storageRules[key].wood * priceRatio ** buildings[key]);
+    return storageCost(key, buildings[key]);
   }
   function expand(key: Resource) {
     const cost = price(key);

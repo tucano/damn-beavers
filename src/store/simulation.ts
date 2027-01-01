@@ -1,3 +1,4 @@
+import { getCapacity } from './useCapacityStore';
 import { useMudStore } from './useMudStore';
 import { useProjectStore } from './useProjectStore';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
@@ -30,7 +31,11 @@ export function simulateTicks(start: number, end: number) {
     wood: useWoodStore.getState().wood,
     mud: useMudStore.getState().mud,
   };
-  for (let tick = start + 1; tick <= end; tick++) colonyTick(state, tick, events, colony.beavers);
+  const caps = {
+    berries: getCapacity('berries'), wood: getCapacity('wood'),
+    mud: getCapacity('mud'), science: getCapacity('science'),
+  };
+  for (let tick = start + 1; tick <= end; tick++) colonyTick(state, tick, events, caps, colony.beavers);
   const { berries, wood, mud, beavers, survey, science, stored } = state;
 
   if (berries !== useBerryStore.getState().berries) useBerryStore.setState({ berries });

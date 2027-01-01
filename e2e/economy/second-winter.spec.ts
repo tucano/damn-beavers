@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 
 const residents = ['Ash', 'Fir', 'Oak', 'Elm', 'Yew', 'Pine', 'Alder', 'Hazel'];
-test.use({ colony: { days: 400, fields: 20, berries: 6000, lodges: 4, residents, foodStore: true } });
+test.use({ colony: { days: 400, buildings: { berries: 5 }, fields: 20, berries: 6000, lodges: 4, residents, foodStore: true } });
 
 for (const strategy of ['save', 'convert', 'deposit']) {
   test('second winter with eight residents: ' + strategy, async ({ game, page }) => {
@@ -32,7 +32,7 @@ for (const strategy of ['save', 'convert', 'deposit']) {
 }
 
 test.describe('autumn preparations', () => {
-  test.use({ colony: { days: 389, fields: 20, berries: 6000, lodges: 4, residents, foodStore: true } });
+  test.use({ colony: { days: 389, buildings: { berries: 6, mud: 4 }, fields: 20, berries: 6000, lodges: 4, residents, foodStore: true } });
 
   test('eight banks cover winter meals even after conversion', async ({ game, page }) => {
     await expect(page.getByText(/Next winter/)).toContainText('100 days');

@@ -1,3 +1,5 @@
+import { getCapacity, useCapacityStore } from './useCapacityStore';
+import { cappedBalance, storageCost, woodSpace, type Resource } from '@/utils/storage';
 import { BERRIES_PER_WOOD } from '@/config/game';
 import { useBerryStore } from './useBerryStore';
 import { saveStorage } from './saveStorage';
@@ -19,11 +21,11 @@ export const useWoodStore = create<WoodState>()(
                 set((state) => {
                     const next = state.wood + amount;
                     if (!Number.isFinite(next)) return state;
-                    return { wood: Math.max(0, next) };
+                    return { wood: cappedBalance(state.wood, next, getCapacity('wood')) };
                 }),
             gnawWood: () => {
                 const food = useBerryStore.getState();
-                if (food.berries < BERRIES_PER_WOOD) return;
+                if (food.berries < BERRIES_PER_WOOD || !woodSpace(get().wood, getCapacity('wood'))) return;
                 food.increaseBerries(-BERRIES_PER_WOOD);
                 get().increaseWood(1);
             },
@@ -40,3 +42,12 @@ export const useWoodStore = create<WoodState>()(
         }
     )
 );
+
+export function buildStorage(resource: Resource) {
+    const { buildings } = useCapacityStore.getState();
+    const cost = storageCost(resource, buildings[resource]);
+    const wood = useWoodStore.getState();
+    if (wood.wood < cost || !Number.isSafeInteger(cost)) return;
+    wood.increaseWood(-cost);
+    useCapacityStore.setState({ buildings: { ...buildings, [resource]: buildings[resource] + 1 } });
+}
