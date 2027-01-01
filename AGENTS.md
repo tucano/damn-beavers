@@ -11,7 +11,7 @@ Edit generated guides in their adjacent `.md.in` templates and run `npm run docs
 
 - Check `git status -sb` before editing. Preserve existing local changes, including dependency updates.
 - The development URL is <http://localhost:5173/damn-beavers/>. Check for an existing server before running `npm run dev`. Use a separate browser profile for gameplay tests because saves persist in local storage.
-- Pushes to `main` trigger deployment. The `gh-pages` branch contains generated output.
+- Pushes to `main` deploy staging to `gh-pages-devel` and the `devel/` directory on `gh-pages`. Numeric version tags update the root of `gh-pages` while preserving `devel/`. Both branches contain generated output.
 - Keep shared balance values in `src/config/game.ts`. Check units carefully. Use `TICKS_PER_DAY` for day conversions. Update the corresponding tests under `tests/` when changing stores or components.
 - When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. Keep the equivalence checks in `tests/store/simulation.test.ts` passing.
 - For code changes, run `npm test -- --run`, `npm run lint` and `npm run build`. For gameplay changes, also exercise the affected interactions in the browser.

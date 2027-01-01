@@ -17,11 +17,12 @@ function readGitCommit() {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
-  base: '/damn-beavers/',
+export default defineConfig(({ command, mode }) => ({
+  base: mode === 'staging' ? '/damn-beavers/devel/' : '/damn-beavers/',
+  build: { outDir: mode === 'staging' ? 'dist-staging' : 'dist' },
   plugins: [react()],
   define: {
-    'import.meta.env.VITE_GIT_COMMIT': JSON.stringify(command === 'serve' ? readGitCommit() : ''),
+    'import.meta.env.VITE_GIT_COMMIT': JSON.stringify(command === 'serve' || mode === 'staging' ? readGitCommit() : ''),
   },
   resolve: {
     alias: {

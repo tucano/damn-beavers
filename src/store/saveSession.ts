@@ -1,3 +1,5 @@
+import { storagePrefix } from '@/config/environment';
+
 // Home imports stores that hydrate (and can migrate saves) at module load.
 // Do not even import it until this document owns the origin's save.
 export async function runSaveSession(
@@ -9,7 +11,7 @@ export async function runSaveSession(
     blocked('unsupported');
     return;
   }
-  await locks.request('damn-beavers:save', { ifAvailable: true }, async lock => {
+  await locks.request(`${storagePrefix}:save`, { ifAvailable: true }, async lock => {
     if (!lock) {
       blocked('busy');
       return;

@@ -1,8 +1,9 @@
+import { isStaging, storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import { readSave } from './saveValidation';
 
-export const SAVE_KEY = 'damn-beavers:save:v1';
+export const SAVE_KEY = `${storagePrefix}:save:v1`;
 const legacyKeys = [
   'time-storage', 'berry-storage', 'berry-field-storage', 'wood-storage',
   'mud-storage', 'lodge-storage', 'beaver-storage', 'log-storage',
@@ -28,6 +29,7 @@ function readSnapshot(): Snapshot {
     return data;
   }
   const snapshot: Snapshot = {};
+  if (isStaging) return snapshot;
   for (const key of legacyKeys) {
     const record = localStorage.getItem(key);
     if (record !== null) snapshot[key] = record;

@@ -1,6 +1,7 @@
+import { storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 
-const storageKey = 'damn-beavers:panel-preferences';
+const storageKey = `${storagePrefix}:panel-preferences`;
 
 // Keep only panels whose visibility differs from the initial layout.
 function readOverrides(): string[] {

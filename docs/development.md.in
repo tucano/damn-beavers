@@ -65,6 +65,19 @@ done
 
 ## Deployment
 
-Run `npm run build` then `npm run preview`. Check [the preview](http://localhost:4173/damn-beavers/) for missing assets and confirm the Debug Panel is absent.
+The [workflow](../.github/workflows/deploy.yml) checks documentation, lint, Vitest, the production build, Storybook and Chrome smoke tests before publishing. Pull requests to `main` build both targets without publishing.
 
-The [workflow](../.github/workflows/deploy.yml) runs lint, Vitest, build and Chrome smoke tests on pull requests to `main`. **Pushing to `main` publishes the build** after those checks pass. GitHub Pages serves the root of the generated `gh-pages` branch. Verify the [live game](https://tucano.github.io/damn-beavers/) after release. Manual `npm run deploy` also changes the live site.
+| Push | Branch with generated files | Site |
+| --- | --- | --- |
+| `main` | `gh-pages-devel` and `gh-pages` under `devel/` | [Staging](https://tucano.github.io/damn-beavers/devel/) |
+| Numeric version tag such as `0.4.7` | `gh-pages` | [Production](https://tucano.github.io/damn-beavers/) |
+
+For staging, run `npm run build:staging` then `npm run preview:staging`. Check [the staging preview](http://localhost:4173/damn-beavers/devel/) for the Debug Panel and Git commit. Vite builds `dist-staging/` in staging mode with `NODE_ENV=development`. Staging uses separate saves, tab locks, language and panel preferences because both sites share an origin.
+
+For production, run `npm run build` then `npm run preview`. Check [the production preview](http://localhost:4173/damn-beavers/) for missing assets and confirm the Debug Panel is absent. Match the tag to the version in `package.json` before pushing it. Use three numeric components without a `v` prefix. Manual `npm run deploy` publishes `dist/` directly to production.
+
+### GitHub Pages setup
+
+In `tucano/damn-beavers`, set **Settings → Pages → Deploy from a branch** to `gh-pages` and `/ (root)`. Both environments use this site and the built-in `GITHUB_TOKEN`. The staging build script sets `NODE_ENV` directly, so no environment file is required.
+
+The workflow queues pushes to avoid concurrent writes to `gh-pages`. A push to `main` records the staging build on `gh-pages-devel` and replaces only `devel/` on `gh-pages`. A release or manual `npm run deploy` replaces production files while preserving `devel/`. After either workflow deployment, Actions explicitly requests a Pages build.

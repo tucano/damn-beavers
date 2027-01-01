@@ -206,3 +206,24 @@ it('retries failed deletions without exposing the previous legacy value', () => 
   expect(storage.getItem('wood-storage')).toBeNull();
   expect(useSaveError.getState()).toBeNull();
 });
+
+it('keeps staging independent of current and legacy production saves', async () => {
+  vi.stubEnv('MODE', 'staging');
+  vi.resetModules();
+  try {
+    const production = JSON.stringify({ 'berry-storage': JSON.stringify({ state: { berries: 99 } }) });
+    localStorage.setItem(SAVE_KEY, production);
+    localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 88 } }));
+    const staging = await import('@/store/saveStorage');
+    expect(staging.SAVE_KEY).toBe('damn-beavers-devel:save:v1');
+    const storage = staging.saveStorage<{ berries: number }>();
+    expect(storage.getItem('berry-storage')).toBeNull();
+    storage.setItem('berry-storage', { state: { berries: 42 }, version: 0 });
+    staging.flushSaves();
+    expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 42 } });
+    expect(localStorage.getItem(SAVE_KEY)).toBe(production);
+  } finally {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  }
+});

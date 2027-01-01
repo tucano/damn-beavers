@@ -10,9 +10,11 @@ lerna-debug.log*
 node_modules
 /coverage/
 dist
+dist-staging
 dist-ssr
 /storybook-static/
 *.local
+.env.staging
 
 # Editor directories and files
 .vscode/*

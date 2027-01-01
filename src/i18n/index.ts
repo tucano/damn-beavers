@@ -1,10 +1,11 @@
+import { storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 import { en } from './en';
 import { it } from './it';
 
 const catalogs = { en, it };
 export const languages = Object.values(catalogs);
-const key = 'damn-beavers:language';
+const key = `${storagePrefix}:language`;
 type Language = keyof typeof catalogs;
 
 function supported(value: string | null): value is Language {
