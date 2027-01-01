@@ -1,5 +1,4 @@
-import type { LogType } from "@/types/log";
-
+import type { LogType } from '@/types/log';
 
 export const getLogTypeColor = (type: LogType) => {
     switch (type) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTimeStore } from '@/store/timeStore';
-import type { Season } from '@/utils/gameTimeHelper';
+import type { Season } from '@/utils/gameTime';
 import { createFoamPainter, type FoamPainter } from './riverFoam';
 import { createRiverPainter, riverHeight, riverWidth } from './riverAnimation';
 

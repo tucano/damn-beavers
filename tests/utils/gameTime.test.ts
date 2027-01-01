@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { formatGameTime, formatBeaverAge } from '@/utils/gameTimeHelper';
+import { formatGameTime, formatBeaverAge } from '@/utils/gameTime';
 import { WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS, DAYS_IN_YEAR } from '@/config/game';
 
-describe('gameTimeHelper', () => {
+describe('gameTime', () => {
     describe('formatGameTime', () => {
         it('formats day 0 correctly (Year 1, Winter, Day 1)', () => {
             expect(formatGameTime(0)).toBe('Year 1 - Winter - Day 1');

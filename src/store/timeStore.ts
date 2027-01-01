@@ -3,6 +3,7 @@ import { flushSaves, saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_GAME_SETTINGS, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';
+import { dayAtTick } from '@/utils/gameTime';
 
 export function elapsedDays(savedAt: unknown, now: number) {
     if (typeof savedAt !== 'number' || !Number.isSafeInteger(savedAt) || savedAt <= 0) return 0;
@@ -34,7 +35,7 @@ export const useTimeStore = create<TimeState>()(
                 const ticks = start + count;
                 if (!Number.isSafeInteger(ticks) || ticks <= start) return;
                 simulateTicks(start, ticks);
-                set({ ticks, days: Math.floor(ticks / TICKS_PER_DAY) });
+                set({ ticks, days: dayAtTick(ticks) });
             };
             return {
                 offlineDays: 0,
@@ -79,7 +80,7 @@ export const useTimeStore = create<TimeState>()(
                     offlineDays: state?.isPaused === false && Number.isSafeInteger(state.ticks)
                         ? elapsedDays(state.savedAt, Date.now()) : 0,
                     ticks,
-                    days: Math.floor(ticks / TICKS_PER_DAY),
+                    days: dayAtTick(ticks),
                     isPaused: state?.isPaused === true,
                     timeMultiplier: Number.isFinite(speed) && speed > 0 ? speed : 1,
                 };

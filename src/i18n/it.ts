@@ -1,5 +1,5 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
-import { formatBalance, formatPercent, formatRate } from '../utils/numberHelper';
+import { formatBalance, formatPercent, formatRate } from '../utils/numberFormat';
 import type { en } from './en';
 
 // Saves before language support contain English event text. Keep unknown entries intact.

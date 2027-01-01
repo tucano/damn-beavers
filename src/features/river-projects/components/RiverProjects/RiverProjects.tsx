@@ -5,9 +5,8 @@ import { Survey } from '../Survey/Survey';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { Hammer, Shield } from 'lucide-react';
 import { useTimeStore } from '@/store/timeStore';
-import { winterDay } from '@/utils/winter';
 import { berryFieldCost, protectionCost } from '@/utils/buildingCosts';
-import { harvestPerTick } from '@/utils/berryYield';
+import { berryHarvestPerTick, winterWindow } from '@/utils/food';
 import { MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSHOP_MULTIPLIER } from '@/config/game';
 import { useProjectStore } from '@/store/projectStore';
 import { woodPerTick } from '@/utils/economy';
@@ -21,10 +20,10 @@ export function RiverProjects() {
   const rate = useProjectStore(woodPerTick);
   const mudLimit = useCapacity('mud');
   const cost = protectionCost(protectedFields);
-  const winter = useTimeStore(state => winterDay(state.ticks));
+  const winter = useTimeStore(state => winterWindow(state.ticks).startDay);
   const digging = Math.ceil(Math.max(0, cost - mud) / MUD_PER_TICK);
-  const winterField = harvestPerTick(1, winter) * TICKS_PER_DAY;
-  const winterGain = harvestPerTick(1, winter, 1) * TICKS_PER_DAY - winterField;
+  const winterField = berryHarvestPerTick(1, winter) * TICKS_PER_DAY;
+  const winterGain = berryHarvestPerTick(1, winter, 1) * TICKS_PER_DAY - winterField;
   const affordable = useWoodStore(state => state.wood >= WORKSHOP_COST);
   return (
     <Panel panelId="riverbank-projects" title={t.projects} icon={Hammer}>

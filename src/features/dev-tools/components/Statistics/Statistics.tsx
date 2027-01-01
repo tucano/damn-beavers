@@ -7,8 +7,9 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
-import { canWelcome, harvestPerTick, shareMeal } from '@/utils/berryYield';
-import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
+import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from '@/utils/food';
+import { dayAtTick } from '@/utils/gameTime';
+import { LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
     const t = useMessages();
@@ -19,15 +20,15 @@ export function Statistics() {
     const lodges = useLodgeStore((state) => state.lodges);
 
     const day = useTimeStore(state => state.days);
-    const followingDay = useTimeStore(state => Math.floor((state.ticks + 1) / TICKS_PER_DAY));
+    const followingDay = useTimeStore(state => dayAtTick(state.ticks + 1));
     const irrigators = useIrrigators();
     const stored = useProjectStore(state => state.stored);
     const protectedFields = useProjectStore(state => state.protectedFields);
-    const crop = harvestPerTick(berryFields, day, protectedFields, irrigators);
+    const crop = berryHarvestPerTick(berryFields, day, protectedFields, irrigators);
     const harvest = crop * TICKS_PER_DAY;
     const meal = shareMeal(berries + stored + crop, beavers.length);
     const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
-    const demand = beavers.length * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
+    const demand = berryDemandPerTick(beavers.length) * TICKS_PER_DAY;
     const net = harvest - demand;
     const totalCapacity = lodges * LODGE_CAPACITY;
 
@@ -81,7 +82,7 @@ export function Statistics() {
                         </p>
                     )}
                     {beavers.length < totalCapacity &&
-                        !canWelcome(meal, harvestPerTick(berryFields, followingDay, protectedFields, irrigators), beavers.length) && (
+                        !canWelcome(meal, berryHarvestPerTick(berryFields, followingDay, protectedFields, irrigators), beavers.length) && (
                         <p className="text-xs text-gold">{t.arrivalsPaused}</p>
                     )}
                     {recovering && (

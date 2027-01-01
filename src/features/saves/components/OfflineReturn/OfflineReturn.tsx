@@ -6,7 +6,7 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
-import { formatGameTime } from '@/utils/gameTimeHelper';
+import { formatGameTime } from '@/utils/gameTime';
 
 export function OfflineReturn() {
   const t = useMessages();

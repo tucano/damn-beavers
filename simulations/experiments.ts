@@ -1,6 +1,6 @@
 import { DEFAULT_GAME_CONFIG } from '../src/config/game.ts';
-import { createBuildingCosts } from '../src/utils/buildingCosts.ts';
-import { harvestPerTick } from '../src/utils/berryYield.ts';
+import { berryFieldCost, lodgeCost, sawmillCost } from '../src/utils/buildingCosts.ts';
+import { berryHarvestPerTick } from '../src/utils/food.ts';
 import { woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
 
@@ -15,7 +15,6 @@ export const openings = [
 export function progression(seed: number, limited: boolean, plan: typeof openings[number], config = DEFAULT_GAME_CONFIG) {
   const run = createRun(seed, limited, config);
   const c = run.state;
-  const { berryFieldCost, lodgeCost, sawmillCost } = createBuildingCosts(config);
   const targetMills = plan.mills === 'max' ? config.SAWMILL_LEVELS : Math.min(plan.mills, config.SAWMILL_LEVELS);
   const dates = { firstLodge: 0, worker: 0, workshop: 0, secondLodge: 0, survey: 0, firstMill: 0, fourthLodge: 0 };
   let idleDays = 0;
@@ -29,7 +28,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
   }
   function purchase(day: number) {
     if (c.fields < plan.fields) {
-      const cost = berryFieldCost(c.fields);
+      const cost = berryFieldCost(c.fields, config);
       if (c.berries < cost) return false;
       c.berries -= cost;
       c.fields++;
@@ -45,7 +44,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       dates.workshop = day;
       return true;
     }
-    const mill = sawmillCost(c.sawmill);
+    const mill = sawmillCost(c.sawmill, config);
     if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
       if (c.survey === null) {
         if (!fund(config.SURVEY_WOOD) || c.mud < config.SURVEY_MUD) return false;
@@ -63,7 +62,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       return true;
     }
     if (c.lodges >= 4) return false;
-    const cost = lodgeCost(c.lodges);
+    const cost = lodgeCost(c.lodges, config);
     if (cost > cap.wood) return fund(run.price('wood')) && run.expand('wood');
     if (!fund(cost)) return false;
     c.wood -= cost;
@@ -81,7 +80,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       longestWait = Math.max(longestWait, day - lastPurchase - 1);
       lastPurchase = day;
     } else if (!dates.fourthLodge) idleDays++;
-    const mill = sawmillCost(c.sawmill);
+    const mill = sawmillCost(c.sawmill, config);
     let task = 'woodGnawer';
     if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
       if (c.survey === null && c.mud < config.SURVEY_MUD) task = 'mudDigger';
@@ -94,7 +93,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
   return {
     ...run.metrics(), strategy: plan.strategy, ...dates, reachedFour: Number(!!dates.fourthLodge),
     idleDays, longestWait, fields: c.fields, lodges: c.lodges, mills: c.sawmill,
-    berriesDay: harvestPerTick(c.fields, config.DAYS_IN_YEAR - 1, 0, 0, config) * config.TICKS_PER_DAY,
+    berriesDay: berryHarvestPerTick(c.fields, config.DAYS_IN_YEAR - 1, 0, 0, config) * config.TICKS_PER_DAY,
     woodDay: c.beavers.filter(b => b.job === 'woodGnawer').length * woodPerTick(c, config) * config.TICKS_PER_DAY,
     winterStock: c.berries,
   };

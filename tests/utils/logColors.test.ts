@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { getLogTypeColor } from '@/utils/logHelper';
+import { getLogTypeColor } from '@/utils/logColors';
 
-describe('logHelper', () => {
+describe('logColors', () => {
     describe('getLogTypeColor', () => {
         it('returns moss for success', () => {
             expect(getLogTypeColor('success')).toBe('text-moss');

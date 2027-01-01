@@ -2,10 +2,10 @@ import {
   BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_PER_TICK,
   SURVEY_WORK, TICKS_PER_DAY, WOOD_CAPACITY, createGameConfig,
 } from '../../src/config/game.ts';
-import { harvestPerTick } from '../../src/utils/berryYield.ts';
+import { berryHarvestPerTick } from '../../src/utils/food.ts';
 import { lodgeCost } from '../../src/utils/buildingCosts.ts';
 import { woodPerTick } from '../../src/utils/economy.ts';
-import { capacity, resources, storageCost } from '../../src/utils/storage.ts';
+import { storageCapacity, resources, storageCost } from '../../src/utils/storage.ts';
 import { expect, it } from 'vitest';
 import { openings, preparations, progression, survival, survivalYears } from '../../simulations/experiments.ts';
 import { createRun } from '../../simulations/model.ts';
@@ -31,7 +31,7 @@ it('matches starting colonies and counts losses even when later arrivals refill 
     const limited = survival(42, true, plan);
     const { fields, lodges, banks, irrigators } = current;
     expect(limited).toMatchObject({ fields, lodges, banks, irrigators });
-    expect(limited.winterStock).toBeLessThanOrEqual(capacity('berries', plan.stores));
+    expect(limited.winterStock).toBeLessThanOrEqual(storageCapacity('berries', plan.stores));
     expect(limited.cleanWinters).toBeLessThanOrEqual(survivalYears);
     expect(limited.deaths).toBeGreaterThanOrEqual(limited.winterDeaths);
     expect(limited.springHealth).toBeGreaterThanOrEqual(0);
@@ -48,7 +48,7 @@ it('limits production after meals, charges upgrades and preserves food when wood
   expect(run.state.berries).toBe(run.caps.berries);
   run.state.fields = 10;
   run.advance(0);
-  expect(run.metrics().lostBerries).toBeCloseTo((harvestPerTick(run.state.fields, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
+  expect(run.metrics().lostBerries).toBeCloseTo((berryHarvestPerTick(run.state.fields, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
   expect(run.metrics().lostScience).toBeCloseTo(SCIENCE_PER_TICK * TICKS_PER_DAY);
   expect(run.metrics().lostMud).toBeCloseTo(MUD_PER_TICK * TICKS_PER_DAY);
   expect(run.metrics().lostWood).toBeCloseTo(woodPerTick(run.state) * TICKS_PER_DAY);
@@ -56,7 +56,7 @@ it('limits production after meals, charges upgrades and preserves food when wood
   for (const key of resources) {
     wood -= storageCost(key, 0);
     expect(run.expand(key)).toBe(true);
-    expect(run.caps[key]).toBe(capacity(key, 1));
+    expect(run.caps[key]).toBe(storageCapacity(key, 1));
     expect(run.price(key)).toBe(storageCost(key, 1));
   }
   expect(run.state.wood).toBe(wood);
@@ -75,7 +75,7 @@ it('uses the run configuration for tick timing, seasonal harvest, feeding and wo
   expect(run.state).toMatchObject({ berries: 2, wood: 12, beavers: [{ age: 1, health: 40 }] });
   run.advance(1);
   expect(run.state).toMatchObject({ berries: 16, wood: 24, beavers: [{ age: 2, health: 40 }] });
-  expect(createRun(42, true).caps.berries).toBe(capacity('berries', 0));
+  expect(createRun(42, true).caps.berries).toBe(storageCapacity('berries', 0));
 });
 
 it('uses custom capacities, prices and meal reserves when spending resources', () => {

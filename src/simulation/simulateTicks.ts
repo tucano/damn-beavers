@@ -5,7 +5,7 @@ import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
 import { useProjectStore } from '@/store/projectStore';
 import { getCapacity, useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
-import { getRandomBeaverName } from '@/utils/beaverHelper';
+import { getRandomBeaverName } from '@/utils/beaverNames';
 import { colonyTick, type Events } from '@/utils/colonyTick';
 
 // Publish the final frame once, even when catching up several seasons.

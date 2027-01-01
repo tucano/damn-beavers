@@ -12,7 +12,7 @@ import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversio
 import { foodReserve, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
 
-import { harvestPerTick } from '@/utils/berryYield';
+import { berryHarvestPerTick } from '@/utils/food';
 import { useTimeStore } from '@/store/timeStore';
 import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { berryFieldCost, lodgeCost } from '@/utils/buildingCosts';
@@ -20,7 +20,7 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 export function VillageActions() {
     const t = useMessages();
-    const fieldYield = useTimeStore(state => harvestPerTick(1, state.days) * TICKS_PER_DAY);
+    const fieldYield = useTimeStore(state => berryHarvestPerTick(1, state.days) * TICKS_PER_DAY);
     const adjustBerries = useBerryStore((state) => state.adjustBalance);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const buildBerryField = useBerryFieldStore((state) => state.buildBerryField);

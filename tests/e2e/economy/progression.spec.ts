@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import { test, expect, type Game } from '../fixtures/game.fixture';
-import { harvestPerTick } from '../../../src/utils/berryYield';
+import { berryHarvestPerTick } from '../../../src/utils/food';
 import { berryFieldCost, lodgeCost, protectionCost, sawmillCost } from '../../../src/utils/buildingCosts';
-import { capacity, storageCost } from '../../../src/utils/storage';
+import { storageCapacity, storageCost } from '../../../src/utils/storage';
 import { woodPerTick } from '../../../src/utils/economy';
 import {
   BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_BASE_COST, MUD_PER_TICK, SPRING_DAYS, SURVEY_MUD, SURVEY_WORK, DAYS_IN_YEAR, GAME_TICK_TIME, SAWMILL_LEVELS, SCIENCE_PER_TICK,
@@ -40,7 +40,7 @@ async function start(game: Game, page: Page, target: number, first: number) {
 // the housing reserve and the fractional remainder of the last conversion.
 async function collect(game: Game, days: number, fields: number) {
   const batch = game.button(/Convert surplus/);
-  const step = Math.max(1, Math.floor(700 / (harvestPerTick(fields, WINTER_DAYS) * TICKS_PER_DAY)));
+  const step = Math.max(1, Math.floor(700 / (berryHarvestPerTick(fields, WINTER_DAYS) * TICKS_PER_DAY)));
   while (days > 0) {
     const n = Math.min(days, step);
     await game.advanceDays(n);
@@ -153,9 +153,9 @@ for (const [fields, first, workshop, second] of [
       const cost = planting ? upgrades.reduce((sum, i) => sum + berryFieldCost(fields + i), 0) : 0;
       const total = fields + (planting ? upgrades.length : 0);
       const demand = 4 * BERRY_CONSUMPTION_PER_TICK;
-      const autumn = (harvestPerTick(total, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
-      const winter = (harvestPerTick(total, DAYS_IN_YEAR, planting ? 0 : upgrades.length) - demand) * TICKS_PER_DAY;
-      const cap = capacity('berries', fields === 20 ? 1 : 0);
+      const autumn = (berryHarvestPerTick(total, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
+      const winter = (berryHarvestPerTick(total, DAYS_IN_YEAR, planting ? 0 : upgrades.length) - demand) * TICKS_PER_DAY;
+      const cap = storageCapacity('berries', fields === 20 ? 1 : 0);
       const stock = Math.min(cap, berries + autumn * autumnDays - cost);
       expect(await balance('berry')).toBeCloseTo(Math.min(cap, Math.max(0, stock + winter * WINTER_DAYS)));
       const workerDays = 4 * (autumnDays + WINTER_DAYS) - (planting ? 0 : autumnDays);
@@ -186,7 +186,7 @@ for (const mills of [false, true]) {
     let level = 0;
     for (let owned = 1; owned < 4; owned++) {
       const cost = lodgeCost(owned);
-      while (cost > capacity('wood', piles)) {
+      while (cost > storageCapacity('wood', piles)) {
         await fund(storageCost('wood', piles));
         piles++;
         await game.button(/^Wood Pile/).click();

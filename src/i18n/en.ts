@@ -1,5 +1,5 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
-import { formatBalance, formatPercent, formatRate } from '../utils/numberHelper.ts';
+import { formatBalance, formatPercent, formatRate } from '../utils/numberFormat.ts';
 
 export const en = {
   nativeName: 'English',

@@ -1,6 +1,6 @@
 import { DAYS_IN_YEAR, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import { expect, it } from 'vitest';
-import { winterForecast } from '@/utils/winter';
+import { winterForecast } from '@/utils/food';
 
 it('distinguishes actual and expanded housing and counts protected fields', () => {
   expect(winterForecast(0, 2, 6, 0).balance).toBeCloseTo(190);
@@ -14,4 +14,5 @@ it('counts remaining ticks through the final winter harvest and rolls over at Ne
   expect(winterForecast(winter - 1, 4, 6, 0).balance).toBeCloseTo(-1.51);
   expect(winterForecast(winter, 4, 6, 0)).toMatchObject({ current: false, days: WINTER_DAYS });
   expect(winterForecast(DAYS_IN_YEAR * TICKS_PER_DAY, 4, 6, 0)).toMatchObject({ current: true, days: WINTER_DAYS });
+  expect(winterForecast(winter, 4, 6, 0).balance).toBeCloseTo(-2455);
 });

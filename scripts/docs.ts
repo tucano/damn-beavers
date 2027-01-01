@@ -2,17 +2,17 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '../src/config/runtime.ts';
 import { DEFAULT_GAME_CONFIG as game } from '../src/config/game.ts';
-import { harvestPerTick } from '../src/utils/berryYield.ts';
+import { berryDemandPerTick, berryHarvestPerTick } from '../src/utils/food.ts';
 import { lodgeCost } from '../src/utils/buildingCosts.ts';
-import { capacity, storageCost } from '../src/utils/storage.ts';
+import { storageCapacity, storageCost } from '../src/utils/storage.ts';
 
 const secondsPerDay = game.GAME_DAY_MS / 1000;
-const lodgeDemand = game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_TICK;
+const lodgeDemand = berryDemandPerTick(game.LODGE_CAPACITY);
 const springEnd = game.WINTER_DAYS + game.SPRING_DAYS;
 
 // The second-winter example in tests/e2e/economy/second-winter.spec.ts.
 const meals = 8 * game.BERRY_CONSUMPTION_PER_DAY;
-const harvest = harvestPerTick(20, game.DAYS_IN_YEAR) * game.TICKS_PER_DAY;
+const harvest = berryHarvestPerTick(20, game.DAYS_IN_YEAR) * game.TICKS_PER_DAY;
 
 const values: Record<string, number> = {
   ...game,
@@ -23,11 +23,11 @@ const values: Record<string, number> = {
   SUMMER_END: springEnd + game.SUMMER_DAYS,
   SECOND_WINTER_END: game.DAYS_IN_YEAR + game.WINTER_DAYS,
   LODGE_DAILY_FOOD: game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_DAY,
-  FIRST_WINTER_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, 0)),
-  WINTER_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, game.DAYS_IN_YEAR)),
-  PROTECTED_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, 0, 1)),
+  FIRST_WINTER_FIELDS: Math.ceil(lodgeDemand / berryHarvestPerTick(1, 0)),
+  WINTER_FIELDS: Math.ceil(lodgeDemand / berryHarvestPerTick(1, game.DAYS_IN_YEAR)),
+  PROTECTED_FIELDS: Math.ceil(lodgeDemand / berryHarvestPerTick(1, 0, 1)),
   THIRD_LODGE_COST: lodgeCost(2),
-  ELEVEN_PILES_CAPACITY: capacity('wood', 11),
+  ELEVEN_PILES_CAPACITY: storageCapacity('wood', 11),
   TWELFTH_PILE_COST: storageCost('wood', 11),
   SEVENTH_LODGE_COST: lodgeCost(6),
   EXAMPLE_MEALS: meals,

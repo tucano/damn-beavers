@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatBeaverAge, formatGameTime } from '@/utils/gameTimeHelper';
+import { formatBeaverAge, formatGameTime } from '@/utils/gameTime';
 import { it as italian } from '@/i18n/it';
 
 it('localizes dates and ages at season and year boundaries', () => {

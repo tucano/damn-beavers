@@ -5,7 +5,7 @@ import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning
 import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useTimeStore } from '@/store/timeStore';
-import { formatGameTime } from '@/utils/gameTimeHelper';
+import { formatGameTime } from '@/utils/gameTime';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 

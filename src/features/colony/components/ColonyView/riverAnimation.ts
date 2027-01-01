@@ -1,4 +1,4 @@
-import type { Season } from '@/utils/gameTimeHelper';
+import type { Season } from '@/utils/gameTime';
 import type { FoamPainter } from './riverFoam';
 
 export const riverWidth = 1080;

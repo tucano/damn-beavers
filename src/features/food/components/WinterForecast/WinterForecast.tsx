@@ -1,11 +1,11 @@
 import { useMessages } from '@/i18n';
-import { BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
+import { TICKS_PER_DAY } from '@/config/game';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBerryStore } from '@/store/resourceStore';
 import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
-import { winterForecast } from '@/utils/winter';
+import { winterForecast } from '@/utils/food';
 
 export function WinterForecast({ population, preview = false, spending }: { population: number; preview?: boolean; spending?: number }) {
   const t = useMessages();
@@ -15,10 +15,10 @@ export function WinterForecast({ population, preview = false, spending }: { popu
   const protectedFields = useProjectStore(state => state.protectedFields);
   const ticks = useTimeStore(state => state.ticks);
   const berries = useBerryStore(state => preview ? 0 : state.berries);
-  const { current, days, balance, harvest: perTick } = winterForecast(ticks, population, fields, protectedFields, irrigators);
+  const { current, days, balance, harvestPerTick, demandPerTick } = winterForecast(ticks, population, fields, protectedFields, irrigators);
+  const harvest = harvestPerTick * TICKS_PER_DAY;
   if (preview) {
-    const demand = population * BERRY_CONSUMPTION_PER_TICK * TICKS_PER_DAY;
-    const harvest = perTick * TICKS_PER_DAY;
+    const demand = demandPerTick * TICKS_PER_DAY;
     const net = harvest - demand;
     return (
       <span className="block mt-2 text-xs font-medium text-muted tabular-nums">
@@ -38,7 +38,7 @@ export function WinterForecast({ population, preview = false, spending }: { popu
     return (
       <div className="rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
         <p>{current ? t.winterLeft : t.nextWinter} · {days} {days === 1 ? t.day : t.days} · {population} {population === 1 ? t.resident : t.residents}</p>
-        <p>{t.harvest(t.formatRate(perTick * TICKS_PER_DAY), (-balance).toFixed(2))}</p>
+        <p>{t.harvest(t.formatRate(harvest), (-balance).toFixed(2))}</p>
         {spending > 0 && <p>{t.food((berries + stored).toFixed(2))}</p>}
         <p className={gap > 1e-9 ? 'text-gold' : 'text-moss'}>
           {spending ? t.converted : t.available}: {t.including(after.toFixed(2))}

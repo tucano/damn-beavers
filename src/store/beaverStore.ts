@@ -3,7 +3,7 @@ import { saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Beaver } from '@/types/beaver';
-import { getRandomBeaverName } from '@/utils/beaverHelper';
+import { getRandomBeaverName } from '@/utils/beaverNames';
 import { useTimeStore } from './timeStore';
 
 interface BeaverState {

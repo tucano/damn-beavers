@@ -8,7 +8,7 @@ import {
 } from '@/store/resourceStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useProgressionStore } from '@/store/progressionStore';
-import { capacity, resources, storageCost, storageRules } from '@/utils/storage';
+import { resources, storageCapacity, storageCost } from '@/utils/storage';
 
 export function StoragePanel() {
   const t = useMessages();
@@ -19,7 +19,7 @@ export function StoragePanel() {
   const berries = useBerryStore(state => state.berries);
   const mud = useMudStore(state => state.mud);
   const { science, survey, workshop } = useProjectStore();
-  const woodLimit = capacity('wood', buildings.wood);
+  const woodLimit = storageCapacity('wood', buildings.wood);
   const woodMaxed = storageCost('wood', buildings.wood) > Math.max(woodLimit, wood);
   const balances = { wood, berries, mud, science };
   if (!fields && !discovered && !wood && berries < BERRIES_PER_WOOD && !workshop) return null;
@@ -31,7 +31,7 @@ export function StoragePanel() {
           if (key === 'mud' && !workshop && !mud) return null;
           if (key === 'science' && survey !== SURVEY_WORK) return null;
           const amount = balances[key];
-          const max = capacity(key, buildings[key]);
+          const max = storageCapacity(key, buildings[key]);
           const cost = storageCost(key, buildings[key]);
           const full = amount >= max;
           return (
@@ -48,7 +48,7 @@ export function StoragePanel() {
               </div>
               <button type="button" className="flex min-h-10 w-full flex-wrap items-center justify-between gap-1 rounded-lg bg-raised px-3 py-2 text-sm font-semibold enabled:hover:bg-line disabled:opacity-60"
                 disabled={wood < cost} onClick={() => buildStorage(key)}>
-                <span>{t.storageNames[key]} · +{storageRules[key].capacity}</span>
+                <span>{t.storageNames[key]} · +{storageCapacity(key, 0)}</span>
                 <span className="text-xs text-bark">{t.woodCost(cost)}</span>
               </button>
               {cost > Math.max(woodLimit, wood) && (

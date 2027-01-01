@@ -3,7 +3,7 @@
   "homepage": "https://tucano.github.io/damn-beavers/",
   "private": true,
   "license": "MIT",
-  "version": "0.4.6",
+  "version": "0.4.7",
   "type": "module",
   "scripts": {
     "dev": "vite",

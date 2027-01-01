@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MAX_BEAVER_HEALTH, SPRING_DAYS, SUMMER_DAYS, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useTimeStore } from '@/store/timeStore';
-import type { Season } from '@/utils/gameTimeHelper';
+import type { Season } from '@/utils/gameTime';
 import { ColonyView } from './ColonyView';
 
 const seasonStarts: Record<Season, number> = {

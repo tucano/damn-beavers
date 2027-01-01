@@ -4,7 +4,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { woodPerTick } from '@/utils/economy';
 import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
-import { irrigationBonus } from '@/utils/berryYield';
+import { irrigationBonusPerTick } from '@/utils/food';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
@@ -56,7 +56,7 @@ export function JobBoard() {
                     const workers = beavers.filter(b => b.job === id).length;
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
                     if (locked && !workers) return null;
-                    const output = id === 'irrigator' ? irrigationBonus(fields, workers) : workers * production;
+                    const output = id === 'irrigator' ? irrigationBonusPerTick(fields, workers) : workers * production;
                     return (
                         <div key={id} role="group" aria-label={label} className="bg-raised rounded-lg p-4 border border-line">
                             <div className="flex justify-between items-center mb-2">

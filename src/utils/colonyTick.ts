@@ -1,8 +1,9 @@
 import type { GameConfig } from '../config/game.ts';
 import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
-import { canWelcome, harvestPerTick, shareMeal } from './berryYield.ts';
+import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
 import { woodPerTick } from './economy.ts';
+import { dayAtTick } from './gameTime.ts';
 
 export interface Colony {
   berries: number;
@@ -40,14 +41,14 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   if (state.irrigation) {
     for (const resident of beavers) if (resident.job === 'irrigator') irrigators++;
   }
-  const day = Math.floor(tick / config.TICKS_PER_DAY);
+  const day = dayAtTick(tick, config);
   const newDay = tick % config.TICKS_PER_DAY === 0;
   // The boundary tick finishes the old day's harvest before the calendar rolls over.
-  berries += harvestPerTick(fields, Math.floor((tick - 1) / config.TICKS_PER_DAY), state.protectedFields, irrigators, config);
+  berries += berryHarvestPerTick(fields, dayAtTick(tick - 1, config), state.protectedFields, irrigators, config);
 
   const meal = shareMeal(berries + stored, beavers.length, config);
   // Only draw the missing ration from protected stocks.
-  const shortfall = beavers.length * config.BERRY_CONSUMPTION_PER_TICK - berries;
+  const shortfall = berryDemandPerTick(beavers.length, config) - berries;
   if (shortfall > 0) stored = Math.max(0, stored - shortfall);
   berries = Math.max(0, -shortfall);
 
@@ -92,7 +93,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   wood += workers * rate;
   mud += diggers * config.MUD_PER_TICK;
   if (beavers.length < capacity
-    && canWelcome(meal, harvestPerTick(fields, day, state.protectedFields, irrigators, config), beavers.length, config)
+    && canWelcome(meal, berryHarvestPerTick(fields, day, state.protectedFields, irrigators, config), beavers.length, config)
     && events.roll(tick) < config.BEAVER_ARRIVAL_CHANCE_PER_TICK) {
     if (beavers === original) beavers = [...beavers];
     beavers.push({ name: events.name(), age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
