@@ -24,7 +24,7 @@ npm run lint
 npm run build
 ```
 
-Use `npm test` for watch mode. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](../src/store/simulation.test.ts).
+Use `npm test` for watch mode. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](../tests/store/simulation.test.ts).
 
 Run `npm run coverage` to check the 90% project-wide thresholds for statements, branches, functions and lines. View `coverage/index.html` or use `coverage/lcov.info`.
 
@@ -47,4 +47,4 @@ Run `npm run test:e2e` for gameplay changes. The [Playwright guide](browser-test
 
 ## Offline simulation benchmark
 
-Run `npx vitest bench --run src/store/simulation.bench.ts`. On the development machine a well-fed colony of 4 took 0.48 ms on average for 400 days. With 100 residents the same jump took 3.38 ms and 4,000 days took 34.13 ms. These timings cover simulation only. The one-year limit bounds the work and spans every season.
+Run `npx vitest bench --run tests/store/simulation.bench.ts`. On the development machine a well-fed colony of 4 took 0.48 ms on average for 400 days. With 100 residents the same jump took 3.38 ms and 4,000 days took 34.13 ms. These timings cover simulation only. The one-year limit bounds the work and spans every season.

@@ -36,6 +36,8 @@
     "noUncheckedSideEffectImports": true
   },
   "include": [
-    "src"
-  ]
+    "src",
+    "tests"
+  ],
+  "exclude": ["tests/e2e", "tests/simulations"]
 }

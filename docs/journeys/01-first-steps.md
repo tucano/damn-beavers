@@ -10,4 +10,4 @@ Start a fresh winter colony. Gather nine berries and check the Berry Field butto
 
 **Manual follow-up** — When does the player stop reinvesting in fields to save for housing?
 
-[Automated check](../../e2e/journeys/first-steps.spec.ts)
+[Automated check](../../tests/e2e/journeys/first-steps.spec.ts)

@@ -1,0 +1,41 @@
+import { beforeEach, expect, it, vi } from 'vitest';
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.resetModules();
+});
+
+it('preserves saved visibility when migrating the earlier collapsed defaults', async () => {
+  localStorage.setItem('damn-beavers:panel-preferences', JSON.stringify(['statistics', 'job-board']));
+  const { usePanelPreferences } = await import('@/store/panelPreferences');
+  const overrides = usePanelPreferences.getState().overrides;
+  const expanded = (id: string) => !overrides.includes(id);
+  expect(expanded('statistics')).toBe(true);
+  expect(expanded('job-board')).toBe(true);
+  expect(expanded('activity-log')).toBe(false);
+  expect(expanded('debug-panel')).toBe(false);
+});
+
+it('restores the new defaults on full reset and persists later choices', async () => {
+  const { usePanelPreferences, togglePanel, resetPanelPreferences } = await import('@/store/panelPreferences');
+  togglePanel('statistics');
+  vi.resetModules();
+  const restored = await import('@/store/panelPreferences');
+  expect(restored.usePanelPreferences.getState().overrides).toEqual(['statistics']);
+  resetPanelPreferences();
+  expect(usePanelPreferences.getState().overrides).toEqual([]);
+  expect(localStorage.getItem('damn-beavers:panel-preferences')).toBeNull();
+});
+
+it('preserves the layout saved before every panel started expanded', async () => {
+  localStorage.setItem('damn-beavers:panel-preferences', JSON.stringify({
+    version: 2, overrides: ['statistics', 'job-board'],
+  }));
+  const { usePanelPreferences } = await import('@/store/panelPreferences');
+  expect(usePanelPreferences.getState().overrides).toEqual(['statistics', 'riverbank-projects', 'welcome-back']);
+});
+
+it('starts every panel expanded without saved preferences', async () => {
+  const { usePanelPreferences } = await import('@/store/panelPreferences');
+  expect(usePanelPreferences.getState().overrides).toEqual([]);
+});

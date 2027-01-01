@@ -22,5 +22,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "simulations"]
+  "include": ["vite.config.ts", "playwright.config.ts", "simulations", "tests/e2e", "tests/simulations"]
 }

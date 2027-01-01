@@ -4,7 +4,7 @@
 
 ## Opening strategies
 
-Run `npm run test:e2e -- e2e/economy` in [Chrome](browser-tests.md). The [progression tests](../e2e/economy/progression.spec.ts) buy at most one field daily after ten gathers, then convert surplus in installments before storage fills. Assign workers six and twelve days after each lodge. Dates are elapsed game days. For random arrivals and storage comparisons see [simulations](simulations.md).
+Run `npm run test:e2e -- tests/e2e/economy` in [Chrome](browser-tests.md). The [progression tests](../tests/e2e/economy/progression.spec.ts) buy at most one field daily after ten gathers, then convert surplus in installments before storage fills. Assign workers six and twelve days after each lodge. Dates are elapsed game days. For random arrivals and storage comparisons see [simulations](simulations.md).
 
 | Fields | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -35,7 +35,7 @@ In Chrome, eight healthy residents entered winter with 20 fields and 6,000 berri
 
 The last run started eleven days earlier with the same stocks, room for 7,000 berries and four Mud Pits. Eight diggers collected 110 mud and spent 106.25. The autumn surplus added 638 berries before conversion. With no banks, full meals require 3,650 berries and survival requires more than 2,290. The warning reflects current staffing and food after conversion. Future arrivals and spending can change the outcome.
 
-With fixed daily demand D, harvest H and stock B, a healthy resident loses `5 × max(0, 100 × (D − H) − B) / D` health over winter, capped at death. This assumes no changes to staffing or spending. An 80% ration for the entire winter is lethal on the final tick. See [winter tests](../e2e/economy/second-winter.spec.ts).
+With fixed daily demand D, harvest H and stock B, a healthy resident loses `5 × max(0, 100 × (D − H) − B) / D` health over winter, capped at death. This assumes no changes to staffing or spending. An 80% ration for the entire winter is lethal on the final tick. See [winter tests](../tests/e2e/economy/second-winter.spec.ts).
 
 ## Planting or protecting five fields
 

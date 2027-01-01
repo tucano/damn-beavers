@@ -10,4 +10,4 @@ Start with six fields, 970 berries, 42 wood and no housing. Choose Convert surpl
 
 **Manual follow-up** — Does the player expect the ten-day reserve to cover an entire winter?
 
-[Automated check](../../e2e/journeys/first-lodge.spec.ts)
+[Automated check](../../tests/e2e/journeys/first-lodge.spec.ts)

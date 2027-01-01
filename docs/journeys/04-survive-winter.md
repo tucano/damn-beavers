@@ -10,4 +10,4 @@ Start on the first day of Year 1 with Ash and Fir in one lodge, five fields and 
 
 **Manual follow-up** — For a harder comparison, repeat with four healthy residents, two lodges, six bare fields and 340 berries. Without spending or replacements all four die on winter day 68. When does the player decide to intervene?
 
-[Automated check](../../e2e/journeys/survive-winter.spec.ts)
+[Automated check](../../tests/e2e/journeys/survive-winter.spec.ts)
