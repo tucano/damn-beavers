@@ -1,7 +1,8 @@
 import { DEFAULT_GAME_CONFIG } from '../src/config/game.ts';
+import type { JobId } from '../src/types/beaver.ts';
 import { berryFieldCost, lodgeCost, sawmillCost } from '../src/utils/buildingCosts.ts';
 import { berryHarvestPerTick } from '../src/utils/food.ts';
-import { woodPerTick } from '../src/utils/economy.ts';
+import { housingCapacity, woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
 
 export const openings = [
@@ -27,11 +28,11 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     return c.wood >= cost;
   }
   function purchase(day: number) {
-    if (c.fields < plan.fields) {
-      const cost = berryFieldCost(c.fields, config);
+    if (c.berryFields < plan.fields) {
+      const cost = berryFieldCost(c.berryFields, config);
       if (c.berries < cost) return false;
       c.berries -= cost;
-      c.fields++;
+      c.berryFields++;
       return true;
     }
     if (limited && run.buildings.berries < plan.stores) {
@@ -81,7 +82,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       lastPurchase = day;
     } else if (!dates.fourthLodge) idleDays++;
     const mill = sawmillCost(c.sawmill, config);
-    let task = 'woodGnawer';
+    let task: JobId = 'woodGnawer';
     if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
       if (c.survey === null && c.mud < config.SURVEY_MUD) task = 'mudDigger';
       else if (c.survey !== null && c.survey < config.SURVEY_WORK) task = 'surveyor';
@@ -92,8 +93,8 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
   if (!dates.fourthLodge) longestWait = Math.max(longestWait, config.DAYS_IN_YEAR - lastPurchase);
   return {
     ...run.metrics(), strategy: plan.strategy, ...dates, reachedFour: Number(!!dates.fourthLodge),
-    idleDays, longestWait, fields: c.fields, lodges: c.lodges, mills: c.sawmill,
-    berriesDay: berryHarvestPerTick(c.fields, config.DAYS_IN_YEAR - 1, 0, 0, config) * config.TICKS_PER_DAY,
+    idleDays, longestWait, fields: c.berryFields, lodges: c.lodges, mills: c.sawmill,
+    berriesDay: berryHarvestPerTick(c, config.DAYS_IN_YEAR - 1, 0, config) * config.TICKS_PER_DAY,
     woodDay: c.beavers.filter(b => b.job === 'woodGnawer').length * woodPerTick(c, config) * config.TICKS_PER_DAY,
     winterStock: c.berries,
   };
@@ -113,14 +114,14 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   const c = run.state;
   // Matched established colonies at the beginning of spring, before stockpiling.
   const sample = (index: number, max: number) => Math.floor(draw(seed, -index) * (max + 1));
-  c.fields = 12 + sample(1, 16);
+  c.berryFields = 12 + sample(1, 16);
   c.lodges = 3 + sample(2, 2);
   c.protectedFields = sample(3, plan.banks);
   const irrigators = sample(4, plan.irrigators);
   c.irrigation = true;
   c.workshop = true;
   c.survey = config.SURVEY_WORK;
-  c.beavers = Array.from({ length: c.lodges * config.LODGE_CAPACITY }, () => ({
+  c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, () => ({
     name: 'Resident', birthday: 0, age: config.WINTER_DAYS, health: config.MAX_BEAVER_HEALTH,
   }));
   let winterStock = 0;
@@ -162,7 +163,7 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
     }
   }
   return {
-    ...run.metrics(), strategy: plan.strategy, fields: c.fields, lodges: c.lodges,
+    ...run.metrics(), strategy: plan.strategy, fields: c.berryFields, lodges: c.lodges,
     banks: c.protectedFields, irrigators, winterStock, winterDeaths, noDeaths: Number(!winterDeaths),
     springHealth, recovered, cleanWinters,
   };

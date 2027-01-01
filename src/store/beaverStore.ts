@@ -2,7 +2,7 @@ import { MAX_BEAVER_HEALTH } from '@/config/game';
 import { saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Beaver } from '@/types/beaver';
+import type { Beaver, JobId } from '@/types/beaver';
 import { getRandomBeaverName } from '@/utils/beaverNames';
 import { useTimeStore } from './timeStore';
 
@@ -10,8 +10,8 @@ interface BeaverState {
   beavers: Beaver[];
   addBeavers: (by: number) => void;
   setBeavers: (beavers: Beaver[]) => void;
-  assignJob: (job: string, count: number) => void;
-  unassignJob: (job: string, count: number) => void;
+  assignJob: (job: JobId, count: number) => void;
+  unassignJob: (job: JobId, count: number) => void;
   reset: () => void;
 }
 

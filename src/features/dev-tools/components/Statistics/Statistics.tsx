@@ -9,7 +9,8 @@ import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
 import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from '@/utils/food';
 import { dayAtTick } from '@/utils/gameTime';
-import { LODGE_CAPACITY, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
+import { housingCapacity } from '@/utils/economy';
+import { MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 
 export function Statistics() {
     const t = useMessages();
@@ -24,13 +25,14 @@ export function Statistics() {
     const irrigators = useIrrigators();
     const stored = useProjectStore(state => state.stored);
     const protectedFields = useProjectStore(state => state.protectedFields);
-    const crop = berryHarvestPerTick(berryFields, day, protectedFields, irrigators);
+    const fields = { berryFields, protectedFields };
+    const crop = berryHarvestPerTick(fields, day, irrigators);
     const harvest = crop * TICKS_PER_DAY;
     const meal = shareMeal(berries + stored + crop, beavers.length);
     const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
     const demand = berryDemandPerTick(beavers.length) * TICKS_PER_DAY;
     const net = harvest - demand;
-    const totalCapacity = lodges * LODGE_CAPACITY;
+    const totalCapacity = housingCapacity(lodges);
 
     return (
         <section aria-label={t.stats}>
@@ -82,7 +84,7 @@ export function Statistics() {
                         </p>
                     )}
                     {beavers.length < totalCapacity &&
-                        !canWelcome(meal, berryHarvestPerTick(berryFields, followingDay, protectedFields, irrigators), beavers.length) && (
+                        !canWelcome(meal, berryHarvestPerTick(fields, followingDay, irrigators), beavers.length) && (
                         <p className="text-xs text-gold">{t.arrivalsPaused}</p>
                     )}
                     {recovering && (

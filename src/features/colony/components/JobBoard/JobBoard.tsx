@@ -4,6 +4,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { woodPerTick } from '@/utils/economy';
 import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
+import { jobIds, type JobId } from '@/types/beaver';
 import { irrigationBonusPerTick } from '@/utils/food';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
@@ -36,13 +37,13 @@ export function JobBoard() {
     const surveyed = useProjectStore(state => state.survey === SURVEY_WORK);
     const irrigation = useProjectStore(state => state.irrigation);
     const fields = useBerryFieldStore(state => state.berryFields);
-    const jobs = [
-        { id: 'woodGnawer', resource: t.wood, production: rate, locked: false },
-        { id: 'mudDigger', resource: t.mud, production: MUD_PER_TICK, locked: !workshop },
-        { id: 'surveyor', resource: t.surveyPercent, production: 100 / SURVEY_WORK, locked: !surveying },
-        { id: 'researcher', resource: t.science, production: SCIENCE_PER_TICK, locked: !surveyed },
-        { id: 'irrigator', resource: t.berries, production: 0, locked: !irrigation },
-    ] as const;
+    const jobs = {
+        woodGnawer: { resource: t.wood, production: rate, locked: false },
+        mudDigger: { resource: t.mud, production: MUD_PER_TICK, locked: !workshop },
+        surveyor: { resource: t.surveyPercent, production: 100 / SURVEY_WORK, locked: !surveying },
+        researcher: { resource: t.science, production: SCIENCE_PER_TICK, locked: !surveyed },
+        irrigator: { resource: t.berries, production: 0, locked: !irrigation },
+    } satisfies Record<JobId, { resource: string; production: number; locked: boolean }>;
 
     return (
         <Panel panelId="job-board" title={t.jobs} icon={Briefcase}>
@@ -51,7 +52,8 @@ export function JobBoard() {
                 <span className="text-ink font-bold">{unemployed}</span>
             </div>
             <div className="space-y-4">
-                {jobs.map(({ id, resource, production, locked }) => {
+                {jobIds.map(id => {
+                    const { resource, production, locked } = jobs[id];
                     const label = t.jobsById[id][0];
                     const workers = beavers.filter(b => b.job === id).length;
                     // Allow a stranded worker to leave a job if its unlock record was damaged.

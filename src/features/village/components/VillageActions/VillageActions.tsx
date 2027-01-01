@@ -9,7 +9,7 @@ import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversion';
-import { foodReserve, surplusWood } from '@/utils/economy';
+import { foodReserve, housingCapacity, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
 
 import { berryHarvestPerTick } from '@/utils/food';
@@ -20,7 +20,7 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 export function VillageActions() {
     const t = useMessages();
-    const fieldYield = useTimeStore(state => berryHarvestPerTick(1, state.days) * TICKS_PER_DAY);
+    const fieldYield = useTimeStore(state => berryHarvestPerTick({ berryFields: 1, protectedFields: 0 }, state.days) * TICKS_PER_DAY);
     const adjustBerries = useBerryStore((state) => state.adjustBalance);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const buildBerryField = useBerryFieldStore((state) => state.buildBerryField);
@@ -37,6 +37,7 @@ export function VillageActions() {
     const batch = useBerryStore(state => Math.min(space, surplusWood(state.berries, reserve)));
     const nextFieldCost = berryFieldCost(berryFields);
     const nextLodgeWoodCost = lodgeCost(lodges);
+    const nextHousingCapacity = housingCapacity(lodges + 1);
     const wood = useWoodStore(state => state.wood);
     const hasHousing = lodges > 0 || population > 0;
     const discoveries = useProgressionStore();
@@ -124,11 +125,11 @@ export function VillageActions() {
                                 : undefined}
                             tooltip={<>
                                 <span className="block">{t.places(lodges, LODGE_CAPACITY)}</span>
-                                <span className="block">{t.totalPlaces((lodges + 1) * LODGE_CAPACITY)}</span>
+                                <span className="block">{t.totalPlaces(nextHousingCapacity)}</span>
                                 {lodges === 0 && (
                                     <span className="block mt-1 text-xs text-moss">{t.unlockJobs}</span>
                                 )}
-                                <WinterForecast preview population={Math.max(population, (lodges + 1) * LODGE_CAPACITY)} />
+                                <WinterForecast preview population={Math.max(population, nextHousingCapacity)} />
                             </>}
                             icon={Home}
                             variant="lodge"

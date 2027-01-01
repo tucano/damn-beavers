@@ -115,7 +115,7 @@ describe('DebugPanel Component', () => {
     it.each([true, false])('rewinds only the calendar and rebases birthdays when paused is %s', isPaused => {
         vi.spyOn(window, 'confirm').mockReturnValue(true);
         useTimeStore.setState({ ticks: 457, days: 45, isPaused, timeMultiplier: DEBUG_SPEED });
-        const worker = { name: 'Ash', age: 12, birthday: 33, job: 'woodGnawer', health: 77.5 };
+        const worker = { name: 'Ash', age: 12, birthday: 33, job: 'woodGnawer' as const, health: 77.5 };
         useBeaverStore.getState().setBeavers([worker]);
         useBerryStore.setState({ berries: 80 });
         useLodgeStore.setState({ lodges: 2 });

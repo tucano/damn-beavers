@@ -1,6 +1,5 @@
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
-import { isJob } from '@/types/beaver';
 import { Users } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { formatBeaverAge } from '@/utils/gameTime';
@@ -26,7 +25,7 @@ export function BeaverList() {
                                 <span className="text-xs text-muted">{t.age(formatBeaverAge(beaver.age, t))}</span>
                             </div>
                             <p className="text-xs text-muted mb-2">
-                                {isJob(beaver.job) ? t.jobsById[beaver.job][0] : t.unemployed}
+                                {beaver.job ? t.jobsById[beaver.job][0] : t.unemployed}
                             </p>
                             <div className="w-full bg-line rounded-full h-1.5 overflow-hidden">
                                 <div

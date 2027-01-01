@@ -1,18 +1,17 @@
 import type { GameConfig } from '../config/game.ts';
 import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
+import type { BerryFieldCounts } from '../types/berryField.ts';
 import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
-import { woodPerTick } from './economy.ts';
+import { housingCapacity, woodPerTick } from './economy.ts';
 import { dayAtTick } from './gameTime.ts';
 
-export interface Colony {
+export interface Colony extends BerryFieldCounts {
   berries: number;
   wood: number;
   mud: number;
   science: number;
   stored: number;
-  fields: number;
-  protectedFields: number;
   lodges: number;
   workshop: boolean;
   sawmill: number;
@@ -33,9 +32,8 @@ const HEALTH_EPSILON = 1e-10;
 
 // Mutate an isolated frame. Live callers pass the published roster for copy-on-write.
 export function colonyTick(config: GameConfig, state: Colony, tick: number, events: Events, caps: Amounts, original?: Beaver[], lost?: Amounts) {
-  const { fields } = state;
   let { beavers, berries, stored, survey, science, wood, mud } = state;
-  const capacity = state.lodges * config.LODGE_CAPACITY;
+  const capacity = housingCapacity(state.lodges, config);
   const rate = woodPerTick(state, config);
   let irrigators = 0;
   if (state.irrigation) {
@@ -44,7 +42,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   const day = dayAtTick(tick, config);
   const newDay = tick % config.TICKS_PER_DAY === 0;
   // The boundary tick finishes the old day's harvest before the calendar rolls over.
-  berries += berryHarvestPerTick(fields, dayAtTick(tick - 1, config), state.protectedFields, irrigators, config);
+  berries += berryHarvestPerTick(state, dayAtTick(tick - 1, config), irrigators, config);
 
   const meal = shareMeal(berries + stored, beavers.length, config);
   // Only draw the missing ration from protected stocks.
@@ -93,7 +91,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   wood += workers * rate;
   mud += diggers * config.MUD_PER_TICK;
   if (beavers.length < capacity
-    && canWelcome(meal, berryHarvestPerTick(fields, day, state.protectedFields, irrigators, config), beavers.length, config)
+    && canWelcome(meal, berryHarvestPerTick(state, day, irrigators, config), beavers.length, config)
     && events.roll(tick) < config.BEAVER_ARRIVAL_CHANCE_PER_TICK) {
     if (beavers === original) beavers = [...beavers];
     beavers.push({ name: events.name(), age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });

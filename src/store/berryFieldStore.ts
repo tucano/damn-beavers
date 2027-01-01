@@ -3,9 +3,9 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useBerryStore } from './resourceStore';
 import { berryFieldCost } from '@/utils/buildingCosts';
+import type { BerryFieldCounts } from '@/types/berryField';
 
-interface BerryFieldState {
-    berryFields: number;
+interface BerryFieldState extends Pick<BerryFieldCounts, 'berryFields'> {
     buildBerryField: () => void;
     reset: () => void;
 }

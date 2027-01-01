@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/saves/saveStorage';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
+import { useProjectStore } from '@/store/projectStore';
 import { useLogStore } from '@/store/logStore';
 import { useTimeStore } from '@/store/timeStore';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -14,6 +15,7 @@ beforeEach(() => {
   useTimeStore.getState().reset();
   useBeaverStore.getState().reset();
   useBerryStore.getState().reset();
+  useProjectStore.getState().reset();
   flushSaves();
   localStorage.clear();
   for (const key of Object.keys(recoveredSaves)) delete recoveredSaves[key];
@@ -88,6 +90,39 @@ it('migrates a days-only clock and preserves existing ages', async () => {
   expect(useBeaverStore.getState().beavers).toEqual([beaver]);
   flushSaves();
   expect(JSON.parse(snapshot()['time-storage'])).toMatchObject({ version: 1 });
+});
+
+it('round-trips legacy housing, field protection and worker records', async () => {
+  const beavers = ['woodGnawer', 'mudDigger', 'surveyor', 'researcher', 'irrigator']
+    .map((job, index) => ({ name: `Beaver ${index}`, job, age: 3, birthday: 1, health: 90 }));
+  const records = {
+    'beaver-storage': { beavers },
+    'berry-field-storage': { berryFields: 6 },
+    'lodge-storage': { lodges: 3 },
+    'project-storage': { workshop: true, protectedFields: 2 },
+  };
+  const previous = Object.fromEntries(Object.entries(records)
+    .map(([key, state]) => [key, JSON.stringify({ state, version: 0 })]));
+  localStorage.setItem(`${environments.production.storagePrefix}:save:v1`, JSON.stringify(previous));
+  await useBeaverStore.persist.rehydrate();
+  await useBerryFieldStore.persist.rehydrate();
+  await useLodgeStore.persist.rehydrate();
+  await useProjectStore.persist.rehydrate();
+  expect(useBeaverStore.getState().beavers).toEqual(beavers);
+  expect(useBerryFieldStore.getState().berryFields).toBe(6);
+  expect(useLodgeStore.getState().lodges).toBe(3);
+  expect(useProjectStore.getState().protectedFields).toBe(2);
+  expect(recoveredSaves).toEqual({});
+
+  useBeaverStore.getState().setBeavers(useBeaverStore.getState().beavers);
+  useBerryFieldStore.setState({ berryFields: 6 });
+  useLodgeStore.setState({ lodges: 3 });
+  useProjectStore.setState({ protectedFields: 2 });
+  flushSaves();
+  const saved = snapshot();
+  for (const [key, state] of Object.entries(records)) {
+    expect(JSON.parse(saved[key])).toMatchObject({ state, version: 0 });
+  }
 });
 
 it('ignores malformed balances and invalid clock speeds on restore', async () => {

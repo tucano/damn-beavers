@@ -58,11 +58,12 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
           reportDamage();
           continue;
         }
-        const { name, health, age, birthday, job } = entry;
-        if (!isCount(age) || !isCount(birthday) || (job !== undefined && !isJob(job))) reportDamage();
+        const { name, health, age, birthday } = entry;
+        const job = isJob(entry.job) ? entry.job : undefined;
+        if (!isCount(age) || !isCount(birthday) || job !== entry.job) reportDamage();
         beavers.push({
           name, health, age: isCount(age) ? age : 0, birthday: isCount(birthday) ? birthday : 0,
-          job: isJob(job) ? job : undefined,
+          job,
         });
       }
       return { version, state: { beavers } };

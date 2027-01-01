@@ -9,13 +9,13 @@ import { winterForecast } from '@/utils/food';
 
 export function WinterForecast({ population, preview = false, spending }: { population: number; preview?: boolean; spending?: number }) {
   const t = useMessages();
-  const fields = useBerryFieldStore(state => state.berryFields);
+  const berryFields = useBerryFieldStore(state => state.berryFields);
   const irrigators = useIrrigators();
   const stored = useProjectStore(state => preview ? 0 : state.stored);
   const protectedFields = useProjectStore(state => state.protectedFields);
   const ticks = useTimeStore(state => state.ticks);
   const berries = useBerryStore(state => preview ? 0 : state.berries);
-  const { current, days, balance, harvestPerTick, demandPerTick } = winterForecast(ticks, population, fields, protectedFields, irrigators);
+  const { current, days, balance, harvestPerTick, demandPerTick } = winterForecast(ticks, population, { berryFields, protectedFields }, irrigators);
   const harvest = harvestPerTick * TICKS_PER_DAY;
   if (preview) {
     const demand = demandPerTick * TICKS_PER_DAY;

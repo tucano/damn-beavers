@@ -2,18 +2,14 @@ export interface Beaver {
   name: string;
   age: number;
   health: number;
-  job?: string;
+  job?: JobId;
   birthday: number;
 }
 
-export const jobNames = {
-  woodGnawer: 'Wood Gnawer',
-  mudDigger: 'Mud Digger',
-  surveyor: 'Surveyor',
-  researcher: 'Researcher',
-  irrigator: 'Irrigator',
-};
+export const jobIds = ['woodGnawer', 'mudDigger', 'surveyor', 'researcher', 'irrigator'] as const;
 
-export function isJob(value: unknown): value is keyof typeof jobNames {
-  return typeof value === 'string' && Object.hasOwn(jobNames, value);
+export type JobId = (typeof jobIds)[number];
+
+export function isJob(value: unknown): value is JobId {
+  return jobIds.some(id => id === value);
 }

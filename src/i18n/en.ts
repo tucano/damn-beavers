@@ -1,4 +1,5 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
+import type { JobId } from '../types/beaver.ts';
 import { formatBalance, formatPercent, formatRate } from '../utils/numberFormat.ts';
 
 export const en = {
@@ -186,7 +187,7 @@ export const en = {
     surveyor: ['Surveyor', 'Surveyors'],
     researcher: ['Researcher', 'Researchers'],
     irrigator: ['Irrigator', 'Irrigators'],
-  },
+  } satisfies Record<JobId, [string, string]>,
   jobAction: (verb: string, count: number | 'all', job: string) => `${verb} ${count} ${job}`,
   log: (message: string) => message,
 };

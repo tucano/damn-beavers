@@ -46,9 +46,9 @@ it('limits production after meals, charges upgrades and preserves food when wood
     beavers: ['researcher', 'mudDigger', 'woodGnawer'].map(job => ({ job, health: MAX_BEAVER_HEALTH, age: 0 })) });
   run.convert();
   expect(run.state.berries).toBe(run.caps.berries);
-  run.state.fields = 10;
+  run.state.berryFields = 10;
   run.advance(0);
-  expect(run.metrics().lostBerries).toBeCloseTo((berryHarvestPerTick(run.state.fields, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
+  expect(run.metrics().lostBerries).toBeCloseTo((berryHarvestPerTick(run.state, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
   expect(run.metrics().lostScience).toBeCloseTo(SCIENCE_PER_TICK * TICKS_PER_DAY);
   expect(run.metrics().lostMud).toBeCloseTo(MUD_PER_TICK * TICKS_PER_DAY);
   expect(run.metrics().lostWood).toBeCloseTo(woodPerTick(run.state) * TICKS_PER_DAY);

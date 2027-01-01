@@ -23,7 +23,7 @@ export function simulateTicks(start: number, end: number) {
   const state = {
     ...projects,
     beavers: colony.beavers,
-    fields: useBerryFieldStore.getState().berryFields,
+    berryFields: useBerryFieldStore.getState().berryFields,
     lodges: useLodgeStore.getState().lodges,
     berries: useBerryStore.getState().berries,
     wood: useWoodStore.getState().wood,

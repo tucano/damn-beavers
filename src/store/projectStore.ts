@@ -9,13 +9,14 @@ import {
 import { saveStorage } from '@/saves/saveStorage';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
+import type { BerryFieldCounts } from '@/types/berryField';
 
 const initial = {
   workshop: false, sawmill: 0, protectedFields: 0, survey: null as number | null,
   science: 0, irrigation: false, storage: false, stored: 0,
 };
 
-interface Projects {
+interface Projects extends Pick<BerryFieldCounts, 'protectedFields'> {
   science: number;
   irrigation: boolean;
   storage: boolean;
@@ -27,7 +28,6 @@ interface Projects {
   workshop: boolean;
   survey: number | null;
   startSurvey: () => void;
-  protectedFields: number;
   protectField: () => void;
   buildWorkshop: () => void;
   reset: () => void;
