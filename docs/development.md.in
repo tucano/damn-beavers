@@ -29,7 +29,7 @@ For gameplay changes, install Chrome and run `npm run test:e2e`. Leave port 4173
 | `npm run test:e2e -- --project=development` | Check the Debug Panel and shared behavior |
 | `npm run test:e2e:report` | Inspect failures, traces and screenshots |
 
-Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../src/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days {{ WINTER_DAYS }}, {{ SPRING_END }}, {{ SUMMER_END }} and {{ DAYS_IN_YEAR }}. One day is {{ TICKS_PER_DAY }} ticks.
+Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../tests/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days {{ WINTER_DAYS }}, {{ SPRING_END }}, {{ SUMMER_END }} and {{ DAYS_IN_YEAR }}. One day is {{ TICKS_PER_DAY }} ticks.
 
 ## Playtests
 
@@ -37,15 +37,15 @@ Give players only the goal. Watch what they use to decide. Each linked Chrome te
 
 | Test | Goal | What to check |
 | --- | --- | --- |
-| [J01](../e2e/journeys/first-steps.spec.ts) | Grow food automatically | Do players notice the first field at {{ BERRY_FIELD_BASE_COST }} berries? |
-| [J02](../e2e/journeys/first-lodge.spec.ts) | Build a lodge | Can they predict how much food conversion leaves? |
-| [J03](../e2e/journeys/first-worker.spec.ts) | Produce wood | Do they know arrivals need jobs? |
-| [J04](../e2e/journeys/survive-winter.spec.ts) | Feed two beavers until spring | Which numbers guide the last purchase? |
-| [J05](../e2e/journeys/return-to-colony.spec.ts) | Return to a paused colony | Can they tell whether time resumed? |
+| [J01](../tests/e2e/journeys/first-steps.spec.ts) | Grow food automatically | Do players notice the first field at {{ BERRY_FIELD_BASE_COST }} berries? |
+| [J02](../tests/e2e/journeys/first-lodge.spec.ts) | Build a lodge | Can they predict how much food conversion leaves? |
+| [J03](../tests/e2e/journeys/first-worker.spec.ts) | Produce wood | Do they know arrivals need jobs? |
+| [J04](../tests/e2e/journeys/survive-winter.spec.ts) | Feed two beavers until spring | Which numbers guide the last purchase? |
+| [J05](../tests/e2e/journeys/return-to-colony.spec.ts) | Return to a paused colony | Can they tell whether time resumed? |
 
 For a second winter, play through day {{ SECOND_WINTER_END }}. Record when players build, protect fields and start research. In autumn, note staffing, fields, banks and food before and after conversion. Ask who will survive. Track original residents because arrivals can hide deaths.
 
-For new tests, use the [game fixture](../e2e/fixtures/game.fixture.ts), player controls and visible outcomes. The browser clock starts frozen. Use `game.advanceDays(1)` to advance a day.
+For new tests, use the [game fixture](../tests/e2e/fixtures/game.fixture.ts), player controls and visible outcomes. The browser clock starts frozen. Use `game.advanceDays(1)` to advance a day.
 
 ## Interface
 

@@ -4,7 +4,7 @@ const preview = 'http://localhost:4173/damn-beavers/';
 const dev = 'http://localhost:5173/damn-beavers/';
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './tests/e2e',
   workers: 4,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {

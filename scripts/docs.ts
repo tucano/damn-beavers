@@ -9,7 +9,7 @@ const secondsPerDay = game.TICKS_PER_DAY * game.GAME_TICK_TIME / 1000;
 const lodgeDemand = game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_TICK;
 const springEnd = game.WINTER_DAYS + game.SPRING_DAYS;
 
-// The second-winter example in e2e/economy/second-winter.spec.ts.
+// The second-winter example in tests/e2e/economy/second-winter.spec.ts.
 const meals = 8 * game.BERRY_CONSUMPTION_PER_TICK * game.TICKS_PER_DAY;
 const harvest = harvestPerTick(20, game.DAYS_IN_YEAR) * game.TICKS_PER_DAY;
 

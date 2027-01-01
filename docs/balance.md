@@ -6,7 +6,7 @@
 
 ## Opening strategies
 
-Run `npm run test:e2e -- e2e/economy`. The [Chrome tests](../e2e/economy/progression.spec.ts) buy up to one field daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is 1 s per day. The [Kittens Game](https://kittensgame.com/web/) estimates assume spring, one starting field and no bonuses or input delay.
+Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one field daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is 1 s per day. The [Kittens Game](https://kittensgame.com/web/) estimates assume spring, one starting field and no bonuses or input delay.
 
 | Fields | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -18,7 +18,7 @@ The Workshop speeds up the second lodge only in the six-field opening. With 11 W
 
 ## Winter risk
 
-In the [second-winter tests](../e2e/economy/second-winter.spec.ts), eight healthy residents eat 68 berries daily. Twenty ordinary fields yield 31.5 per day, leaving a 3,650-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
+In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat 68 berries daily. Twenty ordinary fields yield 31.5 per day, leaving a 3,650-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
 
 | Strategy | Edible stock after spending | Outcome |
 | --- | ---: | --- |
