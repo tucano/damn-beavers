@@ -36,7 +36,8 @@ function snapshot({ wood = 0, mud = 0, buildings, days = 0, foodStore, berries =
 }
 
 function createGame(page: Page) {
-  const button = (name: RegExp) => page.getByRole('button', { name });
+  const button = (name: RegExp) => page.getByRole('button', { name })
+    .and(page.locator('button:not([data-debug-buildings] button)'));
   return {
     button,
     stat: (resource: string) => page.getByTestId(resource + '-count-header'),

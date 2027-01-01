@@ -1,16 +1,17 @@
-import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
-import { BERRY_CONSUMPTION_PER_TICK, BERRY_CAPACITY, TICKS_PER_DAY } from '@/config/game';
+import { DEBUG_BERRIES, DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
+import { BERRY_CONSUMPTION_PER_TICK, BERRY_CAPACITY, SAWMILL_LEVELS, SCIENCE_CAPACITY, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { DebugPanel } from '@/features/dev-tools/components/DebugPanel/DebugPanel';
-import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 
 import { useTimeStore } from '@/store/timeStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
+import { useProjectStore } from '@/store/projectStore';
 
 beforeEach(() => {
   usePanelPreferencesStore.setState({ overrides: [] });
@@ -20,6 +21,17 @@ beforeEach(() => {
 vi.mock('lucide-react', () => ({
     Settings2: () => <div data-testid="settings-icon" />,
 }));
+
+function openResetDialog() {
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    // jsdom omits the native dialog methods.
+    Object.assign(dialog, {
+        showModal: () => dialog.setAttribute('open', ''),
+        close: () => dialog.removeAttribute('open'),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Reset All' }));
+    return screen.getByRole('dialog', { name: 'Reset All' });
+}
 
 describe('DebugPanel Component', () => {
     afterEach(() => { vi.restoreAllMocks(); });
@@ -33,6 +45,8 @@ describe('DebugPanel Component', () => {
         useWoodStore.setState({ wood: 0 });
         useMudStore.setState({ mud: 0 });
         useBerryFieldStore.setState({ berryFields: 0 });
+        useCapacityStore.getState().reset();
+        useProjectStore.getState().reset();
     });
 
     it('renders all buttons', () => {
@@ -64,15 +78,44 @@ describe('DebugPanel Component', () => {
         expect(useTimeStore.getState().timeMultiplier).toBe(1);
     });
 
-    it('hides the unused mud action even for a saved balance', () => {
-        useMudStore.setState({ mud: 10 });
+    it('adds mud and grants science up to its storage capacity', () => {
         render(<DebugPanel />);
-        expect(screen.queryByRole('button', { name: /mud/i })).not.toBeInTheDocument();
-        expect(useMudStore.getState().mud).toBe(10);
+        fireEvent.click(screen.getByRole('button', { name: `+${DEBUG_MUD} Mud` }));
+        expect(useMudStore.getState().mud).toBe(DEBUG_MUD);
+        const science = screen.getByRole('button', { name: `+${DEBUG_SCIENCE} Science` });
+        fireEvent.click(science);
+        expect(useProjectStore.getState()).toMatchObject({ science: DEBUG_SCIENCE, workshop: true, survey: SURVEY_WORK });
+        for (let i = 0; i < SCIENCE_CAPACITY / DEBUG_SCIENCE; i++) fireEvent.click(science);
+        expect(useProjectStore.getState().science).toBe(SCIENCE_CAPACITY);
     });
 
-    it('resets all resources when "Reset All" button is clicked', () => {
-        vi.spyOn(window, 'confirm').mockReturnValue(true);
+    it('adds buildings and upgrades without spending resources', () => {
+        render(<DebugPanel />);
+        const buildings = within(screen.getByRole('group', { name: 'Buildings' }));
+        const click = (name: string) => fireEvent.click(buildings.getByRole('button', { name }));
+        expect(buildings.getByRole('button', { name: 'Protect Field' })).toBeDisabled();
+        click('+ Berry Field');
+        click('Build Lodge');
+        click('Build Workshop');
+        click('Protect Field');
+        click('Build Sawmill');
+        for (let level = 1; level < SAWMILL_LEVELS; level++) click('Upgrade Sawmill');
+        expect(buildings.getByRole('button', { name: 'Upgrade Sawmill' })).toBeDisabled();
+        click('Build Food Store');
+        for (const storage of ['Berry Store', 'Wood Pile', 'Mud Pit', 'Library']) click('+ ' + storage);
+
+        expect(useBerryFieldStore.getState().berryFields).toBe(1);
+        expect(useLodgeStore.getState().lodges).toBe(1);
+        expect(useProjectStore.getState()).toMatchObject({
+            workshop: true, survey: SURVEY_WORK, protectedFields: 1, sawmill: SAWMILL_LEVELS, storage: true, science: 0,
+        });
+        expect(useCapacityStore.getState().buildings).toEqual({ berries: 1, wood: 1, mud: 1, science: 1 });
+        expect(useBerryStore.getState().berries).toBe(0);
+        expect(useWoodStore.getState().wood).toBe(0);
+        expect(useMudStore.getState().mud).toBe(0);
+    });
+
+    it('resets the colony only after confirming in the Reset All dialog', () => {
         useTimeStore.setState({ ticks: 55, days: 5, isPaused: true, timeMultiplier: DEBUG_SPEED });
         useLodgeStore.setState({ lodges: 3 });
         useLogStore.getState().addLog('Old colony');
@@ -81,17 +124,21 @@ describe('DebugPanel Component', () => {
         useWoodStore.setState({ wood: 10 });
         useMudStore.setState({ mud: 10 });
         useBerryFieldStore.setState({ berryFields: 5 });
+        useProjectStore.setState({ workshop: true });
 
         render(<DebugPanel />);
-        const button = screen.getByRole('button', { name: /Reset All/i });
-        fireEvent.click(button);
+        const dialog = openResetDialog();
+        expect(useBerryStore.getState().berries).toBe(10);
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Erase Colony' }));
 
+        expect(dialog).not.toHaveAttribute('open');
         expect(useBerryStore.getState().berries).toBe(0);
         expect(useBeaverStore.getState().beavers).toHaveLength(0);
         expect(useWoodStore.getState().wood).toBe(0);
         expect(useMudStore.getState().mud).toBe(0);
         expect(useBerryFieldStore.getState().berryFields).toBe(0);
         expect(useLodgeStore.getState().lodges).toBe(0);
+        expect(useProjectStore.getState().workshop).toBe(false);
         expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused: false, timeMultiplier: 1 });
         expect(useLogStore.getState().logs.map(log => log.message)).toEqual([
             'System initialized.', 'Welcome to your new colony, Overseer.',
@@ -99,16 +146,22 @@ describe('DebugPanel Component', () => {
     });
 
     it.each(['Reset Time', 'Reset All'])('leaves the colony untouched when cancelling %s', label => {
-        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
         useTimeStore.setState({ ticks: 53, days: 5, isPaused: true, timeMultiplier: DEBUG_SPEED });
         useBeaverStore.getState().addBeavers(1);
         useBerryStore.setState({ berries: 88 });
         const stores = [useTimeStore, useBeaverStore, useBerryStore, useWoodStore,
-            useMudStore, useLodgeStore, useBerryFieldStore, useLogStore];
+            useMudStore, useLodgeStore, useBerryFieldStore, useLogStore, useProjectStore, useCapacityStore];
         const before = stores.map(store => store.getState());
         render(<DebugPanel />);
-        fireEvent.click(screen.getByRole('button', { name: label }));
-        expect(confirm).toHaveBeenCalledOnce();
+        if (label === 'Reset All') {
+            const dialog = openResetDialog();
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+            expect(dialog).not.toHaveAttribute('open');
+        } else {
+            const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+            fireEvent.click(screen.getByRole('button', { name: label }));
+            expect(confirm).toHaveBeenCalledOnce();
+        }
         stores.forEach((store, index) => expect(store.getState()).toBe(before[index]));
     });
 

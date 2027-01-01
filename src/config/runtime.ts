@@ -9,6 +9,8 @@ export const MAX_TICKS_PER_BATCH = 250;
 export const DEBUG_SPEED = 100;
 export const DEBUG_BERRIES = 1000;
 export const DEBUG_WOOD = 10;
+export const DEBUG_MUD = 10;
+export const DEBUG_SCIENCE = 10;
 
 export const environments = {
   development: { storagePrefix: 'damn-beavers-local', debug: true },

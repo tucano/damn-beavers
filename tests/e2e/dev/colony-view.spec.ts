@@ -58,7 +58,7 @@ test('draws one beaver per arrival and animates only while the game is running',
   expect(await frame()).toBe(reduced);
   expect(await riverFrame()).toBe(reducedRiver);
 
-  page.once('dialog', dialog => dialog.accept());
   await game.button(/^Reset All$/).click();
+  await page.getByRole('dialog', { name: 'Reset All' }).getByRole('button', { name: 'Erase Colony' }).click();
   await expect(canvas).toHaveCount(0);
 });

@@ -41,7 +41,7 @@
   }
 
   .stat-row {
-    @apply flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line/60 py-1.5;
+    @apply flex flex-wrap items-baseline justify-between gap-x-2 border-b border-line/60 py-0.5;
   }
 
   .action {

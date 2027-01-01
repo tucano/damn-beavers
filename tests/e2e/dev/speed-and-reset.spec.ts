@@ -4,13 +4,22 @@ import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/game.fixture';
 
 async function reset(page: Page, name: 'Reset All' | 'Reset Time', accept: boolean) {
+  const trigger = page.getByRole('button', { name, exact: true });
+  if (name === 'Reset All') {
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: accept ? 'Erase Colony' : 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    return;
+  }
   let prompted = false;
   page.once('dialog', async dialog => {
     prompted = dialog.type() === 'confirm';
     if (accept) await dialog.accept();
     else await dialog.dismiss();
   });
-  await page.getByRole('button', { name, exact: true }).click();
+  await trigger.click();
   expect(prompted, name + ' needs confirmation').toBe(true);
 }
 
