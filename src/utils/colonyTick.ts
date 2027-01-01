@@ -93,7 +93,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   mud += diggers * config.MUD_PER_TICK;
   if (beavers.length < capacity
     && canWelcome(meal, harvestPerTick(fields, day, state.protectedFields, irrigators, config), beavers.length, config)
-    && events.roll(tick) < config.BEAVER_ARRIVAL_RATE * (1 + config.BEAVER_GROWTH_RATIO)) {
+    && events.roll(tick) < config.BEAVER_ARRIVAL_CHANCE_PER_TICK) {
     if (beavers === original) beavers = [...beavers];
     beavers.push({ name: events.name(), age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
     events.arrival();

@@ -3,7 +3,7 @@ import { DEFAULT_GAME_CONFIG } from '../config/game.ts';
 export function foodReserve(lodges: number, population: number, config = DEFAULT_GAME_CONFIG) {
     // Protect the first settlers even when converting before the first lodge.
     const mouths = Math.max(config.LODGE_CAPACITY, lodges * config.LODGE_CAPACITY, population);
-    return mouths * (config.BERRY_CONSUMPTION_PER_TICK * config.TICKS_PER_DAY) * config.WOOD_RESERVE_DAYS;
+    return mouths * config.BERRY_CONSUMPTION_PER_DAY * config.WOOD_RESERVE_DAYS;
 }
 
 export function surplusWood(berries: number, reserve: number, config = DEFAULT_GAME_CONFIG) {

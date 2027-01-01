@@ -2,11 +2,11 @@ import { simulateTicks } from './simulation';
 import { flushSaves, saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { GAME_TICK_TIME, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';
+import { DEFAULT_GAME_SETTINGS, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';
 
 export function elapsedDays(savedAt: unknown, now: number) {
     if (typeof savedAt !== 'number' || !Number.isSafeInteger(savedAt) || savedAt <= 0) return 0;
-    const days = Math.floor((now - savedAt) / (GAME_TICK_TIME * TICKS_PER_DAY));
+    const days = Math.floor((now - savedAt) / DEFAULT_GAME_SETTINGS.GAME_DAY_MS);
     return days >= OFFLINE_MIN_DAYS ? Math.min(days, OFFLINE_MAX_DAYS) : 0;
 }
 

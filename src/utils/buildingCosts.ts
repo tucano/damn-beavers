@@ -10,7 +10,7 @@ export function createBuildingCosts(config = DEFAULT_GAME_CONFIG) {
 
         protectionCost: (protectedFields: number) =>
             Math.ceil(config.FIELD_PROTECTION_BASE_DAYS * config.FIELD_PROTECTION_PRICE_RATIO ** protectedFields)
-            * config.MUD_PER_TICK * config.TICKS_PER_DAY,
+            * config.MUD_PER_DAY,
 
         sawmillCost: (level: number) => ({
             lodges: config.SAWMILL_MIN_LODGES + level,

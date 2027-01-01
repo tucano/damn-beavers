@@ -15,9 +15,12 @@
 
 | Constant | Value |
 | --- | ---: |
+| `BERRY_CONSUMPTION_PER_DAY` | 8.5 |
 | `BERRY_CONSUMPTION_PER_TICK` | 0.85 |
 | `MAX_BEAVER_HEALTH` | 100 |
+| `STARVATION_DAMAGE_PER_DAY` | 5 |
 | `STARVATION_DAMAGE_PER_TICK` | 0.5 |
+| `HEALTH_RECOVERY_PER_DAY` | 0.5 |
 | `HEALTH_RECOVERY_PER_TICK` | 0.05 |
 | `FIRST_WINTER_YIELD` | 0.5 |
 | `WINTER_YIELD` | 0.25 |
@@ -49,6 +52,7 @@
 | `WOOD_RESERVE_DAYS` | 10 |
 | `BERRY_FIELD_BASE_COST` | 10 |
 | `BERRY_FIELD_PRICE_RATIO` | 1.18 |
+| `BERRY_FIELD_PRODUCTION_PER_DAY` | 6.3 |
 | `BERRY_FIELD_PRODUCTION_PER_TICK` | 0.63 |
 
 ## Housing and workers
@@ -58,14 +62,20 @@
 | `LODGE_BASE_COST_WOOD` | 50 |
 | `LODGE_PRICE_RATIO` | 1.75 |
 | `LODGE_CAPACITY` | 2 |
+| `BEAVER_ARRIVAL_CHANCE_PER_DAY` | 0.161842586935 |
+| `BEAVER_ARRIVAL_CHANCE_PER_TICK` | 0.0175 |
 | `BEAVER_ARRIVAL_RATE` | 0.01 |
 | `BEAVER_GROWTH_RATIO` | 0.75 |
+| `WOOD_GNAWER_PRODUCTION_PER_DAY` | 0.18 |
 | `WOOD_GNAWER_PRODUCTION_PER_TICK` | 0.018 |
+
+Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER_GROWTH_RATIO` are compatibility values for the previous split into a base rate and a multiplier.
 
 ## Mud and upgrades
 
 | Constant | Value |
 | --- | ---: |
+| `MUD_PER_DAY` | 1.25 |
 | `MUD_PER_TICK` | 0.125 |
 | `FIELD_PROTECTION_BASE_DAYS` | 6 |
 | `FIELD_PROTECTION_PRICE_RATIO` | 1.15 |
@@ -91,9 +101,11 @@
 
 | Constant | Value |
 | --- | ---: |
+| `SCIENCE_PER_DAY` | 1.25 |
 | `SCIENCE_PER_TICK` | 0.125 |
 | `RESEARCH_COST` | 10 |
 | `IRRIGATOR_FIELDS` | 3 |
+| `IRRIGATION_PER_FIELD_PER_DAY` | 3.15 |
 | `IRRIGATION_PER_FIELD` | 0.315 |
 | `STORE_WOOD` | 20 |
 | `STORE_CAPACITY` | 2,000 |

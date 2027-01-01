@@ -5,7 +5,7 @@ import { useTimeStore } from '@/store/useTimeStore';
 import { useLogStore } from '@/store/useLogStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO } from '@/config/game';
+import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_CHANCE_PER_TICK } from '@/config/game';
 
 describe('useBeaverStore', () => {
   // Reset store state before each test to prevent leakage
@@ -152,7 +152,7 @@ describe('useBeaverStore', () => {
         useLodgeStore.setState({ lodges: 1 });
       });
 
-      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_RATE / 2); // Succeed
+      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_CHANCE_PER_TICK - Number.EPSILON); // Succeed
 
       act(() => {
         useTimeStore.getState().tick();
@@ -162,19 +162,18 @@ describe('useBeaverStore', () => {
       expect(useLogStore.getState().logs[0].message).toBe('A new beaver has joined the colony!');
     });
 
-    it('should add a beaver with increased probability due to growth ratio', () => {
+    it('uses a strict arrival threshold', () => {
       act(() => {
         useLodgeStore.setState({ lodges: 1 });
       });
 
-      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO / 2));
+      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_CHANCE_PER_TICK);
 
       act(() => {
         useTimeStore.getState().tick();
       });
 
-      expect(useBeaverStore.getState().beavers.length).toBe(1);
-      expect(useLogStore.getState().logs[0].message).toBe('A new beaver has joined the colony!');
+      expect(useBeaverStore.getState().beavers).toHaveLength(0);
     });
 
     it('should not add a beaver if at capacity', () => {

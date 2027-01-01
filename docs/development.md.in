@@ -27,7 +27,9 @@ const config = createGameConfig({ WINTER_DAYS: 125, WINTER_YIELD: 0.2 });
 const result = progression(42, true, openings[0], config);
 ```
 
-The season lengths determine `DAYS_IN_YEAR` and the one-year offline limit. `GAME_DAY_MS / TICKS_PER_DAY` gives the tick duration in milliseconds. `SURVEY_DAYS * TICKS_PER_DAY` gives the survey workload in ticks for one worker. Production, consumption and arrival rates still use their existing per-tick units, so changing `TICKS_PER_DAY` also changes their daily effects.
+The season lengths determine `DAYS_IN_YEAR` and the one-year offline limit. `GAME_DAY_MS / TICKS_PER_DAY` gives the tick duration in milliseconds. `SURVEY_DAYS * TICKS_PER_DAY` gives the survey workload in ticks for one worker. Set resource production, consumption, irrigation, starvation damage and recovery per game day. The engine divides these values by `TICKS_PER_DAY`. Per-tick properties in the configuration and the existing named exports expose the derived amounts.
+
+Set `BEAVER_ARRIVAL_CHANCE_PER_DAY` to the probability of at least one arrival over a full day with housing and food available throughout. The per-tick threshold is `1 - (1 - dailyChance) ** (1 / TICKS_PER_DAY)`. The default is about 16.18% daily and preserves the original 1.75% threshold per tick at the default resolution. Different tick counts preserve the full-day probability under continuous eligibility. They can change the timing of arrivals and when food, housing or work checks occur, so individual seeded runs can differ.
 
 The browser passes `DEFAULT_GAME_CONFIG` to the shared tick engine. In code, pass a custom configuration to `createRun`, `progression` or `survival` to use it for an individual run. Each run uses its configuration for ticks, costs, caps and experiment timing. The simulation commands use the default configuration for baseline and apply named overrides from [scenarios.ts](../simulations/scenarios.ts). See [Balance and simulations](balance.md#simulations) for the CLI and report files.
 

@@ -1,12 +1,18 @@
+// Preserve the original arrival threshold exactly at the original tick resolution.
+const referenceArrival = { ticksPerDay: 10, chancePerTick: 0.0175, growthRatio: 0.75 };
+const defaultArrivalChancePerDay = -Math.expm1(
+  referenceArrival.ticksPerDay * Math.log1p(-referenceArrival.chancePerTick),
+);
+
 // Shared balance for the browser, simulations and generated guides.
 export const DEFAULT_GAME_SETTINGS = Object.freeze({
   TICKS_PER_DAY: 10,
 
-  // Resource Consumption (Per Tick)
-  BERRY_CONSUMPTION_PER_TICK: 0.85,
+  // Daily food and health
+  BERRY_CONSUMPTION_PER_DAY: 8.5,
   MAX_BEAVER_HEALTH: 100,
-  STARVATION_DAMAGE_PER_TICK: 0.5,
-  HEALTH_RECOVERY_PER_TICK: 0.05,
+  STARVATION_DAMAGE_PER_DAY: 5,
+  HEALTH_RECOVERY_PER_DAY: 0.5,
   FIRST_WINTER_YIELD: 0.5,
   WINTER_YIELD: 0.25,
   SPRING_YIELD: 1.5,
@@ -26,16 +32,15 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   WOOD_RESERVE_DAYS: 10,
   BERRY_FIELD_BASE_COST: 10,
   BERRY_FIELD_PRICE_RATIO: 1.18,
-  BERRY_FIELD_PRODUCTION_PER_TICK: 0.63,
+  BERRY_FIELD_PRODUCTION_PER_DAY: 6.3,
 
   LODGE_BASE_COST_WOOD: 50,
   LODGE_PRICE_RATIO: 1.75,
   LODGE_CAPACITY: 2,
-  BEAVER_ARRIVAL_RATE: 0.01,
-  BEAVER_GROWTH_RATIO: 0.75,
-  WOOD_GNAWER_PRODUCTION_PER_TICK: 0.018,
+  BEAVER_ARRIVAL_CHANCE_PER_DAY: defaultArrivalChancePerDay,
+  WOOD_GNAWER_PRODUCTION_PER_DAY: 0.18,
 
-  MUD_PER_TICK: 0.125,
+  MUD_PER_DAY: 1.25,
   FIELD_PROTECTION_BASE_DAYS: 6,
   FIELD_PROTECTION_PRICE_RATIO: 1.15,
   SAWMILL_LEVELS: 3,
@@ -51,10 +56,10 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   SURVEY_MUD: 5,
   SURVEY_DAYS: 10,
 
-  SCIENCE_PER_TICK: 0.125,
+  SCIENCE_PER_DAY: 1.25,
   RESEARCH_COST: 10,
   IRRIGATOR_FIELDS: 3,
-  IRRIGATION_PER_FIELD: 0.315,
+  IRRIGATION_PER_FIELD_PER_DAY: 3.15,
   STORE_WOOD: 20,
   STORE_CAPACITY: 2000,
 
@@ -80,12 +85,39 @@ export function createGameConfig(overrides: Partial<GameSettings> = {}) {
   }
 
   const daysInYear = settings.WINTER_DAYS + settings.SPRING_DAYS + settings.SUMMER_DAYS + settings.AUTUMN_DAYS;
+  const { TICKS_PER_DAY: ticksPerDay, BEAVER_ARRIVAL_CHANCE_PER_DAY: arrivalChancePerDay } = settings;
+  if (!Number.isSafeInteger(ticksPerDay) || ticksPerDay < 1) {
+    throw new RangeError('TICKS_PER_DAY must be a positive safe integer.');
+  }
+  if (!(arrivalChancePerDay >= 0 && arrivalChancePerDay <= 1)) {
+    throw new RangeError('BEAVER_ARRIVAL_CHANCE_PER_DAY must be between 0 and 1.');
+  }
+
+  // The chance of no arrival over the day is the product of the no-arrival chances per tick.
+  const arrivalChancePerTick = ticksPerDay === referenceArrival.ticksPerDay
+    && arrivalChancePerDay === defaultArrivalChancePerDay
+    ? referenceArrival.chancePerTick
+    : -Math.expm1(Math.log1p(-arrivalChancePerDay) / ticksPerDay);
+
   return Object.freeze({
     ...settings,
+    BERRY_CONSUMPTION_PER_TICK: settings.BERRY_CONSUMPTION_PER_DAY / ticksPerDay,
+    STARVATION_DAMAGE_PER_TICK: settings.STARVATION_DAMAGE_PER_DAY / ticksPerDay,
+    HEALTH_RECOVERY_PER_TICK: settings.HEALTH_RECOVERY_PER_DAY / ticksPerDay,
+    BERRY_FIELD_PRODUCTION_PER_TICK: settings.BERRY_FIELD_PRODUCTION_PER_DAY / ticksPerDay,
+    WOOD_GNAWER_PRODUCTION_PER_TICK: settings.WOOD_GNAWER_PRODUCTION_PER_DAY / ticksPerDay,
+    MUD_PER_TICK: settings.MUD_PER_DAY / ticksPerDay,
+    SCIENCE_PER_TICK: settings.SCIENCE_PER_DAY / ticksPerDay,
+    IRRIGATION_PER_FIELD: settings.IRRIGATION_PER_FIELD_PER_DAY / ticksPerDay,
+    BEAVER_ARRIVAL_CHANCE_PER_TICK: arrivalChancePerTick,
+    // Legacy values for callers that read the former base rate and growth multiplier.
+    BEAVER_ARRIVAL_RATE: arrivalChancePerTick / (1 + referenceArrival.growthRatio),
+    BEAVER_GROWTH_RATIO: referenceArrival.growthRatio,
+
     DAYS_IN_YEAR: daysInYear,
     OFFLINE_MAX_DAYS: daysInYear,
-    GAME_TICK_TIME: settings.GAME_DAY_MS / settings.TICKS_PER_DAY,
-    SURVEY_WORK: settings.SURVEY_DAYS * settings.TICKS_PER_DAY,
+    GAME_TICK_TIME: settings.GAME_DAY_MS / ticksPerDay,
+    SURVEY_WORK: settings.SURVEY_DAYS * ticksPerDay,
   });
 }
 
@@ -118,6 +150,7 @@ export const {
   LODGE_BASE_COST_WOOD,
   LODGE_PRICE_RATIO,
   LODGE_CAPACITY,
+  BEAVER_ARRIVAL_CHANCE_PER_TICK,
   BEAVER_ARRIVAL_RATE,
   BEAVER_GROWTH_RATIO,
   WOOD_GNAWER_PRODUCTION_PER_TICK,

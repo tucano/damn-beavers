@@ -11,7 +11,7 @@ const lodgeDemand = game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_TICK;
 const springEnd = game.WINTER_DAYS + game.SPRING_DAYS;
 
 // The second-winter example in tests/e2e/economy/second-winter.spec.ts.
-const meals = 8 * game.BERRY_CONSUMPTION_PER_TICK * game.TICKS_PER_DAY;
+const meals = 8 * game.BERRY_CONSUMPTION_PER_DAY;
 const harvest = harvestPerTick(20, game.DAYS_IN_YEAR) * game.TICKS_PER_DAY;
 
 const values: Record<string, number> = {
@@ -22,7 +22,7 @@ const values: Record<string, number> = {
   SPRING_END: springEnd,
   SUMMER_END: springEnd + game.SUMMER_DAYS,
   SECOND_WINTER_END: game.DAYS_IN_YEAR + game.WINTER_DAYS,
-  LODGE_DAILY_FOOD: lodgeDemand * game.TICKS_PER_DAY,
+  LODGE_DAILY_FOOD: game.LODGE_CAPACITY * game.BERRY_CONSUMPTION_PER_DAY,
   FIRST_WINTER_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, 0)),
   WINTER_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, game.DAYS_IN_YEAR)),
   PROTECTED_FIELDS: Math.ceil(lodgeDemand / harvestPerTick(1, 0, 1)),
