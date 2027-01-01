@@ -2,10 +2,9 @@ import { useMessages } from '@/i18n';
 import { Research } from '../Research/Research';
 import { Map } from 'lucide-react';
 import { SURVEY_MUD, SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
 export function Survey() {

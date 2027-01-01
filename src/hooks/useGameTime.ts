@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { GAME_TICK_TIME } from '@/config/game';
 import { BATCH_INTERVAL_MS, MAX_TICKS_PER_BATCH } from '@/config/runtime';
 

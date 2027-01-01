@@ -1,13 +1,13 @@
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useProjectStore } from '@/store/useProjectStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useProjectStore } from '@/store/projectStore';
 import { OfflineReturn } from '@/features/saves/components/OfflineReturn/OfflineReturn';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 it('shows combined food stocks and lets the player skip catch-up', () => {

@@ -1,17 +1,15 @@
 import { expect, it } from 'vitest';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
 
 it.each([Infinity, -Infinity, NaN])('ignores non-finite updates (%s)', amount => {
   useBerryStore.setState({ berries: 10 });
   useWoodStore.setState({ wood: 10 });
   useMudStore.setState({ mud: 10 });
-  useBerryStore.getState().increaseBerries(amount);
-  useWoodStore.getState().increaseWood(amount);
-  useMudStore.getState().increaseMud(amount);
-  useTimeStore.getState().increaseDays(amount);
+  useBerryStore.getState().adjustBalance(amount);
+  useWoodStore.getState().adjustBalance(amount);
+  useMudStore.getState().adjustBalance(amount);
+  useTimeStore.getState().advanceDays(amount);
   useTimeStore.getState().setTimeMultiplier(amount);
   expect(useBerryStore.getState().berries).toBe(10);
   expect(useWoodStore.getState().wood).toBe(10);
@@ -21,12 +19,12 @@ it.each([Infinity, -Infinity, NaN])('ignores non-finite updates (%s)', amount =>
 
 it('clamps a mud withdrawal at zero', () => {
   useMudStore.setState({ mud: 5 });
-  useMudStore.getState().increaseMud(-10);
+  useMudStore.getState().adjustBalance(-10);
   expect(useMudStore.getState().mud).toBe(0);
 });
 
 it('rejects fractional days and unsafe tick counts', () => {
-  useTimeStore.getState().increaseDays(0.25);
-  useTimeStore.getState().increaseDays(Number.MAX_SAFE_INTEGER);
+  useTimeStore.getState().advanceDays(0.25);
+  useTimeStore.getState().advanceDays(Number.MAX_SAFE_INTEGER);
   expect(useTimeStore.getState().ticks).toBe(0);
 });

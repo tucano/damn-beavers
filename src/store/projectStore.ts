@@ -1,17 +1,14 @@
-import { getCapacity } from './useCapacityStore';
+import { getCapacity, useBerryStore, useMudStore, useWoodStore } from './resourceStore';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useBerryFieldStore } from './useBerryFieldStore';
-import { useMudStore } from './useMudStore';
-import { useBerryStore } from './useBerryStore';
+import { useBerryFieldStore } from './berryFieldStore';
 import {
   RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
   SAWMILL_LEVELS, WORKSHOP_COST,
 } from '@/config/game';
 import { saveStorage } from './saveStorage';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
-import { useLodgeStore } from './useLodgeStore';
-import { useWoodStore } from './useWoodStore';
+import { useLodgeStore } from './lodgeStore';
 
 const initial = {
   workshop: false, sawmill: 0, protectedFields: 0, survey: null as number | null,
@@ -45,7 +42,7 @@ export const useProjectStore = create<Projects>()(persist(
       if (state.survey !== SURVEY_WORK || state[branch] || state.science < RESEARCH_COST) return;
       if (branch === 'storage') {
         if (wood.wood < STORE_WOOD) return;
-        wood.increaseWood(-STORE_WOOD);
+        wood.adjustBalance(-STORE_WOOD);
       }
       set({ [branch]: true, science: state.science - RESEARCH_COST });
     },
@@ -56,15 +53,15 @@ export const useProjectStore = create<Projects>()(persist(
       const amount = deposit ? Math.min(food.berries, STORE_CAPACITY - stored)
         : -Math.min(stored, Math.max(0, getCapacity('berries') - food.berries));
       if (!amount || food.berries - amount === food.berries || stored + amount === stored) return;
-      food.increaseBerries(-amount);
+      food.adjustBalance(-amount);
       set({ stored: stored + amount });
     },
     startSurvey: () => {
       const wood = useWoodStore.getState();
       const mud = useMudStore.getState();
       if (!get().workshop || get().survey !== null || wood.wood < SURVEY_WOOD || mud.mud < SURVEY_MUD) return;
-      wood.increaseWood(-SURVEY_WOOD);
-      mud.increaseMud(-SURVEY_MUD);
+      wood.adjustBalance(-SURVEY_WOOD);
+      mud.adjustBalance(-SURVEY_MUD);
       set({ survey: 0 });
     },
     upgradeSawmill: () => {
@@ -73,7 +70,7 @@ export const useProjectStore = create<Projects>()(persist(
       const cost = sawmillCost(sawmill);
       const wood = useWoodStore.getState();
       if (useLodgeStore.getState().lodges < cost.lodges || wood.wood < cost.wood || science < cost.science) return;
-      wood.increaseWood(-cost.wood);
+      wood.adjustBalance(-cost.wood);
       set({ sawmill: sawmill + 1, science: science - cost.science });
     },
     protectField: () => {
@@ -82,13 +79,13 @@ export const useProjectStore = create<Projects>()(persist(
       const cost = protectionCost(protectedFields);
       if (!workshop || protectedFields >= useBerryFieldStore.getState().berryFields
         || mud.mud < cost) return;
-      mud.increaseMud(-cost);
+      mud.adjustBalance(-cost);
       set({ protectedFields: protectedFields + 1 });
     },
     buildWorkshop: () => {
       const wood = useWoodStore.getState();
       if (get().workshop || !useLodgeStore.getState().lodges || wood.wood < WORKSHOP_COST) return;
-      wood.increaseWood(-WORKSHOP_COST);
+      wood.adjustBalance(-WORKSHOP_COST);
       set({ workshop: true });
     },
     reset: () => set(initial),
@@ -96,4 +93,3 @@ export const useProjectStore = create<Projects>()(persist(
   { name: 'project-storage', storage: saveStorage<Projects>() },
 ));
 
-export { woodPerTick } from '@/utils/economy';

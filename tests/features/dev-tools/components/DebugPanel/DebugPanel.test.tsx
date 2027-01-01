@@ -1,21 +1,19 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
 import { BERRY_CONSUMPTION_PER_TICK, BERRY_CAPACITY, TICKS_PER_DAY } from '@/config/game';
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { DebugPanel } from '@/features/dev-tools/components/DebugPanel/DebugPanel';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 
-import { useTimeStore } from '@/store/useTimeStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useLogStore } from '@/store/useLogStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useLogStore } from '@/store/logStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons

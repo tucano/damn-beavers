@@ -1,6 +1,6 @@
 import { useRef, type PropsWithChildren } from 'react';
 import { useMessages } from '@/i18n';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { getSeason, type Season } from '@/utils/gameTimeHelper';
 import { BeaverSprites } from './BeaverSprites';
 import { RiverEffects } from './RiverEffects';

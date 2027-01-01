@@ -2,7 +2,7 @@ import { GAME_TICK_TIME, TICKS_PER_DAY } from '@/config/game';
 import { BATCH_INTERVAL_MS, MAX_TICKS_PER_BATCH } from '@/config/runtime';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { useGameTime } from '@/hooks/useGameTime';
 
 beforeEach(() => {

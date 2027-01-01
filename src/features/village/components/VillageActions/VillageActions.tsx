@@ -1,20 +1,19 @@
-import { useCapacity, useCapacityStore } from '@/store/useCapacityStore';
+import { useBerryStore, useCapacity, useCapacityStore, useWoodStore } from '@/store/resourceStore';
 import { woodSpace, storageCost } from '@/utils/storage';
 import { useMessages } from '@/i18n';
 import { useEffect } from 'react';
-import { useProgressionStore } from '@/store/useProgressionStore';
+import { useProgressionStore } from '@/store/progressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { convertSurplus, foodReserve, surplusWood } from '@/store/woodConversion';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
+import { foodReserve, surplusWood } from '@/utils/economy';
+import { useLodgeStore } from '@/store/lodgeStore';
 
 import { harvestPerTick } from '@/utils/berryYield';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { berryFieldCost, lodgeCost } from '@/utils/buildingCosts';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
@@ -22,10 +21,9 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 export function VillageActions() {
     const t = useMessages();
     const fieldYield = useTimeStore(state => harvestPerTick(1, state.days) * TICKS_PER_DAY);
-    const increaseBerries = useBerryStore((state) => state.increaseBerries);
+    const adjustBerries = useBerryStore((state) => state.adjustBalance);
     const berryFields = useBerryFieldStore((state) => state.berryFields);
     const buildBerryField = useBerryFieldStore((state) => state.buildBerryField);
-    const gnawWood = useWoodStore((state) => state.gnawWood);
     const lodges = useLodgeStore((state) => state.lodges);
     const buildLodge = useLodgeStore((state) => state.buildLodge);
 
@@ -65,7 +63,7 @@ export function VillageActions() {
 
             <div className="grid gap-2.5">
                 <VillageActionButton
-                    onClick={() => increaseBerries(1)}
+                    onClick={() => adjustBerries(1)}
                     label={t.gather}
                     disabled={berryFull}
                     subLabel={berryFull ? t.fullStorage : t.oneBerry}
@@ -84,7 +82,7 @@ export function VillageActions() {
                 )}
                 {showBatch && (
                     <VillageActionButton
-                        onClick={() => convertSurplus(batch)}
+                        onClick={() => convertSurplusToWood(batch)}
                         disabled={batch === 0}
                         label={t.convert}
                         subLabel={!space ? t.needWoodSpace : batch > 0

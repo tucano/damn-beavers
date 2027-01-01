@@ -1,8 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useBerryStore } from '@/store/useBerryStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryStore, useWoodStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WOOD_GNAWER_PRODUCTION_PER_TICK } from '@/config/game';
 
@@ -72,7 +71,7 @@ describe('useBeaverStore Jobs', () => {
         act(() => {
             result.current.addBeavers(2);
             result.current.assignJob('woodGnawer', 2);
-            useBerryStore.getState().increaseBerries(100); // Feed them
+            useBerryStore.getState().adjustBalance(100); // Feed them
         });
 
         expect(useWoodStore.getState().wood).toBe(0);

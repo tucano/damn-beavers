@@ -1,10 +1,11 @@
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
-import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
+import { useProjectStore } from '@/store/projectStore';
+import { woodPerTick } from '@/utils/economy';
 import { Briefcase } from 'lucide-react';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useBeaverStore } from '@/store/beaverStore';
 import { irrigationBonus } from '@/utils/berryYield';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

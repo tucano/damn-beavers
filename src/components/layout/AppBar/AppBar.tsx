@@ -1,13 +1,10 @@
-import { useCapacity } from '@/store/useCapacityStore';
+import { useBerryStore, useCapacity, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
 import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'lucide-react';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useTimeStore } from '@/store/timeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;

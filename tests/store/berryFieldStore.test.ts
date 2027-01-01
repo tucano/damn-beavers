@@ -1,9 +1,9 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useBeaverStore } from '@/store/beaverStore';
 import {
     FIRST_WINTER_YIELD,
     SPRING_YIELD,
@@ -44,7 +44,7 @@ describe('useBerryFieldStore', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
-      useBerryStore.getState().increaseBerries(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
     });
 
     act(() => {
@@ -59,7 +59,7 @@ describe('useBerryFieldStore', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
-      useBerryStore.getState().increaseBerries(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
       result.current.buildBerryField();
       // Reset berries after build to easily track production
       useBerryStore.getState().reset();
@@ -70,7 +70,7 @@ describe('useBerryFieldStore', () => {
     // Day 0 is Winter.
     // Tick to Day 1.
     act(() => {
-      useTimeStore.getState().increaseDays(1);
+      useTimeStore.getState().advanceDays(1);
     });
 
     // Daily production = PER_TICK * TICKS_PER_DAY
@@ -81,11 +81,11 @@ describe('useBerryFieldStore', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
-      useBerryStore.getState().increaseBerries(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
       result.current.buildBerryField();
 
       // Jump to Spring
-      useTimeStore.getState().increaseDays(WINTER_DAYS);
+      useTimeStore.getState().advanceDays(WINTER_DAYS);
     });
 
     expect(useTimeStore.getState().days).toBe(WINTER_DAYS);
@@ -93,7 +93,7 @@ describe('useBerryFieldStore', () => {
     act(() => {
       // Reset berries AFTER jumping to ensure we only count the next day's production
       useBerryStore.getState().reset();
-      useTimeStore.getState().increaseDays(1);
+      useTimeStore.getState().advanceDays(1);
     });
 
     expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * SPRING_YIELD);
@@ -103,18 +103,18 @@ describe('useBerryFieldStore', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
-      useBerryStore.getState().increaseBerries(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
       result.current.buildBerryField();
 
       // Jump to Summer
-      useTimeStore.getState().increaseDays(WINTER_DAYS + SPRING_DAYS);
+      useTimeStore.getState().advanceDays(WINTER_DAYS + SPRING_DAYS);
     });
 
     expect(useTimeStore.getState().days).toBe(WINTER_DAYS + SPRING_DAYS);
 
     act(() => {
       useBerryStore.getState().reset();
-      useTimeStore.getState().increaseDays(1);
+      useTimeStore.getState().advanceDays(1);
     });
 
     expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);
@@ -124,18 +124,18 @@ describe('useBerryFieldStore', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
-      useBerryStore.getState().increaseBerries(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
       result.current.buildBerryField();
 
       // Jump to Autumn
-      useTimeStore.getState().increaseDays(WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS);
+      useTimeStore.getState().advanceDays(WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS);
     });
 
     expect(useTimeStore.getState().days).toBe(WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS);
 
     act(() => {
       useBerryStore.getState().reset();
-      useTimeStore.getState().increaseDays(1);
+      useTimeStore.getState().advanceDays(1);
     });
 
     expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);

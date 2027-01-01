@@ -1,7 +1,7 @@
 import { useMessages } from '@/i18n';
 import { useId, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { togglePanel, usePanelPreferences } from '@/store/panelPreferences';
+import { togglePanel, usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 
 interface PanelProps {
   panelId: string;
@@ -13,7 +13,7 @@ interface PanelProps {
 
 export function Panel({ panelId, title, icon: Icon, heading: Heading = 'h2', children }: PanelProps) {
   const t = useMessages();
-  const expanded = usePanelPreferences(state => !state.overrides.includes(panelId));
+  const expanded = usePanelPreferencesStore(state => !state.overrides.includes(panelId));
   const contentId = useId();
   const action = expanded ? t.collapse : t.expand;
 

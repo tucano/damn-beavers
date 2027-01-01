@@ -1,10 +1,10 @@
 import { useMessages } from '@/i18n';
 import { BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY } from '@/config/game';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore } from '@/store/resourceStore';
 import { useIrrigators } from '@/features/food/hooks/useIrrigators';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useTimeStore } from '@/store/timeStore';
 import { winterForecast } from '@/utils/winter';
 
 export function WinterForecast({ population, preview = false, spending }: { population: number; preview?: boolean; spending?: number }) {

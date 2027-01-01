@@ -1,5 +1,5 @@
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useProjectStore } from '@/store/useProjectStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useProjectStore } from '@/store/projectStore';
 
 export function useIrrigators() {
   const active = useProjectStore(state => state.irrigation);

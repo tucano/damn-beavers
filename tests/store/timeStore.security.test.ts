@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { act } from '@testing-library/react';
 
 describe('useTimeStore Security', () => {
@@ -9,14 +9,14 @@ describe('useTimeStore Security', () => {
         });
     });
 
-    it('should not allow decreasing days via increaseDays', () => {
+    it('should not allow decreasing days via advanceDays', () => {
         act(() => {
-            useTimeStore.getState().increaseDays(10);
+            useTimeStore.getState().advanceDays(10);
         });
         expect(useTimeStore.getState().days).toBe(10);
 
         act(() => {
-            useTimeStore.getState().increaseDays(-5);
+            useTimeStore.getState().advanceDays(-5);
         });
 
         expect(useTimeStore.getState().days).toBe(10);

@@ -1,9 +1,9 @@
 import { beforeEach, expect, it } from 'vitest';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useProjectStore } from '@/store/useProjectStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useProjectStore } from '@/store/projectStore';
 import { TICKS_PER_DAY, SURVEY_WORK } from '@/config/game';
 
 function setup() {
@@ -20,12 +20,12 @@ beforeEach(setup);
 it('feeds four residents for winter with two irrigators or a stocked store', () => {
   useProjectStore.setState({ irrigation: true });
   useBeaverStore.getState().assignJob('irrigator', 2);
-  useTimeStore.getState().increaseDays(100);
+  useTimeStore.getState().advanceDays(100);
   expect(useBerryStore.getState().berries).toBeCloseTo(380);
   expect(useBeaverStore.getState().beavers.every(b => b.health === 100)).toBe(true);
   setup();
   useProjectStore.setState({ storage: true, stored: 1510 });
-  useTimeStore.getState().increaseDays(100);
+  useTimeStore.getState().advanceDays(100);
   expect(useProjectStore.getState().stored).toBeCloseTo(0);
   expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual([100, 100, 100, 100]);
 });
@@ -38,7 +38,7 @@ it.each([100, 200, 300, 400])('matches research and irrigation across day %i', b
     useBeaverStore.getState().assignJob('irrigator', 1);
     useBeaverStore.getState().assignJob('researcher', 2);
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(2);
+    if (jump) clock.advanceDays(2);
     else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
     const { science, stored } = useProjectStore.getState();
     expect(science).toBe(5);

@@ -1,22 +1,20 @@
-import { useProgressionStore } from '@/store/useProgressionStore';
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { useProgressionStore } from '@/store/progressionStore';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useTimeStore } from '@/store/timeStore';
 import Home from '@/pages/Home/Home';
 
 vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
 
 beforeEach(() => {
   useProgressionStore.getState().reset();
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 beforeEach(() => {
@@ -73,10 +71,10 @@ it('takes a colony from survey funding to both research branches and protected m
   expect(screen.getByText(/Assign a Surveyor/)).toBeVisible();
   click(/^Assign all Surveyors$/);
   expect(screen.getByText(/5 days remaining/)).toBeVisible();
-  act(() => useTimeStore.getState().increaseDays(5));
+  act(() => useTimeStore.getState().advanceDays(5));
   click(/^Assign all Researchers$/);
   expect(screen.getByRole('button', { name: /Research Irrigation/ })).toBeDisabled();
-  act(() => useTimeStore.getState().increaseDays(8));
+  act(() => useTimeStore.getState().advanceDays(8));
   click(/^Unassign all Researchers$/);
   click(/Research Irrigation/);
   click(/^Assign 1 Irrigator$/);
@@ -85,7 +83,7 @@ it('takes a colony from survey funding to both research branches and protected m
   click(/Store up to/);
   expect(screen.getByText('Loose Berries')).toBeVisible();
   expect(screen.getByRole('button', { name: /Store up to/ })).toBeDisabled();
-  act(() => useTimeStore.getState().increaseDays(1));
+  act(() => useTimeStore.getState().advanceDays(1));
   click(/Withdraw all/);
   expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 13.85 - 10.7);
 });

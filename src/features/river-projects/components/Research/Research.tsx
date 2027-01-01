@@ -1,12 +1,10 @@
-import { useCapacity } from '@/store/useCapacityStore';
+import { useBerryStore, useCapacity, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
 import { sawmillCost } from '@/utils/buildingCosts';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 import { Axe, Warehouse, Waves } from 'lucide-react';
 import { SAWMILL_LEVELS, SAWMILL_MULTIPLIER, IRRIGATOR_FIELDS, IRRIGATION_PER_FIELD, RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, TICKS_PER_DAY } from '@/config/game';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBerryStore } from '@/store/useBerryStore';
+import { useProjectStore } from '@/store/projectStore';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
 export function Research() {

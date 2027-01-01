@@ -1,6 +1,6 @@
 import { debugEnabled } from '@/config/environment';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useTimeStore } from '@/store/timeStore';
 import { OfflineReturn } from '@/features/saves/components/OfflineReturn/OfflineReturn';
 import { RiverProjects } from '@/features/river-projects/components/RiverProjects/RiverProjects';
 import { Footer } from '@/components/layout/Footer/Footer';
@@ -13,7 +13,7 @@ import { StoragePanel } from '@/features/village/components/StoragePanel/Storage
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
 import { JobBoard } from '@/features/colony/components/JobBoard/JobBoard';
 import { useGameTime } from '@/hooks/useGameTime';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 
 function Home() {
   const away = useTimeStore(state => state.offlineDays > 0);

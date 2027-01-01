@@ -3,15 +3,13 @@ import {
   SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK, WORKSHOP_COST, WORKSHOP_MULTIPLIER,
 } from '@/config/game';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useMudStore } from '@/store/useMudStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { expect, it } from 'vitest';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useTimeStore } from '@/store/timeStore';
 
 it('requires a lodge and full payment, charges once and boosts live and batched work', () => {
   const { buildWorkshop, reset } = useProjectStore.getState();
@@ -32,7 +30,7 @@ it('requires a lodge and full payment, charges once and boosts live and batched 
   useBeaverStore.getState().assignJob('woodGnawer', 2);
   useTimeStore.getState().tick();
   expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + rate);
-  useTimeStore.getState().increaseDays(2);
+  useTimeStore.getState().advanceDays(2);
   expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + rate * (1 + 2 * TICKS_PER_DAY));
   reset();
   expect(useProjectStore.getState().workshop).toBe(false);

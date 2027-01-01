@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useWoodStore } from '@/store/resourceStore';
 import { RESEARCH_COST, SURVEY_WORK } from '@/config/game';
 import { Research } from '@/features/river-projects/components/Research/Research';
 

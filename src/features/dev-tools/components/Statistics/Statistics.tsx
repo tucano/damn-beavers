@@ -1,13 +1,12 @@
 import { useMessages } from '@/i18n';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 import { useIrrigators } from '@/features/food/hooks/useIrrigators';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useBerryStore, useWoodStore } from '@/store/resourceStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { canWelcome, harvestPerTick, shareMeal } from '@/utils/berryYield';
 import { LODGE_CAPACITY, BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 

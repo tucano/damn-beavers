@@ -1,15 +1,12 @@
 import { DEFAULT_GAME_CONFIG } from '@/config/game';
-import { getCapacity } from './useCapacityStore';
-import { useMudStore } from './useMudStore';
-import { useProjectStore } from './useProjectStore';
+import { getCapacity, useBerryStore, useMudStore, useWoodStore } from './resourceStore';
+import { useProjectStore } from './projectStore';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
 import { colonyTick, type Events } from '@/utils/colonyTick';
-import { useBeaverStore } from './useBeaverStore';
-import { useBerryFieldStore } from './useBerryFieldStore';
-import { useBerryStore } from './useBerryStore';
-import { useLodgeStore } from './useLodgeStore';
-import { useLogStore } from './useLogStore';
-import { useWoodStore } from './useWoodStore';
+import { useBeaverStore } from './beaverStore';
+import { useBerryFieldStore } from './berryFieldStore';
+import { useLodgeStore } from './lodgeStore';
+import { useLogStore } from './logStore';
 
 // Publish the final frame once, even when catching up several seasons.
 export function simulateTicks(start: number, end: number) {

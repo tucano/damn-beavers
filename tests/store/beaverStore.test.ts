@@ -1,9 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useLogStore } from '@/store/logStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_CHANCE_PER_TICK } from '@/config/game';
 
@@ -63,7 +63,7 @@ describe('useBeaverStore', () => {
 
       act(() => {
         // Advance 1 day (10 ticks). Damage is 0.5 per tick * 10 = 5.
-        useTimeStore.getState().increaseDays(1);
+        useTimeStore.getState().advanceDays(1);
       });
 
       const beavers = useBeaverStore.getState().beavers;
@@ -77,7 +77,7 @@ describe('useBeaverStore', () => {
 
       act(() => {
         // Advance 1 day (10 ticks). Damage 5. Health 5 -> 0.
-        useTimeStore.getState().increaseDays(1);
+        useTimeStore.getState().advanceDays(1);
       });
 
       const beavers = useBeaverStore.getState().beavers;
@@ -92,11 +92,11 @@ describe('useBeaverStore', () => {
     it('should increase age every day', () => {
       act(() => {
         useBeaverStore.getState().addBeavers(1);
-        useBerryStore.getState().increaseBerries(100); // Give them food
+        useBerryStore.getState().adjustBalance(100); // Give them food
       });
 
       act(() => {
-        useTimeStore.getState().increaseDays(1);
+        useTimeStore.getState().advanceDays(1);
       });
 
       const beavers = useBeaverStore.getState().beavers;
@@ -111,7 +111,7 @@ describe('useBeaverStore', () => {
 
       // Advance DAYS_IN_YEAR - 1 days
       act(() => {
-        useTimeStore.getState().increaseDays(DAYS_IN_YEAR - 1);
+        useTimeStore.getState().advanceDays(DAYS_IN_YEAR - 1);
       });
 
       let beavers = useBeaverStore.getState().beavers;
@@ -119,7 +119,7 @@ describe('useBeaverStore', () => {
 
       // Advance to next day (completing the year)
       act(() => {
-        useTimeStore.getState().increaseDays(1);
+        useTimeStore.getState().advanceDays(1);
       });
 
       beavers = useBeaverStore.getState().beavers;
@@ -180,7 +180,7 @@ describe('useBeaverStore', () => {
       act(() => {
         useLodgeStore.setState({ lodges: 1 });
         useBeaverStore.getState().addBeavers(LODGE_CAPACITY);
-        useBerryStore.getState().increaseBerries(100); // Prevent starvation in this test
+        useBerryStore.getState().adjustBalance(100); // Prevent starvation in this test
       });
 
       vi.mocked(Math.random).mockReturnValue(0); // Always succeed arrival check

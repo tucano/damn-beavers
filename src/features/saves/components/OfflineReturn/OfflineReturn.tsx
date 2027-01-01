@@ -2,10 +2,10 @@ import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { Clock } from 'lucide-react';
 import { OFFLINE_MAX_DAYS, DAYS_IN_YEAR, WINTER_YIELD } from '@/config/game';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
 import { formatGameTime } from '@/utils/gameTimeHelper';
 
 export function OfflineReturn() {

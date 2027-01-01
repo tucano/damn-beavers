@@ -2,13 +2,12 @@ import { Warehouse } from 'lucide-react';
 import { Panel } from '@/components/common/Panel/Panel';
 import { BERRIES_PER_WOOD, SURVEY_WORK } from '@/config/game';
 import { useMessages } from '@/i18n';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useCapacityStore } from '@/store/useCapacityStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useProgressionStore } from '@/store/useProgressionStore';
-import { buildStorage, useWoodStore } from '@/store/useWoodStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import {
+  buildStorage, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
+} from '@/store/resourceStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useProgressionStore } from '@/store/progressionStore';
 import { capacity, resources, storageCost, storageRules } from '@/utils/storage';
 
 export function StoragePanel() {

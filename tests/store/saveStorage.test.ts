@@ -1,12 +1,12 @@
 import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '@/config/runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/store/saveStorage';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryStore } from '@/store/useBerryStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useLogStore } from '@/store/logStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryStore } from '@/store/resourceStore';
 import { TICKS_PER_DAY } from '@/config/game';
 
 beforeEach(() => {
@@ -58,8 +58,8 @@ it('saves only the clock once for ten idle ticks', () => {
 it('flushes the latest balances and pause state on pagehide and restores without replay', async () => {
   useBeaverStore.getState().addBeavers(1);
   useBeaverStore.getState().assignJob('woodGnawer', 1);
-  useBerryStore.getState().increaseBerries(100);
-  useTimeStore.getState().increaseDays(2);
+  useBerryStore.getState().adjustBalance(100);
+  useTimeStore.getState().advanceDays(2);
   useTimeStore.getState().setPaused(true);
   window.dispatchEvent(new Event('pagehide'));
   const balance = useBerryStore.getState().berries;
@@ -157,7 +157,7 @@ it.each([
   ['SecurityError', 'denied'],
   ['UnknownError', 'write'],
 ])('preserves the previous colony on %s and retries the latest changes together', (name, status) => {
-  useBerryStore.getState().increaseBerries(10);
+  useBerryStore.getState().adjustBalance(10);
   useBerryFieldStore.getState().reset();
   flushSaves();
   const previous = localStorage.getItem(SAVE_KEY);
@@ -169,7 +169,7 @@ it.each([
   expect(write).toHaveBeenCalledTimes(1);
   expect(localStorage.getItem(SAVE_KEY)).toBe(previous);
   expect(useSaveError.getState()).toBe(status);
-  useBerryStore.getState().increaseBerries(3);
+  useBerryStore.getState().adjustBalance(3);
   const leave = new Event('beforeunload', { cancelable: true });
   window.dispatchEvent(leave);
   expect(leave.defaultPrevented).toBe(true);
@@ -190,7 +190,7 @@ it('blocks all writes after a denied startup read, even when access returns', as
   read.mockRestore();
   expect(useSaveError.getState()).toBe('read');
   useTimeStore.getState().tick();
-  useBerryStore.getState().increaseBerries(1);
+  useBerryStore.getState().adjustBalance(1);
   window.dispatchEvent(new Event('pagehide'));
   expect(localStorage.getItem(SAVE_KEY)).toBeNull();
   expect(JSON.parse(localStorage.getItem('berry-storage')!).state.berries).toBe(888);

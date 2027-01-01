@@ -1,9 +1,9 @@
 import { act } from '@testing-library/react';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useLogStore } from '@/store/logStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { BERRY_CONSUMPTION_PER_TICK, TICKS_PER_DAY, DAYS_IN_YEAR } from '@/config/game';
 
@@ -50,7 +50,7 @@ describe('Extreme Cases Store Logic', () => {
 
         // Action: Skip 10 days
         act(() => {
-            useTimeStore.getState().increaseDays(daysToSkip);
+            useTimeStore.getState().advanceDays(daysToSkip);
         });
 
         // Check results
@@ -72,7 +72,7 @@ describe('Extreme Cases Store Logic', () => {
         expect(beaversBefore[0].age).toBe(0);
 
         act(() => {
-            useTimeStore.getState().increaseDays(DAYS_IN_YEAR + 1);
+            useTimeStore.getState().advanceDays(DAYS_IN_YEAR + 1);
         });
 
         const beaversAfter = useBeaverStore.getState().beavers;

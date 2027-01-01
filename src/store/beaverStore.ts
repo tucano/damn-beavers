@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Beaver } from '@/types/beaver';
 import { getRandomBeaverName } from '@/utils/beaverHelper';
-import { useTimeStore } from './useTimeStore';
+import { useTimeStore } from './timeStore';
 
 interface BeaverState {
   beavers: Beaver[];

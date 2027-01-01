@@ -1,6 +1,6 @@
 import { Application } from 'pixi.js';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useTimeStore } from '@/store/timeStore';
 import { beaverWidth, createBeaverRig } from './beaverRig';
 
 // Match the panorama's 3:1 aspect ratio so the sprites stay on the banks.

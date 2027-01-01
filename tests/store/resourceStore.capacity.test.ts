@@ -1,11 +1,10 @@
 import { BERRIES_PER_WOOD, BERRY_CAPACITY, MUD_CAPACITY, STORAGE_PRICE_RATIO, WOOD_CAPACITY, WOOD_PILE_WOOD } from '@/config/game';
 import { beforeEach, expect, it } from 'vitest';
 import { storageCost } from '@/utils/storage';
-import { getCapacity, useCapacityStore } from '@/store/useCapacityStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { buildStorage, useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
-import { convertSurplus } from '@/store/woodConversion';
+import {
+  buildStorage, getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
+} from '@/store/resourceStore';
+import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
 
 beforeEach(() => {
   useCapacityStore.getState().reset();
@@ -36,15 +35,15 @@ it('charges the rounded geometric price and resets all buildings', () => {
 });
 
 it('limits manual additions and reserves whole wood space even after a stale preview', () => {
-  useBerryStore.getState().increaseBerries(2 * BERRY_CAPACITY);
-  useMudStore.getState().increaseMud(MUD_CAPACITY + 1);
+  useBerryStore.getState().adjustBalance(2 * BERRY_CAPACITY);
+  useMudStore.getState().adjustBalance(MUD_CAPACITY + 1);
   expect(useMudStore.getState().mud).toBe(MUD_CAPACITY);
-  useWoodStore.getState().increaseWood(WOOD_CAPACITY - 1.5);
-  convertSurplus(8);
-  convertSurplus(1);
-  useWoodStore.getState().gnawWood();
+  useWoodStore.getState().adjustBalance(WOOD_CAPACITY - 1.5);
+  convertSurplusToWood(8);
+  convertSurplusToWood(1);
+  gnawWood();
   expect(useWoodStore.getState().wood).toBe(WOOD_CAPACITY - 0.5);
   expect(useBerryStore.getState().berries).toBe(BERRY_CAPACITY - BERRIES_PER_WOOD);
-  useWoodStore.getState().increaseWood(10);
+  useWoodStore.getState().adjustBalance(10);
   expect(useWoodStore.getState().wood).toBe(WOOD_CAPACITY);
 });

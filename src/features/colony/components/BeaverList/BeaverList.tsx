@@ -2,7 +2,7 @@ import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { isJob } from '@/types/beaver';
 import { Users } from 'lucide-react';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useBeaverStore } from '@/store/beaverStore';
 import { formatBeaverAge } from '@/utils/gameTimeHelper';
 
 export function BeaverList() {

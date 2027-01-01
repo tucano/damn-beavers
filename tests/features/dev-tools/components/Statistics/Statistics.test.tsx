@@ -1,16 +1,14 @@
 import { BERRY_CONSUMPTION_PER_TICK, HEALTH_RECOVERY_PER_TICK } from '@/config/game';
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons

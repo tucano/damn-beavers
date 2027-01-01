@@ -17,7 +17,7 @@ interface TimeState {
     days: number;
     isPaused: boolean;
     timeMultiplier: number;
-    increaseDays: (amount: number) => void;
+    advanceDays: (amount: number) => void;
     tick: () => void;
     advanceTicks: (count: number) => void;
     togglePause: () => void;
@@ -49,7 +49,7 @@ export const useTimeStore = create<TimeState>()(
                 days: 0,
                 isPaused: false,
                 timeMultiplier: 1,
-                increaseDays: (amount) => {
+                advanceDays: (amount) => {
                     if (Number.isSafeInteger(amount) && amount > 0) advance(amount * TICKS_PER_DAY);
                 },
                 tick: () => advance(1),

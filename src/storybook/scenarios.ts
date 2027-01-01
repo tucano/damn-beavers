@@ -1,17 +1,16 @@
 import { DAYS_IN_YEAR, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { recoveredSaves, useSaveError } from '@/store/saveStorage';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { getCapacity, useCapacityStore } from '@/store/useCapacityStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useProgressionStore } from '@/store/useProgressionStore';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import {
+  getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
+} from '@/store/resourceStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useLogStore } from '@/store/logStore';
+import { useProgressionStore } from '@/store/progressionStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useTimeStore } from '@/store/timeStore';
 import type { Beaver } from '@/types/beaver';
 
 type Stage = 'firstLodge' | 'workshop' | 'surveying' | 'research' | 'secondWinter';
@@ -34,7 +33,7 @@ const resetStores = [
   resetWith(useBeaverStore), resetWith(useBerryFieldStore), resetWith(useBerryStore),
   resetWith(useCapacityStore), resetWith(useLodgeStore), resetWith(useLogStore),
   resetWith(useMudStore), resetWith(useProgressionStore), resetWith(useProjectStore),
-  resetWith(useTimeStore), resetWith(useWoodStore), resetWith(usePanelPreferences), resetWith(useSaveError),
+  resetWith(useTimeStore), resetWith(useWoodStore), resetWith(usePanelPreferencesStore), resetWith(useSaveError),
 ];
 
 export function resetPreview() {
@@ -51,7 +50,7 @@ export function seedPreview({
   const days = winter ? DAYS_IN_YEAR + 12 : stage ? 36 : 0;
   // Offline advance is interactive. Home won't mount its clock until the decision.
   useTimeStore.setState({ days, ticks: days * TICKS_PER_DAY, isPaused: offlineDays === 0, offlineDays });
-  usePanelPreferences.setState({ overrides: [...collapsedPanels] });
+  usePanelPreferencesStore.setState({ overrides: [...collapsedPanels] });
   useSaveError.setState(saveError);
   if (recovered) recoveredSaves['wood-storage'] = '{"state":{"wood":"damaged"}}';
   if (!stage) return;

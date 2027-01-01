@@ -1,27 +1,24 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
-import { useCapacityStore } from '@/store/useCapacityStore';
+import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
-import { useProgressionStore } from '@/store/useProgressionStore';
+import { useProgressionStore } from '@/store/progressionStore';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
-import { resetPanelPreferences } from '@/store/panelPreferences';
+import { resetPanelPreferences } from '@/store/panelPreferencesStore';
 import { Panel } from '@/components/common/Panel/Panel';
-import { useProjectStore } from '@/store/useProjectStore';
+import { useProjectStore } from '@/store/projectStore';
 import { Settings2 } from 'lucide-react';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useLogStore } from '@/store/logStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { DEFAULT_GAME_CONFIG } from '@/config/game';
 
 export function DebugPanel() {
     const t = useMessages();
     const addBeavers = useBeaverStore(state => state.addBeavers);
-    const increaseBerries = useBerryStore(state => state.increaseBerries);
-    const increaseWood = useWoodStore(state => state.increaseWood);
+    const adjustBerries = useBerryStore(state => state.adjustBalance);
+    const adjustWood = useWoodStore(state => state.adjustBalance);
     const addLog = useLogStore(state => state.addLog);
     const timeMultiplier = useTimeStore(state => state.timeMultiplier);
     const setTimeMultiplier = useTimeStore(state => state.setTimeMultiplier);
@@ -72,13 +69,13 @@ export function DebugPanel() {
                             {t.addBeaver}
                         </button>
                         <button
-                            onClick={() => increaseBerries(DEBUG_BERRIES)}
+                            onClick={() => adjustBerries(DEBUG_BERRIES)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
                             {t.addBerries}
                         </button>
                         <button
-                            onClick={() => increaseWood(DEBUG_WOOD)}
+                            onClick={() => adjustWood(DEBUG_WOOD)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
                             {t.addWood}

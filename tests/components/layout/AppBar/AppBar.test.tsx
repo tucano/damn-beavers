@@ -1,9 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { expect, it, beforeEach } from 'vitest';
-import { useMudStore } from '@/store/useMudStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useBeaverStore } from '@/store/beaverStore';
 import { AppBar } from '@/components/layout/AppBar/AppBar';
 
 beforeEach(() => {

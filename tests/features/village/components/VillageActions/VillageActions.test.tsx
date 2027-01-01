@@ -1,14 +1,13 @@
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useProgressionStore } from '@/store/useProgressionStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useProgressionStore } from '@/store/progressionStore';
+import { useTimeStore } from '@/store/timeStore';
 import { TICKS_PER_DAY } from '@/config/game';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
+import { useBerryStore, useWoodStore } from '@/store/resourceStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 
 // Mock Lucide React icons
 vi.mock('lucide-react', () => ({

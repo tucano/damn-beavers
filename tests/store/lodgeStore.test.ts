@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useWoodStore } from '@/store/resourceStore';
 import { LODGE_BASE_COST_WOOD, LODGE_PRICE_RATIO } from '@/config/game';
 
 describe('useLodgeStore', () => {
@@ -31,7 +31,7 @@ describe('useLodgeStore', () => {
     const { result } = renderHook(() => useLodgeStore());
 
     act(() => {
-      useWoodStore.getState().increaseWood(LODGE_BASE_COST_WOOD);
+      useWoodStore.getState().adjustBalance(LODGE_BASE_COST_WOOD);
     });
 
     act(() => {
@@ -47,14 +47,14 @@ describe('useLodgeStore', () => {
 
     // Build first lodge
     act(() => {
-      useWoodStore.getState().increaseWood(LODGE_BASE_COST_WOOD);
+      useWoodStore.getState().adjustBalance(LODGE_BASE_COST_WOOD);
       result.current.buildLodge();
     });
     expect(result.current.lodges).toBe(1);
 
     // Try to build second lodge with base cost (should fail)
     act(() => {
-      useWoodStore.getState().increaseWood(LODGE_BASE_COST_WOOD);
+      useWoodStore.getState().adjustBalance(LODGE_BASE_COST_WOOD);
       result.current.buildLodge();
     });
     expect(result.current.lodges).toBe(1);
@@ -64,7 +64,7 @@ describe('useLodgeStore', () => {
 
     // We already added base cost, so we need to add the difference
     act(() => {
-      useWoodStore.getState().increaseWood(secondWoodCost - LODGE_BASE_COST_WOOD);
+      useWoodStore.getState().adjustBalance(secondWoodCost - LODGE_BASE_COST_WOOD);
       result.current.buildLodge();
     });
     expect(result.current.lodges).toBe(2);

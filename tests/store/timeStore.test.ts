@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { elapsedDays, useTimeStore } from '@/store/useTimeStore';
+import { elapsedDays, useTimeStore } from '@/store/timeStore';
 import { act } from '@testing-library/react';
 import { GAME_TICK_TIME, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';
 
@@ -19,7 +19,7 @@ describe('useTimeStore', () => {
 
     it('increases days', () => {
         act(() => {
-            useTimeStore.getState().increaseDays(5);
+            useTimeStore.getState().advanceDays(5);
         });
         expect(useTimeStore.getState().days).toBe(5);
         expect(useTimeStore.getState().ticks).toBe(5 * TICKS_PER_DAY);
@@ -58,7 +58,7 @@ describe('useTimeStore', () => {
 
     it('resets state', () => {
         act(() => {
-            useTimeStore.getState().increaseDays(10);
+            useTimeStore.getState().advanceDays(10);
             useTimeStore.getState().setPaused(true);
             useTimeStore.getState().reset();
         });

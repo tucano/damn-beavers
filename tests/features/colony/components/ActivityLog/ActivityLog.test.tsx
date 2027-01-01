@@ -1,11 +1,11 @@
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { render, screen, act } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useLogStore } from '@/store/useLogStore';
+import { useLogStore } from '@/store/logStore';
 import { ActivityLog } from '@/features/colony/components/ActivityLog/ActivityLog';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 it('replaces the empty message and lists the newest activity first', () => {

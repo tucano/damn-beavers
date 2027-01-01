@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useBeaverStore } from '@/store/beaverStore';
 
 export function BeaverSprites() {
   const hasBeavers = useBeaverStore(state => state.beavers.length > 0);

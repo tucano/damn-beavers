@@ -1,6 +1,6 @@
 import { MAX_LOG_ENTRIES } from '@/config/runtime';
 import { renderHook, act } from '@testing-library/react';
-import { useLogStore } from '@/store/useLogStore';
+import { useLogStore } from '@/store/logStore';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 
 describe('useLogStore', () => {

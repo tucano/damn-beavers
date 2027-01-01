@@ -1,14 +1,14 @@
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useWoodStore } from '@/store/resourceStore';
 import { WORKSHOP_COST } from '@/config/game';
 import { RiverProjects } from '@/features/river-projects/components/RiverProjects/RiverProjects';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 it('unlocks field protection and surveying with the first workshop', () => {

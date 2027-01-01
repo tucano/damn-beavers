@@ -1,17 +1,16 @@
-import { useCapacity } from '@/store/useCapacityStore';
+import { useCapacity, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { Survey } from '../Survey/Survey';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useMudStore } from '@/store/useMudStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { Hammer, Shield } from 'lucide-react';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useTimeStore } from '@/store/timeStore';
 import { winterDay } from '@/utils/winter';
 import { berryFieldCost, protectionCost } from '@/utils/buildingCosts';
 import { harvestPerTick } from '@/utils/berryYield';
 import { MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSHOP_MULTIPLIER } from '@/config/game';
-import { useProjectStore, woodPerTick } from '@/store/useProjectStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useProjectStore } from '@/store/projectStore';
+import { woodPerTick } from '@/utils/economy';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
 export function RiverProjects() {

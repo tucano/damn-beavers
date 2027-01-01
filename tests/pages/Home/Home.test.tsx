@@ -1,18 +1,16 @@
 import * as environment from '@/config/environment';
-import { useProgressionStore } from '@/store/useProgressionStore';
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { useProgressionStore } from '@/store/progressionStore';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useMudStore } from '@/store/useMudStore';
-import { useTimeStore } from '@/store/useTimeStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useLogStore } from '@/store/logStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useTimeStore } from '@/store/timeStore';
 import { GAME_TICK_TIME, LODGE_BASE_COST_WOOD, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import Home from '@/pages/Home/Home';
-import { useBerryStore } from '@/store/useBerryStore';
 
 // PixiJS rendering is exercised in Chrome, where a canvas context is available.
 vi.mock('@/features/colony/components/ColonyView/BeaverSprites', () => ({ BeaverSprites: () => null }));
@@ -20,7 +18,7 @@ vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEf
 
 beforeEach(() => {
   useProgressionStore.getState().reset();
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 // Mock Lucide React icons

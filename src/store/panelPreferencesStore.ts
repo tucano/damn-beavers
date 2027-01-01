@@ -29,10 +29,10 @@ function readOverrides(): string[] {
   }
 }
 
-export const usePanelPreferences = create(() => ({ overrides: readOverrides() }));
+export const usePanelPreferencesStore = create(() => ({ overrides: readOverrides() }));
 
 function save(overrides: string[]) {
-  usePanelPreferences.setState({ overrides });
+  usePanelPreferencesStore.setState({ overrides });
   if (isStorybook) return;
   try {
     if (overrides.length) localStorage.setItem(storageKey, JSON.stringify({ version: 3, overrides }));
@@ -43,7 +43,7 @@ function save(overrides: string[]) {
 }
 
 export function togglePanel(id: string) {
-  const { overrides } = usePanelPreferences.getState();
+  const { overrides } = usePanelPreferencesStore.getState();
   save(overrides.includes(id) ? overrides.filter(panel => panel !== id) : [...overrides, id]);
 }
 

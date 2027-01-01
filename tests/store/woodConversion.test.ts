@@ -1,12 +1,12 @@
 import { beforeEach, expect, it } from 'vitest';
 import { TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useWoodStore } from '@/store/useWoodStore';
-import { convertSurplus, foodReserve, surplusWood } from '@/store/woodConversion';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryStore, useWoodStore } from '@/store/resourceStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useTimeStore } from '@/store/timeStore';
+import { convertSurplusToWood, gnawWood } from '@/store/woodConversion';
+import { foodReserve, surplusWood } from '@/utils/economy';
 
 beforeEach(() => {
     useTimeStore.getState().reset();
@@ -32,25 +32,33 @@ it.each([[0, 0], [169, 0], [269.999, 0], [270, 1], [5170, 50]])(
 it('retains fractional balances and rejects repeated clicks', () => {
     useBerryStore.setState({ berries: 575.125 });
     useWoodStore.setState({ wood: 0.18 });
-    convertSurplus(4);
-    convertSurplus(4);
+    convertSurplusToWood(4);
+    convertSurplusToWood(4);
     expect(useBerryStore.getState().berries).toBe(175.125);
     expect(useWoodStore.getState().wood).toBeCloseTo(4.18);
 });
 
+it('rechecks berries on each manual conversion and retains the fractional remainder', () => {
+    useBerryStore.setState({ berries: 199.999 });
+    gnawWood();
+    gnawWood();
+    expect(useWoodStore.getState().wood).toBe(1);
+    expect(useBerryStore.getState().berries).toBeCloseTo(99.999);
+});
+
 it('respects both the preview and an increased reserve at click time', () => {
     useBerryStore.setState({ berries: 770 });
-    convertSurplus(2);
+    convertSurplusToWood(2);
     expect(useBerryStore.getState().berries).toBe(570);
     useLodgeStore.setState({ lodges: 2 });
-    convertSurplus(4);
+    convertSurplusToWood(4);
     expect(useBerryStore.getState().berries).toBe(370);
     expect(useWoodStore.getState().wood).toBe(4);
 });
 
 it('ignores unusable batch sizes', () => {
     useBerryStore.setState({ berries: 1000 });
-    for (const units of [0, -1, 1.5, Infinity, NaN]) convertSurplus(units);
+    for (const units of [0, -1, 1.5, Infinity, NaN]) convertSurplusToWood(units);
     expect(useWoodStore.getState().wood).toBe(0);
     expect(useBerryStore.getState().berries).toBe(1000);
 });
@@ -60,9 +68,9 @@ it.each([1, 2])('feeds %i full lodges without fields for the reserved days', lod
     useBeaverStore.getState().addBeavers(lodges * 2);
     const reserve = foodReserve(lodges, lodges * 2);
     useBerryStore.setState({ berries: reserve + 500 });
-    convertSurplus(5);
+    convertSurplusToWood(5);
     expect(useBerryStore.getState().berries).toBe(reserve);
-    useTimeStore.getState().increaseDays(WOOD_RESERVE_DAYS);
+    useTimeStore.getState().advanceDays(WOOD_RESERVE_DAYS);
     expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual(Array(lodges * 2).fill(100));
 });
 
@@ -74,7 +82,7 @@ it('matches individual ticks and still damages a beaver for a real food deficit'
         useBeaverStore.getState().addBeavers(4);
         useBerryStore.setState({ berries: 340 });
         const clock = useTimeStore.getState();
-        if (jump) clock.increaseDays(WOOD_RESERVE_DAYS);
+        if (jump) clock.advanceDays(WOOD_RESERVE_DAYS);
         else for (let i = 0; i < WOOD_RESERVE_DAYS * TICKS_PER_DAY; i++) clock.tick();
         return useBeaverStore.getState().beavers.map(b => b.health);
     }

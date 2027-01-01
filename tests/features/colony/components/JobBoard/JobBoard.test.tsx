@@ -1,11 +1,11 @@
-import { usePanelPreferences } from '@/store/panelPreferences';
+import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import { JobBoard } from '@/features/colony/components/JobBoard/JobBoard';
-import { useBeaverStore } from '@/store/useBeaverStore';
+import { useBeaverStore } from '@/store/beaverStore';
 import { describe, it, expect, beforeEach } from 'vitest';
 
 beforeEach(() => {
-  usePanelPreferences.setState({ overrides: [] });
+  usePanelPreferencesStore.setState({ overrides: [] });
 });
 
 describe('JobBoard', () => {

@@ -1,9 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useProjectStore } from '@/store/useProjectStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useBerryStore } from '@/store/resourceStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 

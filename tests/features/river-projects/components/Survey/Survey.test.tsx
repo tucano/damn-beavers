@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { useProjectStore } from '@/store/useProjectStore';
+import { useProjectStore } from '@/store/projectStore';
 import { SURVEY_WORK } from '@/config/game';
 import { Survey } from '@/features/river-projects/components/Survey/Survey';
 

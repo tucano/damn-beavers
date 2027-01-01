@@ -1,7 +1,7 @@
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { ScrollText } from 'lucide-react';
-import { useLogStore } from '@/store/useLogStore';
+import { useLogStore } from '@/store/logStore';
 import { getLogTypeColor } from '@/utils/logHelper';
 
 export function ActivityLog() {

@@ -1,7 +1,7 @@
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useBerryStore } from './useBerryStore';
+import { useBerryStore } from './resourceStore';
 import { berryFieldCost } from '@/utils/buildingCosts';
 
 interface BerryFieldState {
@@ -20,7 +20,7 @@ export const useBerryFieldStore = create<BerryFieldState>()(
                 const cost = berryFieldCost(berryFields);
 
                 if (berryStore.berries >= cost) {
-                    berryStore.increaseBerries(-cost);
+                    berryStore.adjustBalance(-cost);
                     set({ berryFields: berryFields + 1 });
                 }
             },

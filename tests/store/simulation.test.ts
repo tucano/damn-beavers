@@ -1,13 +1,11 @@
-import { useProjectStore } from '@/store/useProjectStore';
-import { useLogStore } from '@/store/useLogStore';
-import { useMudStore } from '@/store/useMudStore';
+import { useProjectStore } from '@/store/projectStore';
+import { useLogStore } from '@/store/logStore';
+import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { afterEach, expect, it, vi } from 'vitest';
-import { useBeaverStore } from '@/store/useBeaverStore';
-import { useBerryFieldStore } from '@/store/useBerryFieldStore';
-import { useTimeStore } from '@/store/useTimeStore';
-import { useLodgeStore } from '@/store/useLodgeStore';
-import { useBerryStore } from '@/store/useBerryStore';
-import { useWoodStore } from '@/store/useWoodStore';
+import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useTimeStore } from '@/store/timeStore';
+import { useLodgeStore } from '@/store/lodgeStore';
 import {
   BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, DAYS_IN_YEAR, HEALTH_RECOVERY_PER_TICK, MAX_BEAVER_HEALTH,
   MUD_CAPACITY, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_CAPACITY, SPRING_DAYS, STARVATION_DAMAGE_PER_TICK,
@@ -33,7 +31,7 @@ function simulate(start: number, days: number, jump: boolean, lodges = 0) {
     { name: 'Ash', age: 0, birthday: start, health: MAX_BEAVER_HEALTH, job: 'woodGnawer' },
   ]);
   const clock = useTimeStore.getState();
-  if (jump) clock.increaseDays(days);
+  if (jump) clock.advanceDays(days);
   else for (let i = 0; i < days * TICKS_PER_DAY; i++) clock.tick();
   return {
     beavers: useBeaverStore.getState().beavers,
@@ -66,7 +64,7 @@ it('feeds a full lodge through the first year with six fields and no reserves', 
   useBeaverStore.getState().addBeavers(2);
   useBerryStore.getState().reset();
   useBerryFieldStore.setState({ berryFields: 6 });
-  useTimeStore.getState().increaseDays(DAYS_IN_YEAR);
+  useTimeStore.getState().advanceDays(DAYS_IN_YEAR);
   expect(useBeaverStore.getState().beavers.map(b => b.health)).toEqual([MAX_BEAVER_HEALTH, MAX_BEAVER_HEALTH]);
 });
 
@@ -76,9 +74,9 @@ it('allows twenty days to find food before a healthy beaver dies', () => {
   useBerryStore.getState().reset();
   useBeaverStore.getState().reset();
   useBeaverStore.getState().addBeavers(1);
-  useTimeStore.getState().increaseDays(19);
+  useTimeStore.getState().advanceDays(19);
   expect(useBeaverStore.getState().beavers[0].health).toBe(5);
-  useTimeStore.getState().increaseDays(1);
+  useTimeStore.getState().advanceDays(1);
   expect(useBeaverStore.getState().beavers).toHaveLength(0);
 });
 
@@ -88,10 +86,10 @@ it('credits a full final winter day before applying the spring yield', () => {
   useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY });
   useBerryStore.getState().reset();
   useBerryFieldStore.setState({ berryFields: 1 });
-  useTimeStore.getState().increaseDays(1);
+  useTimeStore.getState().advanceDays(1);
   const winter = harvestPerTick(1, WINTER_DAYS - 1) * TICKS_PER_DAY;
   expect(useBerryStore.getState().berries).toBeCloseTo(winter);
-  useTimeStore.getState().increaseDays(1);
+  useTimeStore.getState().advanceDays(1);
   expect(useBerryStore.getState().berries).toBeCloseTo(winter + harvestPerTick(1, WINTER_DAYS) * TICKS_PER_DAY);
 });
 
@@ -134,7 +132,7 @@ it('matches a day jump when starvation delays a replacement until the next full 
       { name: 'Fir', age: 0, birthday: 0, health: 0.03, job: 'woodGnawer' },
     ]);
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(1);
+    if (jump) clock.advanceDays(1);
     else for (let i = 0; i < TICKS_PER_DAY; i++) clock.tick();
     return {
       beavers: useBeaverStore.getState().beavers,
@@ -192,7 +190,7 @@ it('matches a jump from winter shortage into spring recovery', () => {
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(2);
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(3);
+    if (jump) clock.advanceDays(3);
     else for (let i = 0; i < 3 * TICKS_PER_DAY; i++) clock.tick();
     return {
       berries: useBerryStore.getState().berries,
@@ -243,7 +241,7 @@ it('heals gradually from stored meals, stops on a short ration and resumes witho
   for (const value of health()) expect(value).toBeCloseTo(injured, 10);
   expect(useBerryStore.getState().berries).toBe(0);
   useBerryStore.setState({ berries: meal * TICKS_PER_DAY });
-  clock.increaseDays(1);
+  clock.advanceDays(1);
   for (const value of health()) expect(value).toBeCloseTo(injured + HEALTH_RECOVERY_PER_TICK * TICKS_PER_DAY, 10);
   expect(useBerryStore.getState().berries).toBeCloseTo(0);
 });
@@ -282,7 +280,7 @@ it.each(boundaries)('matches protected crops and jobs across day %i', boundary =
     useBeaverStore.getState().assignJob('mudDigger', 1);
     useTimeStore.setState({ days: boundary - 1, ticks: (boundary - 1) * TICKS_PER_DAY });
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(2);
+    if (jump) clock.advanceDays(2);
     else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
     return [useBerryStore.getState().berries, useWoodStore.getState().wood, useMudStore.getState().mud];
   }
@@ -304,7 +302,7 @@ it('waits through incomplete meals and welcomes a resident on spring recovery', 
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(1);
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(1);
+    if (jump) clock.advanceDays(1);
     else for (let i = 0; i < TICKS_PER_DAY; i++) clock.tick();
     expect(useBeaverStore.getState().beavers).toHaveLength(1);
     clock.tick();
@@ -323,7 +321,7 @@ it('does not refill an empty lodge after starvation without food', () => {
   useBerryStore.setState({ berries: 0 });
   useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 0.1, birthday: 0, age: 1 }]);
   useLogStore.getState().reset();
-  useTimeStore.getState().increaseDays(2);
+  useTimeStore.getState().advanceDays(2);
   expect(useBeaverStore.getState().beavers).toHaveLength(0);
   expect(useLogStore.getState().logs.map(entry => entry.type)).toEqual(['error']);
 });
@@ -338,7 +336,7 @@ it('completes a survey once across a season change and releases surviving worker
     useBeaverStore.getState().addBeavers(2);
     useBeaverStore.getState().assignJob('surveyor', 2);
     useLogStore.getState().reset();
-    if (jump) useTimeStore.getState().increaseDays(2);
+    if (jump) useTimeStore.getState().advanceDays(2);
     else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) useTimeStore.getState().tick();
     expect(useProjectStore.getState().survey).toBe(SURVEY_WORK);
     expect(useLogStore.getState().logs).toHaveLength(1);
@@ -364,7 +362,7 @@ it.each([DAYS_IN_YEAR, 2 * DAYS_IN_YEAR])('applies harsh winter after the last a
     const clock = useTimeStore.getState();
     if (mode === 'tick') {
       for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
-    } else if (mode === 'jump') clock.increaseDays(2);
+    } else if (mode === 'jump') clock.advanceDays(2);
     else {
       useTimeStore.setState({ offlineDays: 2 });
       clock.resolveAbsence(true);
@@ -398,7 +396,7 @@ it('limits each tick before a harsh winter and preserves a legacy surplus withou
     useBeaverStore.getState().setBeavers(['researcher', 'woodGnawer', 'mudDigger', 'woodGnawer'].map(job =>
       ({ name: job, age: 0, birthday: start, health: MAX_BEAVER_HEALTH, job })));
     const clock = useTimeStore.getState();
-    if (jump) clock.increaseDays(2);
+    if (jump) clock.advanceDays(2);
     else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) clock.tick();
     return {
       berries: useBerryStore.getState().berries, wood: useWoodStore.getState().wood,
