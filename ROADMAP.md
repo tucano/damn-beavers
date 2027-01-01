@@ -14,7 +14,7 @@
 
 ## Later experiments
 
-- Add sprites for buildings and beavers to the riverbank view as the colony grows.
+- Add building sprites to the riverbank view as the colony grows.
 - Explore Spring Flood or Dry Season with visible duration and a way to prepare once ordinary winters are understood.
 - Tie narrative milestones to the first successful river project.
 

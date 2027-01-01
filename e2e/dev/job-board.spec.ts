@@ -11,8 +11,7 @@ test('housing bypass keeps jobs locked until construction and controls support k
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
   const controlsPanel = page.getByRole('heading', { name: 'Debug Panel' }).locator('..').locator('..');
-  expect(await controlsPanel.evaluate(element => element.parentElement?.tagName === 'MAIN'
-    && element.parentElement.firstElementChild === element)).toBe(true);
+  await expect(page.getByRole('main').locator('figure + section')).toHaveCount(1);
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const panel = await controlsPanel.boundingBox();

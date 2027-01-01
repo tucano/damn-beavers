@@ -13,6 +13,9 @@ import { GAME_TICK_TIME, LODGE_BASE_COST_WOOD, TICKS_PER_DAY, WINTER_DAYS } from
 import Home from './Home';
 import { useBerryStore } from '@/store/useBerryStore';
 
+// PixiJS rendering is exercised in Chrome, where a canvas context is available.
+vi.mock('@/features/colony/components/ColonyView/BeaverSprites', () => ({ BeaverSprites: () => null }));
+
 beforeEach(() => {
   useProgressionStore.getState().reset();
   usePanelPreferences.setState({ overrides: [] });

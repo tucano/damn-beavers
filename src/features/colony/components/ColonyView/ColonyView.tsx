@@ -1,13 +1,23 @@
 import type { PropsWithChildren } from 'react';
 import { useMessages } from '@/i18n';
-import riverbank from './riverbank.webp';
+import { useTimeStore } from '@/store/useTimeStore';
+import { getSeason, type Season } from '@/utils/gameTimeHelper';
+import { BeaverSprites } from './BeaverSprites';
+import winter from './riverbank-winter.webp';
+import spring from './riverbank-spring.webp';
+import summer from './riverbank-summer.webp';
+import autumn from './riverbank-autumn.webp';
+
+const riverbanks: Record<Season, string> = { Winter: winter, Spring: spring, Summer: summer, Autumn: autumn };
 
 export function ColonyView({ children }: PropsWithChildren) {
-  const landscape = useMessages(state => state.colonyLandscape);
+  const season = useTimeStore(state => getSeason(state.days));
+  const landscape = useMessages(state => `${state.seasons[season]}. ${state.colonyLandscape}`);
 
   return (
     <figure className="relative w-full overflow-hidden rounded-xl border border-line bg-panel">
-      <img src={riverbank} alt={landscape} width={2160} height={720} className="block h-auto w-full" />
+      <img src={riverbanks[season]} alt={landscape} width={2160} height={720} className="block h-auto w-full" />
+      <BeaverSprites />
       {children && <div className="absolute inset-0">{children}</div>}
     </figure>
   );

@@ -2,6 +2,10 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.4.1 — animated beavers and seasonal landscapes
+
+Show one moving beaver sprite on the banks per resident. The panorama follows the game calendar through winter, spring, summer and autumn. Pausing the game or enabling reduced motion keeps the beavers still.
+
 ## 0.4.0 — colony landscape
 
 Show a full-width riverbank panorama with wooded hills at the top of the dashboard, above the Debug Panel in development. The scene keeps its proportions on phones and desktops, with space for future building and beaver sprites.

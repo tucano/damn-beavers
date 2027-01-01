@@ -1,5 +1,5 @@
 import { test, expect, saveKey } from '../fixtures/game.fixture';
-import { GAME_TICK_TIME } from '../../src/config/game';
+import { AUTUMN_DAYS, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, WINTER_DAYS } from '../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 } });
 
@@ -9,6 +9,24 @@ test.beforeEach(async ({ page }) => {
       localStorage.setItem('mud-storage', JSON.stringify({ state: { mud: 37 }, version: 0 }));
     }
   }, saveKey);
+});
+
+test('switches the riverbank illustration at every season boundary', async ({ game, page }) => {
+  const image = page.getByRole('img', { name: /the colony site/i });
+  const seasons = [
+    [0, 'Winter'],
+    [WINTER_DAYS, 'Spring'],
+    [SPRING_DAYS, 'Summer'],
+    [SUMMER_DAYS, 'Autumn'],
+    [AUTUMN_DAYS, 'Winter'],
+  ] as const;
+
+  for (const [days, season] of seasons) {
+    if (days) await game.advanceDays(days);
+    await expect(image).toHaveAttribute('alt', new RegExp(`^${season}\\.`));
+    await expect(image).toHaveAttribute('src', new RegExp(`riverbank-${season.toLowerCase()}[-.]`));
+    await image.evaluate((element: HTMLImageElement) => element.decode());
+  }
 });
 
 test('grow a colony from legacy storage and preserve jobs and legacy mud on reload', async ({ game, page }) => {
