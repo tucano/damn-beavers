@@ -1,16 +1,16 @@
 import { en } from '../i18n/en.ts';
-import { DAYS_IN_YEAR, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../config/game.ts';
+import { DEFAULT_GAME_CONFIG, DAYS_IN_YEAR, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../config/game.ts';
 
 export type Season = 'Winter' | 'Spring' | 'Summer' | 'Autumn';
 
-export const getSeason = (totalDays: number): Season => {
-    const dayOfYear = totalDays % DAYS_IN_YEAR;
+export const getSeason = (totalDays: number, config = DEFAULT_GAME_CONFIG): Season => {
+    const dayOfYear = totalDays % config.DAYS_IN_YEAR;
 
-    if (dayOfYear < WINTER_DAYS) {
+    if (dayOfYear < config.WINTER_DAYS) {
         return 'Winter';
-    } else if (dayOfYear < WINTER_DAYS + SPRING_DAYS) {
+    } else if (dayOfYear < config.WINTER_DAYS + config.SPRING_DAYS) {
         return 'Spring';
-    } else if (dayOfYear < WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS) {
+    } else if (dayOfYear < config.WINTER_DAYS + config.SPRING_DAYS + config.SUMMER_DAYS) {
         return 'Summer';
     } else {
         return 'Autumn';

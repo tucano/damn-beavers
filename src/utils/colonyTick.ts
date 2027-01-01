@@ -1,7 +1,4 @@
-import {
-  BERRY_CONSUMPTION_PER_TICK, SCIENCE_PER_TICK, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO,
-  LODGE_CAPACITY, MAX_BEAVER_HEALTH, MUD_PER_TICK, SURVEY_WORK, TICKS_PER_DAY,
-} from '../config/game.ts';
+import type { GameConfig } from '../config/game.ts';
 import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
 import { canWelcome, harvestPerTick, shareMeal } from './berryYield.ts';
@@ -34,23 +31,23 @@ export interface Events {
 const HEALTH_EPSILON = 1e-10;
 
 // Mutate an isolated frame. Live callers pass the published roster for copy-on-write.
-export function colonyTick(state: Colony, tick: number, events: Events, caps: Amounts, original?: Beaver[], lost?: Amounts) {
+export function colonyTick(config: GameConfig, state: Colony, tick: number, events: Events, caps: Amounts, original?: Beaver[], lost?: Amounts) {
   const { fields } = state;
   let { beavers, berries, stored, survey, science, wood, mud } = state;
-  const capacity = state.lodges * LODGE_CAPACITY;
-  const rate = woodPerTick(state);
+  const capacity = state.lodges * config.LODGE_CAPACITY;
+  const rate = woodPerTick(state, config);
   let irrigators = 0;
   if (state.irrigation) {
     for (const resident of beavers) if (resident.job === 'irrigator') irrigators++;
   }
-  const day = Math.floor(tick / TICKS_PER_DAY);
-  const newDay = tick % TICKS_PER_DAY === 0;
+  const day = Math.floor(tick / config.TICKS_PER_DAY);
+  const newDay = tick % config.TICKS_PER_DAY === 0;
   // The boundary tick finishes the old day's harvest before the calendar rolls over.
-  berries += harvestPerTick(fields, Math.floor((tick - 1) / TICKS_PER_DAY), state.protectedFields, irrigators);
+  berries += harvestPerTick(fields, Math.floor((tick - 1) / config.TICKS_PER_DAY), state.protectedFields, irrigators, config);
 
-  const meal = shareMeal(berries + stored, beavers.length);
+  const meal = shareMeal(berries + stored, beavers.length, config);
   // Only draw the missing ration from protected stocks.
-  const shortfall = beavers.length * BERRY_CONSUMPTION_PER_TICK - berries;
+  const shortfall = beavers.length * config.BERRY_CONSUMPTION_PER_TICK - berries;
   if (shortfall > 0) stored = Math.max(0, stored - shortfall);
   berries = Math.max(0, -shortfall);
 
@@ -60,12 +57,12 @@ export function colonyTick(state: Colony, tick: number, events: Events, caps: Am
   let surveyors = 0;
   for (let i = 0; i < beavers.length; i++) {
     const beaver = beavers[i];
-    const recovering = meal.recovery > 0 && beaver.health < MAX_BEAVER_HEALTH;
+    const recovering = meal.recovery > 0 && beaver.health < config.MAX_BEAVER_HEALTH;
     if (recovering || meal.damage > 0 || newDay) {
       let health = beaver.health - meal.damage;
       if (recovering) {
         health += meal.recovery;
-        if (health >= MAX_BEAVER_HEALTH - HEALTH_EPSILON) health = MAX_BEAVER_HEALTH;
+        if (health >= config.MAX_BEAVER_HEALTH - HEALTH_EPSILON) health = config.MAX_BEAVER_HEALTH;
       }
       if (beavers === original) beavers = [...beavers];
       if (meal.damage > 0 && health <= HEALTH_EPSILON) {
@@ -83,22 +80,22 @@ export function colonyTick(state: Colony, tick: number, events: Events, caps: Am
     if (beaver.job === 'woodGnawer') workers++;
     if (state.workshop && beaver.job === 'mudDigger') diggers++;
     if (beaver.job === 'surveyor') surveyors++;
-    if (survey === SURVEY_WORK && beaver.job === 'researcher') science += SCIENCE_PER_TICK;
+    if (survey === config.SURVEY_WORK && beaver.job === 'researcher') science += config.SCIENCE_PER_TICK;
   }
-  if (survey !== null && survey < SURVEY_WORK && surveyors) {
-    survey = Math.min(SURVEY_WORK, survey + surveyors);
-    if (survey === SURVEY_WORK) {
+  if (survey !== null && survey < config.SURVEY_WORK && surveyors) {
+    survey = Math.min(config.SURVEY_WORK, survey + surveyors);
+    if (survey === config.SURVEY_WORK) {
       beavers = beavers.map(b => b.job === 'surveyor' ? { ...b, job: undefined } : b);
       events.surveyed();
     }
   }
   wood += workers * rate;
-  mud += diggers * MUD_PER_TICK;
+  mud += diggers * config.MUD_PER_TICK;
   if (beavers.length < capacity
-    && canWelcome(meal, harvestPerTick(fields, day, state.protectedFields, irrigators), beavers.length)
-    && events.roll(tick) < BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO)) {
+    && canWelcome(meal, harvestPerTick(fields, day, state.protectedFields, irrigators, config), beavers.length, config)
+    && events.roll(tick) < config.BEAVER_ARRIVAL_RATE * (1 + config.BEAVER_GROWTH_RATIO)) {
     if (beavers === original) beavers = [...beavers];
-    beavers.push({ name: events.name(), age: 0, health: MAX_BEAVER_HEALTH, birthday: day });
+    beavers.push({ name: events.name(), age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
     events.arrival();
   }
   // Apply limits after feeding, before the next tick, also during offline advances.

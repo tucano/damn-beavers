@@ -1,22 +1,23 @@
-import {
-    FIELD_PROTECTION_BASE_DAYS, FIELD_PROTECTION_PRICE_RATIO, MUD_PER_TICK, TICKS_PER_DAY,
-    SAWMILL_BASE_SCIENCE, SAWMILL_BASE_WOOD, SAWMILL_MIN_LODGES, SAWMILL_PRICE_RATIO,
-    BERRY_FIELD_BASE_COST, BERRY_FIELD_PRICE_RATIO,
-    LODGE_BASE_COST_WOOD, LODGE_PRICE_RATIO,
-} from '../config/game.ts';
+import { DEFAULT_GAME_CONFIG } from '../config/game.ts';
 
-export const berryFieldCost = (owned: number) =>
-    Math.floor(BERRY_FIELD_BASE_COST * BERRY_FIELD_PRICE_RATIO ** owned);
+export function createBuildingCosts(config = DEFAULT_GAME_CONFIG) {
+    return {
+        berryFieldCost: (owned: number) =>
+            Math.floor(config.BERRY_FIELD_BASE_COST * config.BERRY_FIELD_PRICE_RATIO ** owned),
 
-export const lodgeCost = (owned: number) =>
-    Math.floor(LODGE_BASE_COST_WOOD * LODGE_PRICE_RATIO ** owned);
+        lodgeCost: (owned: number) =>
+            Math.floor(config.LODGE_BASE_COST_WOOD * config.LODGE_PRICE_RATIO ** owned),
 
-export const protectionCost = (protectedFields: number) =>
-    Math.ceil(FIELD_PROTECTION_BASE_DAYS * FIELD_PROTECTION_PRICE_RATIO ** protectedFields)
-    * MUD_PER_TICK * TICKS_PER_DAY;
+        protectionCost: (protectedFields: number) =>
+            Math.ceil(config.FIELD_PROTECTION_BASE_DAYS * config.FIELD_PROTECTION_PRICE_RATIO ** protectedFields)
+            * config.MUD_PER_TICK * config.TICKS_PER_DAY,
 
-export const sawmillCost = (level: number) => ({
-    lodges: SAWMILL_MIN_LODGES + level,
-    wood: SAWMILL_BASE_WOOD * SAWMILL_PRICE_RATIO ** level,
-    science: SAWMILL_BASE_SCIENCE * SAWMILL_PRICE_RATIO ** level,
-});
+        sawmillCost: (level: number) => ({
+            lodges: config.SAWMILL_MIN_LODGES + level,
+            wood: config.SAWMILL_BASE_WOOD * config.SAWMILL_PRICE_RATIO ** level,
+            science: config.SAWMILL_BASE_SCIENCE * config.SAWMILL_PRICE_RATIO ** level,
+        }),
+    };
+}
+
+export const { berryFieldCost, lodgeCost, protectionCost, sawmillCost } = createBuildingCosts();

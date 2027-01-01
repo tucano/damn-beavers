@@ -1,6 +1,6 @@
 import {
   BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_PER_TICK,
-  SURVEY_WORK, TICKS_PER_DAY, WOOD_CAPACITY,
+  SURVEY_WORK, TICKS_PER_DAY, WOOD_CAPACITY, createGameConfig,
 } from '../../src/config/game.ts';
 import { harvestPerTick } from '../../src/utils/berryYield.ts';
 import { lodgeCost } from '../../src/utils/buildingCosts.ts';
@@ -60,4 +60,58 @@ it('limits production after meals, charges upgrades and preserves food when wood
     expect(run.price(key)).toBe(storageCost(key, 1));
   }
   expect(run.state.wood).toBe(wood);
+});
+
+it('uses the run configuration for tick timing, seasonal harvest, feeding and work', () => {
+  const config = createGameConfig({
+    TICKS_PER_DAY: 2, WINTER_DAYS: 1, FIRST_WINTER_YIELD: 0.5, SPRING_YIELD: 2,
+    BERRY_FIELD_PRODUCTION_PER_TICK: 4, BERRY_CONSUMPTION_PER_TICK: 1,
+    WOOD_GNAWER_PRODUCTION_PER_TICK: 3, WORKSHOP_MULTIPLIER: 2, MAX_BEAVER_HEALTH: 40,
+  });
+  const run = createRun(42, true, config);
+  run.state.workshop = true;
+  run.state.beavers = [{ name: 'Ash', birthday: 0, age: 0, health: 40, job: 'woodGnawer' }];
+  run.advance(0);
+  expect(run.state).toMatchObject({ berries: 2, wood: 12, beavers: [{ age: 1, health: 40 }] });
+  run.advance(1);
+  expect(run.state).toMatchObject({ berries: 16, wood: 24, beavers: [{ age: 2, health: 40 }] });
+  expect(createRun(42, true).caps.berries).toBe(capacity('berries', 0));
+});
+
+it('uses custom capacities, prices and meal reserves when spending resources', () => {
+  const config = createGameConfig({
+    WOOD_CAPACITY: 15, BERRY_CAPACITY: 30, WOOD_PILE_WOOD: 5, STORAGE_PRICE_RATIO: 2,
+    BERRIES_PER_WOOD: 5, TICKS_PER_DAY: 2, WOOD_RESERVE_DAYS: 1,
+    LODGE_CAPACITY: 3, BERRY_CONSUMPTION_PER_TICK: 2,
+  });
+  const run = createRun(42, true, config);
+  expect(run.caps).toMatchObject({ berries: 30, wood: 15 });
+  run.state.berries = 29;
+  run.convert();
+  expect(run.state).toMatchObject({ berries: 14, wood: 3 });
+  expect(run.expand('wood')).toBe(false);
+  run.state.wood = 5;
+  expect(run.expand('wood')).toBe(true);
+  expect(run.caps.wood).toBe(30);
+  expect(run.price('wood')).toBe(10);
+});
+
+it('uses the custom calendar and purchase costs in progression', () => {
+  const config = createGameConfig({
+    TICKS_PER_DAY: 1, WINTER_DAYS: 1, SPRING_DAYS: 1, SUMMER_DAYS: 1, AUTUMN_DAYS: 1,
+    BERRY_FIELD_PRODUCTION_PER_TICK: 10, FIRST_WINTER_YIELD: 1, BERRY_FIELD_BASE_COST: 1,
+    BERRIES_PER_WOOD: 1, WOOD_RESERVE_DAYS: 0, LODGE_BASE_COST_WOOD: 1, WORKSHOP_COST: 1,
+    BEAVER_ARRIVAL_RATE: 0,
+  });
+  const result = progression(42, true, { ...openings[0], fields: 2 }, config);
+  expect(result).toMatchObject({ fields: 2, firstLodge: 2, workshop: 3, secondLodge: 4, berriesDay: 20 });
+});
+
+it('keeps survival metrics finite when the colony is empty before the second winter', () => {
+  const config = createGameConfig({
+    FIRST_WINTER_YIELD: 0, SPRING_YIELD: 0, BERRY_FIELD_PRODUCTION_PER_TICK: 0,
+    STARVATION_DAMAGE_PER_TICK: 100, BEAVER_ARRIVAL_RATE: 0,
+  });
+  const result = survival(42, true, preparations[0], config);
+  expect(result).toMatchObject({ residents: 0, wiped: 1, springHealth: 0, recovered: 0 });
 });
