@@ -4,9 +4,23 @@
 
 <img src="docs/assets/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
 
-[Play Damn Beavers](https://tucano.github.io/damn-beavers/) · [Roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
+[Play Damn Beavers](https://tucano.github.io/damn-beavers/)
 
 Grow a beaver colony and keep it fed through winter in this incremental game inspired by [Kittens Game](https://kittensgame.com/web/). Choose English or Italian in the footer.
+
+## Table of contents
+
+- [Start a colony](#start-a-colony)
+- [Survive winter](#survive-winter)
+- [Save and return](#save-and-return)
+- [Run locally](#run-locally)
+- Documentation
+  - [Development, testing and deployment](docs/development.md)
+  - [Balance and simulations](docs/balance.md)
+  - [Game constants](docs/constants.md)
+  - [Roadmap](ROADMAP.md)
+  - [Release history](docs/CHANGELOG.md)
+- [License](#license)
 
 ## Start a colony
 
@@ -37,8 +51,6 @@ Use Node.js 24 and npm. Check [localhost:5173/damn-beavers/](http://localhost:51
 npm ci
 npm run dev
 ```
-
-[Development, testing and deployment](docs/development.md) · [Balance and simulations](docs/balance.md)
 
 ## License
 
