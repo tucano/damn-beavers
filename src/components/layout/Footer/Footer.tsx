@@ -1,3 +1,4 @@
+import { debugEnabled } from '@/config/environment';
 import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 import { useMessages } from '@/i18n';
 import { version } from '../../../../package.json';
@@ -5,8 +6,8 @@ import license from '../../../../LICENSE?raw';
 
 export function Footer() {
   const t = useMessages();
+  const commit = debugEnabled && import.meta.env.VITE_GIT_COMMIT;
   const link = 'underline decoration-line underline-offset-4 hover:text-gold hover:decoration-gold';
-  const commit = import.meta.env.DEV && import.meta.env.VITE_GIT_COMMIT;
   return (
     <footer className="mt-auto border-t border-line px-4 py-5 text-sm text-muted">
       <div id="credits" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">

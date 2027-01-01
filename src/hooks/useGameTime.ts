@@ -1,9 +1,7 @@
 import { useEffect } from 'react';
 import { useTimeStore } from '@/store/useTimeStore';
 import { GAME_TICK_TIME } from '@/config/game';
-
-const BATCH_INTERVAL_MS = 20;
-const MAX_TICKS_PER_BATCH = 250;
+import { BATCH_INTERVAL_MS, MAX_TICKS_PER_BATCH } from '@/config/runtime';
 
 export const useGameTime = () => {
   const tick = useTimeStore((state) => state.tick);

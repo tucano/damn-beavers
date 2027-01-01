@@ -1,3 +1,5 @@
+import { LODGE_BASE_COST_WOOD } from '../../../src/config/game';
+import { DEBUG_WOOD } from '../../../src/config/runtime';
 import { test, expect } from '../fixtures/game.fixture';
 
 test('housing bypass keeps jobs locked until construction and controls support keyboards', async ({ game, page }) => {
@@ -6,7 +8,7 @@ test('housing bypass keeps jobs locked until construction and controls support k
   await expect(page.getByTestId('mud-count-header')).toHaveCount(0);
   for (let i = 0; i < 10; i++) await game.button(/^\+ Beaver$/).click();
   await expect(game.stat('beaver')).toHaveText('10');
-  for (let i = 0; i < 5; i++) await game.button(/^\+10 Wood$/).click();
+  for (let i = 0; i < Math.ceil(LODGE_BASE_COST_WOOD / DEBUG_WOOD); i++) await game.button(new RegExp(`^\\+${DEBUG_WOOD} Wood$`)).click();
   await expect(game.jobs).toHaveCount(0);
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();

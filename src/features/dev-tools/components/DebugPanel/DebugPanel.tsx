@@ -1,3 +1,4 @@
+import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
 import { useCapacityStore } from '@/store/useCapacityStore';
 import { useMessages } from '@/i18n';
 import { useProgressionStore } from '@/store/useProgressionStore';
@@ -52,7 +53,7 @@ export function DebugPanel() {
     };
 
     const toggleSpeed = () => {
-        const newMultiplier = timeMultiplier === 100 ? 1 : 100;
+        const newMultiplier = timeMultiplier === DEBUG_SPEED ? 1 : DEBUG_SPEED;
         setTimeMultiplier(newMultiplier);
         addLog(`Time speed set to ${newMultiplier}x`, 'info');
     };
@@ -71,25 +72,25 @@ export function DebugPanel() {
                             {t.addBeaver}
                         </button>
                         <button
-                            onClick={() => increaseBerries(1000)}
+                            onClick={() => increaseBerries(DEBUG_BERRIES)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
                             {t.addBerries}
                         </button>
                         <button
-                            onClick={() => increaseWood(10)}
+                            onClick={() => increaseWood(DEBUG_WOOD)}
                             className="flex-1 py-2 px-4 bg-raised hover:bg-line text-ink text-sm font-semibold rounded-lg transition-all border border-line"
                         >
                             {t.addWood}
                         </button>
                         <button
                             onClick={toggleSpeed}
-                            className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg transition-all border ${timeMultiplier === 100
+                            className={`flex-1 py-2 px-4 text-sm font-semibold rounded-lg transition-all border ${timeMultiplier === DEBUG_SPEED
                                 ? 'bg-gold/10 text-gold border-gold/50 hover:bg-gold/20'
                                 : 'bg-raised hover:bg-line text-ink border-line'
                                 }`}
                         >
-                            {timeMultiplier === 100 ? t.normal : t.fast}
+                            {timeMultiplier === DEBUG_SPEED ? t.normal : t.fast}
                         </button>
                     </div>
                     <p id="housing-bypass" className="mt-2 text-xs text-muted">

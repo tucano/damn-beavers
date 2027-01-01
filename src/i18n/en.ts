@@ -1,3 +1,4 @@
+import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
 import { formatBalance, formatPercent, formatRate } from '../utils/numberHelper.ts';
 
 export const en = {
@@ -105,10 +106,10 @@ export const en = {
   name: 'Name',
   value: 'Value',
   addBeaver: '+ Beaver',
-  addBerries: '+1000 Berries',
-  addWood: '+10 Wood',
+  addBerries: `+${DEBUG_BERRIES} Berries`,
+  addWood: `+${DEBUG_WOOD} Wood`,
   normal: '1x Speed',
-  fast: '100x Speed',
+  fast: `${DEBUG_SPEED}x Speed`,
   ignoreHousing: '+ Beaver ignores housing capacity.',
   reset: 'Local save resets',
   resetTime: 'Reset Time',

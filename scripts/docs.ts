@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '../src/config/runtime.ts';
 import * as game from '../src/config/game.ts';
 import { harvestPerTick } from '../src/utils/berryYield.ts';
 import { lodgeCost } from '../src/utils/buildingCosts.ts';
@@ -15,6 +16,7 @@ const harvest = harvestPerTick(20, game.DAYS_IN_YEAR) * game.TICKS_PER_DAY;
 
 const values: Record<string, number> = {
   ...game,
+  DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD, MAX_LOG_ENTRIES, SAVE_DELAY_MS,
   SECONDS_PER_DAY: secondsPerDay,
   OFFLINE_MIN_SECONDS: game.OFFLINE_MIN_DAYS * secondsPerDay,
   SPRING_END: springEnd,

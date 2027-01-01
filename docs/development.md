@@ -4,7 +4,21 @@
 
 [Run locally](../README.md#run-locally) · [Balance and simulations](balance.md) · [All npm scripts](../package.json)
 
-Use a separate browser profile. Tabs on the same origin share a save. The development **Debug Panel** changes that save, including while paused. Use it to add resources or residents and switch to 100× speed. **Reset Time** keeps the colony. **Reset All** erases it.
+## Runtime settings
+
+All builds share [game.ts](../src/config/game.ts). [runtime.ts](../src/config/runtime.ts) defines the browser settings and [environment.ts](../src/config/environment.ts) selects them by Vite mode.
+
+| Mode | Storage prefix | Debug Panel and Git commit |
+| --- | --- | --- |
+| Development | `damn-beavers-local` | Yes |
+| Staging | `damn-beavers-devel` | Yes |
+| Production | `damn-beavers` | No |
+
+Use a separate browser profile for playtests. Tabs on the same origin and prefix share a save, tab lock, language and panel preferences. On `http://localhost:5173`, development reads the previous local colony if the new save is missing. The first successful save writes a separate copy and leaves the original intact. Local language and layout preferences start fresh. Production and staging retain their existing keys.
+
+The **Debug Panel** changes the active save even while paused. Add one resident, 1,000 berries or 10 wood, or switch to 100× speed. Resource limits still apply. **Reset Time** keeps the colony. **Reset All** erases it.
+
+The browser batches save writes for up to 1,000 ms under normal scheduling. Live and restored activity logs retain the latest 50 entries. Accelerated play uses `BATCH_INTERVAL_MS` and `MAX_TICKS_PER_BATCH` to bound work after a stall.
 
 ## Documentation
 
@@ -31,7 +45,7 @@ For gameplay changes, install Chrome and run `npm run test:e2e`. Leave port 4173
 | `npm run test:e2e -- --project=development` | Check the Debug Panel and shared behavior |
 | `npm run test:e2e:report` | Inspect failures, traces and screenshots |
 
-Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../tests/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is 10 ticks.
+Keep rates, base prices and ratios in [game.ts](../src/config/game.ts). Use [buildingCosts.ts](../src/utils/buildingCosts.ts) and [storage.ts](../src/utils/storage.ts) for calculated prices. Derive functional test inputs from these settings. Keep explicit expected values for recorded balance outcomes and verify formulas independently. Test purchases just below and at the displayed cost. In [simulation tests](../tests/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is 10 ticks.
 
 ## Playtests
 

@@ -1,6 +1,6 @@
-import { test, expect, saveKey } from '../fixtures/game.fixture';
+import { test, expect } from '../fixtures/game.fixture';
 
-test('a second tab takes ownership after the closing tab flushes pending changes', async ({ page: owner, context }) => {
+test('a second tab takes ownership after the closing tab flushes pending changes', async ({ page: owner, context, saveKey }) => {
   const other = await context.newPage();
   const retry = other.getByRole('button', { name: 'Try again' });
   const blocked = other.getByText(/Another tab controls/);
@@ -34,7 +34,7 @@ test('a second tab takes ownership after the closing tab flushes pending changes
   await expect(other.getByTestId('berry-count-header')).toHaveText('3.00');
 });
 
-test('recover a damaged roster and offer its original record for download', async ({ page }) => {
+test('recover a damaged roster and offer its original record for download', async ({ page, saveKey }) => {
   await page.goto('./');
   await page.getByTitle('Pause').click();
   for (let i = 0; i < 3; i++) await page.getByText('Gather Berries').click();
@@ -56,7 +56,7 @@ test('recover a damaged roster and offer its original record for download', asyn
   await page.getByTitle('Pause').waitFor();
 });
 
-test('retry a quota failure without losing the previous snapshot', async ({ page }) => {
+test('retry a quota failure without losing the previous snapshot', async ({ page, saveKey }) => {
   await page.goto('./');
   await page.getByTitle('Pause').click();
   await page.reload();

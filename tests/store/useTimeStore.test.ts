@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { elapsedDays, useTimeStore } from '@/store/useTimeStore';
 import { act } from '@testing-library/react';
-import { TICKS_PER_DAY } from '@/config/game';
+import { GAME_TICK_TIME, OFFLINE_MAX_DAYS, OFFLINE_MIN_DAYS, TICKS_PER_DAY } from '@/config/game';
 
 describe('useTimeStore', () => {
     beforeEach(() => {
@@ -31,7 +31,6 @@ describe('useTimeStore', () => {
         expect(useTimeStore.getState().ticks).toBe(1);
         expect(useTimeStore.getState().days).toBe(0);
 
-        // 9 more ticks -> 10 ticks total -> 1 day (assuming TICKS_PER_DAY is 10)
         for(let i=0; i<TICKS_PER_DAY - 1; i++) {
              act(() => useTimeStore.getState().tick());
         }
@@ -71,12 +70,14 @@ describe('useTimeStore', () => {
 
 describe('offline time', () => {
     it('ignores legacy, invalid, future and brief timestamps and caps whole days', () => {
-        const now = 1_000_000;
-        for (const value of [undefined, null, NaN, 0, '123', now + 1, now - 9999]) {
+        const dayMs = TICKS_PER_DAY * GAME_TICK_TIME;
+        const now = (OFFLINE_MAX_DAYS + 2) * dayMs;
+        const minimum = OFFLINE_MIN_DAYS * dayMs;
+        for (const value of [undefined, null, NaN, 0, '123', now + 1, now - minimum + 1]) {
             expect(elapsedDays(value, now)).toBe(0);
         }
-        expect(elapsedDays(now - 10999, now)).toBe(10);
-        expect(elapsedDays(1, now)).toBe(400);
+        expect(elapsedDays(now - minimum - dayMs + 1, now)).toBe(OFFLINE_MIN_DAYS);
+        expect(elapsedDays(1, now)).toBe(OFFLINE_MAX_DAYS);
     });
 
     it('applies elapsed time only once and respects pause and skip', () => {
@@ -85,11 +86,11 @@ describe('offline time', () => {
         useTimeStore.setState({ offlineDays: 11 });
         resolveAbsence(true);
         resolveAbsence(true);
-        expect(useTimeStore.getState().ticks).toBe(110);
+        expect(useTimeStore.getState().ticks).toBe(11 * TICKS_PER_DAY);
         useTimeStore.setState({ offlineDays: 11 });
         resolveAbsence(false);
         useTimeStore.setState({ offlineDays: 11, isPaused: true });
         resolveAbsence(true);
-        expect(useTimeStore.getState()).toMatchObject({ ticks: 110, offlineDays: 0 });
+        expect(useTimeStore.getState()).toMatchObject({ ticks: 11 * TICKS_PER_DAY, offlineDays: 0 });
     });
 });

@@ -1,4 +1,4 @@
-// Game constants
+// Shared balance for the browser, simulations and generated guides.
 export const TICKS_PER_DAY = 10;
 
 // Resource Consumption (Per Tick)
@@ -18,7 +18,7 @@ export const AUTUMN_DAYS = 100;
 export const DAYS_IN_YEAR = WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS + AUTUMN_DAYS;
 
 // Game tick time
-// 10 ticks per day means 100ms per tick
+// One real second per game day. Production and consumption rates are per tick.
 export const OFFLINE_MIN_DAYS = 10;
 export const OFFLINE_MAX_DAYS = DAYS_IN_YEAR;
 export const GAME_TICK_TIME = 1000 / TICKS_PER_DAY;

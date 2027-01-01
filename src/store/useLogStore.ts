@@ -1,3 +1,4 @@
+import { MAX_LOG_ENTRIES } from '@/config/runtime';
 import { saveStorage } from './saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -23,7 +24,7 @@ export const useLogStore = create<LogState>()(
                             timestamp: Date.now(),
                         },
                         ...state.logs,
-                    ].slice(0, 50),
+                    ].slice(0, MAX_LOG_ENTRIES),
                 })),
             reset: () => set({ logs: [] }),
         }),

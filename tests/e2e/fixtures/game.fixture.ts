@@ -1,7 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { GAME_TICK_TIME, SURVEY_WORK, TICKS_PER_DAY } from '../../../src/config/game';
-
-export const saveKey = 'damn-beavers:save:v1';
+import { GAME_TICK_TIME, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '../../../src/config/game';
+import { environmentFor } from '../../../src/config/runtime';
 
 type Colony = {
   days?: number;
@@ -25,7 +24,7 @@ function snapshot({ wood = 0, buildings, days = 0, foodStore, berries = 0, field
     'berry-field-storage': record({ berryFields: fields }),
     'lodge-storage': record({ lodges }),
     'beaver-storage': record({
-      beavers: residents.map(name => ({ name, health: 100, age: 0, birthday: 0 })),
+      beavers: residents.map(name => ({ name, health: MAX_BEAVER_HEALTH, age: 0, birthday: 0 })),
     }),
   });
 }
@@ -49,10 +48,14 @@ function createGame(page: Page) {
 
 export type Game = ReturnType<typeof createGame>;
 
-export const test = base.extend<{ game: Game; colony: Colony | undefined }>({
+export const test = base.extend<{ game: Game; saveKey: string; colony: Colony | undefined }>({
+  // eslint-disable-next-line no-empty-pattern -- Playwright requires destructured fixture arguments.
+  saveKey: async ({}, provide, info) => {
+    await provide(`${environmentFor(info.project.name).storagePrefix}:save:v1`);
+  },
   colony: [undefined, { option: true }],
   // Seed the context once so a reload always reads the game's own save.
-  storageState: async ({ baseURL, colony }, provide) => {
+  storageState: async ({ baseURL, colony, saveKey }, provide) => {
     await provide({
       cookies: [],
       origins: [{

@@ -5,7 +5,7 @@ import { useTimeStore } from '@/store/useTimeStore';
 import { useLogStore } from '@/store/useLogStore';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { DAYS_IN_YEAR, BEAVER_ARRIVAL_RATE } from '@/config/game';
+import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_RATE, BEAVER_GROWTH_RATIO } from '@/config/game';
 
 describe('useBeaverStore', () => {
   // Reset store state before each test to prevent leakage
@@ -46,8 +46,8 @@ describe('useBeaverStore', () => {
 
     act(() => {
       result.current.setBeavers([
-        { name: 'Beaver', age: 0, health: 100, birthday: 0, job: undefined },
-        { name: 'Beaver', age: 0, health: 100, birthday: 0, job: undefined },
+        { name: 'Beaver', age: 0, health: MAX_BEAVER_HEALTH, birthday: 0, job: undefined },
+        { name: 'Beaver', age: 0, health: MAX_BEAVER_HEALTH, birthday: 0, job: undefined },
       ]);
     });
 
@@ -152,7 +152,7 @@ describe('useBeaverStore', () => {
         useLodgeStore.setState({ lodges: 1 });
       });
 
-      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_RATE - 0.001); // Succeed
+      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_RATE / 2); // Succeed
 
       act(() => {
         useTimeStore.getState().tick();
@@ -167,8 +167,7 @@ describe('useBeaverStore', () => {
         useLodgeStore.setState({ lodges: 1 });
       });
 
-      // 0.015 is greater than BEAVER_ARRIVAL_RATE (0.01) but less than 0.01 * 1.75 (0.0175)
-      vi.mocked(Math.random).mockReturnValue(0.015);
+      vi.mocked(Math.random).mockReturnValue(BEAVER_ARRIVAL_RATE * (1 + BEAVER_GROWTH_RATIO / 2));
 
       act(() => {
         useTimeStore.getState().tick();
@@ -180,8 +179,8 @@ describe('useBeaverStore', () => {
 
     it('should not add a beaver if at capacity', () => {
       act(() => {
-        useLodgeStore.setState({ lodges: 1 }); // 2 capacity
-        useBeaverStore.getState().addBeavers(2);
+        useLodgeStore.setState({ lodges: 1 });
+        useBeaverStore.getState().addBeavers(LODGE_CAPACITY);
         useBerryStore.getState().increaseBerries(100); // Prevent starvation in this test
       });
 
@@ -191,7 +190,7 @@ describe('useBeaverStore', () => {
         useTimeStore.getState().tick();
       });
 
-      expect(useBeaverStore.getState().beavers.length).toBe(2);
+      expect(useBeaverStore.getState().beavers.length).toBe(LODGE_CAPACITY);
     });
   });
 });

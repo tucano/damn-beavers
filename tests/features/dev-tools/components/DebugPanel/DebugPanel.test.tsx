@@ -1,3 +1,5 @@
+import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
+import { BERRY_CONSUMPTION_PER_TICK, BERRY_CAPACITY, TICKS_PER_DAY } from '@/config/game';
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -38,7 +40,7 @@ describe('DebugPanel Component', () => {
     it('renders all buttons', () => {
         render(<DebugPanel />);
         expect(screen.getByRole('button', { name: /\+ Beaver/i })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /\+10 Wood/i })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: `+${DEBUG_WOOD} Wood` })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Reset All/i })).toBeInTheDocument();
     });
 
@@ -51,11 +53,17 @@ describe('DebugPanel Component', () => {
         expect(useBeaverStore.getState().beavers).toHaveLength(1);
     });
 
-    it('adds wood when "+10 Wood" button is clicked', () => {
+    it('adds the displayed amounts and toggles acceleration', () => {
         render(<DebugPanel />);
-        const button = screen.getByRole('button', { name: /\+10 Wood/i });
+        const button = screen.getByRole('button', { name: `+${DEBUG_WOOD} Wood` });
         fireEvent.click(button);
-        expect(useWoodStore.getState().wood).toBe(10);
+        expect(useWoodStore.getState().wood).toBe(DEBUG_WOOD);
+        fireEvent.click(screen.getByRole('button', { name: `+${DEBUG_BERRIES} Berries` }));
+        expect(useBerryStore.getState().berries).toBe(Math.min(DEBUG_BERRIES, BERRY_CAPACITY));
+        fireEvent.click(screen.getByRole('button', { name: `${DEBUG_SPEED}x Speed` }));
+        expect(useTimeStore.getState().timeMultiplier).toBe(DEBUG_SPEED);
+        fireEvent.click(screen.getByRole('button', { name: '1x Speed' }));
+        expect(useTimeStore.getState().timeMultiplier).toBe(1);
     });
 
     it('hides the unused mud action even for a saved balance', () => {
@@ -67,7 +75,7 @@ describe('DebugPanel Component', () => {
 
     it('resets all resources when "Reset All" button is clicked', () => {
         vi.spyOn(window, 'confirm').mockReturnValue(true);
-        useTimeStore.setState({ ticks: 55, days: 5, isPaused: true, timeMultiplier: 100 });
+        useTimeStore.setState({ ticks: 55, days: 5, isPaused: true, timeMultiplier: DEBUG_SPEED });
         useLodgeStore.setState({ lodges: 3 });
         useLogStore.getState().addLog('Old colony');
         useBerryStore.setState({ berries: 10 });
@@ -94,7 +102,7 @@ describe('DebugPanel Component', () => {
 
     it.each(['Reset Time', 'Reset All'])('leaves the colony untouched when cancelling %s', label => {
         const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-        useTimeStore.setState({ ticks: 53, days: 5, isPaused: true, timeMultiplier: 100 });
+        useTimeStore.setState({ ticks: 53, days: 5, isPaused: true, timeMultiplier: DEBUG_SPEED });
         useBeaverStore.getState().addBeavers(1);
         useBerryStore.setState({ berries: 88 });
         const stores = [useTimeStore, useBeaverStore, useBerryStore, useWoodStore,
@@ -108,7 +116,7 @@ describe('DebugPanel Component', () => {
 
     it.each([true, false])('rewinds only the calendar and rebases birthdays when paused is %s', isPaused => {
         vi.spyOn(window, 'confirm').mockReturnValue(true);
-        useTimeStore.setState({ ticks: 457, days: 45, isPaused, timeMultiplier: 100 });
+        useTimeStore.setState({ ticks: 457, days: 45, isPaused, timeMultiplier: DEBUG_SPEED });
         const worker = { name: 'Ash', age: 12, birthday: 33, job: 'woodGnawer', health: 77.5 };
         useBeaverStore.getState().setBeavers([worker]);
         useBerryStore.setState({ berries: 80 });
@@ -116,7 +124,7 @@ describe('DebugPanel Component', () => {
         useLogStore.getState().addLog('Old entry');
         render(<DebugPanel />);
         fireEvent.click(screen.getByRole('button', { name: 'Reset Time' }));
-        expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused, timeMultiplier: 100 });
+        expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused, timeMultiplier: DEBUG_SPEED });
         expect(useBeaverStore.getState().beavers).toEqual([{ ...worker, birthday: 0 }]);
         expect(useBerryStore.getState().berries).toBe(80);
         expect(useLodgeStore.getState().lodges).toBe(2);
@@ -129,9 +137,9 @@ describe('DebugPanel Component', () => {
         fireEvent.click(screen.getByText('Game Constants'));
         expect(screen.getByRole('table', { name: 'Game Constants' })).toBeVisible();
         expect(screen.getByText('TICKS_PER_DAY')).toBeInTheDocument();
-        expect(screen.getAllByText('10').length).toBeGreaterThan(0); // Value for TICKS_PER_DAY and others
+        expect(screen.getByText('TICKS_PER_DAY').closest('tr')).toHaveTextContent(String(TICKS_PER_DAY));
         expect(screen.getByText('BERRY_CONSUMPTION_PER_TICK')).toBeInTheDocument();
-        expect(screen.getByText('0.85')).toBeInTheDocument();
+        expect(screen.getByText('BERRY_CONSUMPTION_PER_TICK').closest('tr')).toHaveTextContent(String(BERRY_CONSUMPTION_PER_TICK));
     });
 });
 

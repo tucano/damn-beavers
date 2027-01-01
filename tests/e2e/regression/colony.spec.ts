@@ -1,9 +1,9 @@
-import { test, expect, saveKey } from '../fixtures/game.fixture';
+import { test, expect } from '../fixtures/game.fixture';
 import { AUTUMN_DAYS, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, WINTER_DAYS } from '../../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 } });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, saveKey }) => {
   await page.addInitScript(key => {
     if (!localStorage.getItem(key)) {
       localStorage.setItem('mud-storage', JSON.stringify({ state: { mud: 37 }, version: 0 }));
@@ -55,7 +55,7 @@ test('switches the riverbank illustration and animates the water in every season
   }
 });
 
-test('grow a colony from legacy storage and preserve jobs and legacy mud on reload', async ({ game, page }) => {
+test('grow a colony from legacy storage and preserve jobs and legacy mud on reload', async ({ game, page, saveKey }) => {
   const mud = page.getByTestId('mud-count-header');
   const pause = game.button(/^Pause$/);
   const resume = game.button(/^Resume$/);

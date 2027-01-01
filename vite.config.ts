@@ -33,6 +33,7 @@ export default defineConfig(({ command, mode }) => ({
     include: ['tests/**/*.test.{ts,tsx}'],
     globals: true,
     environment: 'jsdom',
+    environmentOptions: { jsdom: { url: 'http://localhost:5173/damn-beavers/' } },
     setupFiles: 'tests/setupTests.ts',
     coverage: {
       provider: 'v8',

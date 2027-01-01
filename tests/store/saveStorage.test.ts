@@ -1,3 +1,4 @@
+import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '@/config/runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/store/saveStorage';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
@@ -25,11 +26,30 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it('copies the previous local colony on save and leaves the original intact', () => {
+  const previous = `${environments.production.storagePrefix}:save:v1`;
+  const original = JSON.stringify({ 'berry-storage': JSON.stringify({ state: { berries: 7 }, version: 0 }) });
+  localStorage.setItem(previous, original);
+  const storage = saveStorage<{ berries: number }>();
+  expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 7 } });
+  storage.setItem('berry-storage', { state: { berries: 9 }, version: 0 });
+  flushSaves();
+  expect(localStorage.getItem(previous)).toBe(original);
+  expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 9 } });
+});
+
+it('limits restored logs to the same size as live logs', () => {
+  const logs = Array.from({ length: MAX_LOG_ENTRIES + 1 }, (_, i) =>
+    ({ id: String(i), message: 'Hello', timestamp: i, type: 'info' }));
+  localStorage.setItem('log-storage', JSON.stringify({ state: { logs }, version: 0 }));
+  expect(saveStorage().getItem('log-storage')).toMatchObject({ state: { logs: logs.slice(0, MAX_LOG_ENTRIES) } });
+});
+
 it('saves only the clock once for ten idle ticks', () => {
   const write = vi.spyOn(Storage.prototype, 'setItem');
   for (let i = 0; i < 10; i++) useTimeStore.getState().tick();
   expect(write).not.toHaveBeenCalled();
-  vi.advanceTimersByTime(1000);
+  vi.advanceTimersByTime(SAVE_DELAY_MS);
   expect(write).toHaveBeenCalledTimes(1);
   expect(write).toHaveBeenCalledWith(SAVE_KEY, expect.any(String));
   expect(Object.keys(snapshot())).toEqual(['time-storage']);
@@ -145,7 +165,7 @@ it.each([
     throw new DOMException('Cannot write', name);
   });
   useBerryFieldStore.getState().buildBerryField();
-  vi.advanceTimersByTime(1000);
+  vi.advanceTimersByTime(SAVE_DELAY_MS);
   expect(write).toHaveBeenCalledTimes(1);
   expect(localStorage.getItem(SAVE_KEY)).toBe(previous);
   expect(useSaveError.getState()).toBe(status);

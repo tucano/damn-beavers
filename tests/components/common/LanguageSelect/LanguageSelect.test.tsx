@@ -1,3 +1,4 @@
+import { storagePrefix } from '@/config/environment';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { setLanguage } from '@/i18n';
@@ -6,7 +7,7 @@ import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelec
 afterEach(() => {
   vi.restoreAllMocks();
   setLanguage('en');
-  localStorage.removeItem('damn-beavers:language');
+  localStorage.removeItem(`${storagePrefix}:language`);
 });
 
 it('keeps the language usable when storage is denied', () => {

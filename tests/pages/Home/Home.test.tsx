@@ -1,3 +1,4 @@
+import * as environment from '@/config/environment';
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -213,7 +214,6 @@ describe('Home Component', () => {
     it('renders the colony view above the Debug Panel in development mode', () => {
         useLodgeStore.setState({ lodges: 1 });
         useBeaverStore.getState().addBeavers(1);
-        // In Vitest, import.meta.env.DEV is true by default
         render(<Home />);
         const landscape = screen.getByRole('img', { name: /the colony site/i }).closest('figure');
         const controls = screen.getByRole('heading', { name: 'Debug Panel' }).closest('section');
@@ -227,12 +227,12 @@ describe('Home Component', () => {
     });
 
     it('renders the colony view when the Debug Panel is unavailable', () => {
-        vi.stubEnv('DEV', false);
+        const debug = vi.spyOn(environment, 'debugEnabled', 'get').mockReturnValue(false);
         render(<Home />);
         expect(screen.getByRole('img', { name: /the colony site/i })).toBeVisible();
         expect(screen.queryByText(/Debug Panel/i)).not.toBeInTheDocument();
         expect(screen.queryByRole('region', { name: 'Statistics' })).not.toBeInTheDocument();
-        vi.unstubAllEnvs();
+        debug.mockRestore();
     });
 });
 

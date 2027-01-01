@@ -1,9 +1,9 @@
-import { test, expect, saveKey } from '../fixtures/game.fixture';
+import { test, expect } from '../fixtures/game.fixture';
 import { GAME_TICK_TIME, TICKS_PER_DAY, WINTER_DAYS } from '../../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 } });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, saveKey }) => {
   await page.addInitScript(({ key, ticks }) => {
     if (localStorage.getItem(key)) return;
     const seed = (name: string, state: object, version = 0) =>

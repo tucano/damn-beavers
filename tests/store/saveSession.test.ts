@@ -1,3 +1,4 @@
+import { storagePrefix } from '@/config/environment';
 import { expect, it, vi } from 'vitest';
 import { runSaveSession } from '@/store/saveSession';
 
@@ -5,7 +6,7 @@ it('starts only the owner, holds the lock until pagehide and lets the next owner
   let held = false;
   const locks = {
     request: vi.fn(async (name, options, callback) => {
-      expect(name).toBe('damn-beavers:save');
+      expect(name).toBe(`${storagePrefix}:save`);
       expect(options).toEqual({ ifAvailable: true });
       if (held) return callback(null);
       held = true;

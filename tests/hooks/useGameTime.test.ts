@@ -1,3 +1,5 @@
+import { GAME_TICK_TIME, TICKS_PER_DAY } from '@/config/game';
+import { BATCH_INTERVAL_MS, MAX_TICKS_PER_BATCH } from '@/config/runtime';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useTimeStore } from '@/store/useTimeStore';
@@ -6,7 +8,7 @@ import { useGameTime } from '@/hooks/useGameTime';
 beforeEach(() => {
   vi.useFakeTimers();
   useTimeStore.getState().reset();
-  useTimeStore.getState().setTimeMultiplier(100);
+  useTimeStore.getState().setTimeMultiplier(GAME_TICK_TIME);
 });
 
 afterEach(() => {
@@ -14,11 +16,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('runs 110 days in 1.1 seconds at 100×, excludes pauses and returns to normal speed', () => {
+it('runs one tick per millisecond, excludes pauses and returns to normal speed', () => {
   const { unmount } = renderHook(useGameTime);
   const clock = useTimeStore.getState();
   act(() => vi.advanceTimersByTime(1100));
-  expect(useTimeStore.getState()).toMatchObject({ ticks: 1100, days: 110 });
+  expect(useTimeStore.getState()).toMatchObject({ ticks: 1100, days: Math.floor(1100 / TICKS_PER_DAY) });
   act(() => clock.setPaused(true));
   act(() => vi.advanceTimersByTime(3000));
   expect(useTimeStore.getState().ticks).toBe(1100);
@@ -26,19 +28,19 @@ it('runs 110 days in 1.1 seconds at 100×, excludes pauses and returns to normal
   act(() => vi.advanceTimersByTime(100));
   expect(useTimeStore.getState().ticks).toBe(1200);
   act(() => clock.setTimeMultiplier(1));
-  act(() => vi.advanceTimersByTime(1000));
-  expect(useTimeStore.getState().ticks).toBe(1210);
+  act(() => vi.advanceTimersByTime(GAME_TICK_TIME * TICKS_PER_DAY));
+  expect(useTimeStore.getState().ticks).toBe(1200 + TICKS_PER_DAY);
   unmount();
-  vi.advanceTimersByTime(1000);
-  expect(useTimeStore.getState().ticks).toBe(1210);
+  vi.advanceTimersByTime(GAME_TICK_TIME * TICKS_PER_DAY);
+  expect(useTimeStore.getState().ticks).toBe(1200 + TICKS_PER_DAY);
 });
 
 it('counts elapsed time across delayed callbacks and bounds long stalls', () => {
   const now = vi.spyOn(performance, 'now').mockReturnValue(0);
   renderHook(useGameTime);
-  for (const [ms, ticks] of [[45.75, 45], [83.25, 83], [5083.25, 333], [5103.25, 353]]) {
+  for (const [ms, ticks] of [[45.75, 45], [83.25, 83], [5083.25, 83 + MAX_TICKS_PER_BATCH], [5103.25, 103 + MAX_TICKS_PER_BATCH]]) {
     now.mockReturnValue(ms);
-    act(() => vi.advanceTimersByTime(20));
+    act(() => vi.advanceTimersByTime(BATCH_INTERVAL_MS));
     expect(useTimeStore.getState().ticks).toBe(ticks);
   }
 });
@@ -50,6 +52,6 @@ it('does not replay hidden time on return to accelerated play', () => {
   expect(useTimeStore.getState().ticks).toBe(0);
   hidden.mockReturnValue(false);
   document.dispatchEvent(new Event('visibilitychange'));
-  act(() => vi.advanceTimersByTime(20));
-  expect(useTimeStore.getState().ticks).toBe(20);
+  act(() => vi.advanceTimersByTime(BATCH_INTERVAL_MS));
+  expect(useTimeStore.getState().ticks).toBe(BATCH_INTERVAL_MS);
 });

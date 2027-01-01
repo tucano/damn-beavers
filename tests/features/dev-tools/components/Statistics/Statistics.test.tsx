@@ -1,3 +1,4 @@
+import { BERRY_CONSUMPTION_PER_TICK, HEALTH_RECOVERY_PER_TICK } from '@/config/game';
 import { usePanelPreferences } from '@/store/panelPreferences';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -77,12 +78,12 @@ it('distinguishes reserves from a partial ration after the next harvest', () => 
 it('forecasts recovery only for injured beavers with a complete next meal', () => {
     useBerryFieldStore.getState().reset();
     useBeaverStore.getState().setBeavers([{ name: 'Ash', age: 0, health: 80, birthday: 0 }]);
-    useBerryStore.setState({ berries: 0.85 });
+    useBerryStore.setState({ berries: BERRY_CONSUMPTION_PER_TICK });
     const { unmount } = render(<Statistics />);
-    expect(screen.getByText(/recover up to 0.05 health next tick/)).toBeVisible();
+    expect(screen.getByText(`recover up to ${HEALTH_RECOVERY_PER_TICK} health next tick`, { exact: false })).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent('Using berry reserves');
     unmount();
-    useBerryStore.setState({ berries: 0.849 });
+    useBerryStore.setState({ berries: BERRY_CONSUMPTION_PER_TICK - 0.001 });
     render(<Statistics />);
     expect(screen.queryByText(/recover up to/)).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');

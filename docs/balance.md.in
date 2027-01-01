@@ -29,6 +29,8 @@ The protected colony started 11 days earlier to gather mud and gained 638 extra 
 
 ## Simulations
 
+The browser and simulations use the same [balance values](../src/config/game.ts) and [colony tick](../src/utils/colonyTick.ts). The research opening targets the configured maximum of {{ SAWMILL_LEVELS }} sawmill levels. [Experiment strategies](../simulations/experiments.ts) set field targets, spending decisions and the survival horizon. Browser debug speed and resource grants have no effect on a run.
+
 After [setup](../README.md#run-locally), run `npm run simulate` for both experiments or select one.
 
 ```sh

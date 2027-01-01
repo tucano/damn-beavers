@@ -1,3 +1,4 @@
+import { MAX_LOG_ENTRIES } from '@/config/runtime';
 import { renderHook, act } from '@testing-library/react';
 import { useLogStore } from '@/store/useLogStore';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
@@ -54,18 +55,18 @@ describe('useLogStore', () => {
         expect(result.current.logs[1].message).toBe('Log 1');
     });
 
-    it('should limit the number of logs to 50', () => {
+    it('should limit the number of logs to the configured maximum', () => {
         const { result } = renderHook(() => useLogStore());
 
         act(() => {
-            for (let i = 1; i <= 60; i++) {
+            for (let i = 1; i <= MAX_LOG_ENTRIES + 10; i++) {
                 result.current.addLog(`Log ${i}`);
             }
         });
 
-        expect(result.current.logs).toHaveLength(50);
-        expect(result.current.logs[0].message).toBe('Log 60');
-        expect(result.current.logs[49].message).toBe('Log 11');
+        expect(result.current.logs).toHaveLength(MAX_LOG_ENTRIES);
+        expect(result.current.logs[0].message).toBe(`Log ${MAX_LOG_ENTRIES + 10}`);
+        expect(result.current.logs.at(-1)?.message).toBe('Log 11');
     });
 
     it('should reset logs', () => {

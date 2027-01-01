@@ -2,7 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useLodgeStore } from '@/store/useLodgeStore';
 import { useWoodStore } from '@/store/useWoodStore';
-import { LODGE_BASE_COST_WOOD } from '@/config/game';
+import { LODGE_BASE_COST_WOOD, LODGE_PRICE_RATIO } from '@/config/game';
 
 describe('useLodgeStore', () => {
   beforeEach(() => {
@@ -60,7 +60,7 @@ describe('useLodgeStore', () => {
     expect(result.current.lodges).toBe(1);
 
     // Build second lodge with increased cost
-    const secondWoodCost = Math.floor(LODGE_BASE_COST_WOOD * 1.75);
+    const secondWoodCost = Math.floor(LODGE_BASE_COST_WOOD * LODGE_PRICE_RATIO);
 
     // We already added base cost, so we need to add the difference
     act(() => {

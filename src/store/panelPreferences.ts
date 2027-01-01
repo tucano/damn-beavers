@@ -1,11 +1,11 @@
-import { storagePrefix } from '@/config/environment';
+import { isStorybook, storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 
 const storageKey = `${storagePrefix}:panel-preferences`;
 
 // Keep only panels whose visibility differs from the initial layout.
 function readOverrides(): string[] {
-  if (import.meta.env.VITE_STORYBOOK_PREVIEW) return [];
+  if (isStorybook) return [];
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
     if (Array.isArray(saved)) {
@@ -33,7 +33,7 @@ export const usePanelPreferences = create(() => ({ overrides: readOverrides() })
 
 function save(overrides: string[]) {
   usePanelPreferences.setState({ overrides });
-  if (import.meta.env.VITE_STORYBOOK_PREVIEW) return;
+  if (isStorybook) return;
   try {
     if (overrides.length) localStorage.setItem(storageKey, JSON.stringify({ version: 3, overrides }));
     else localStorage.removeItem(storageKey);

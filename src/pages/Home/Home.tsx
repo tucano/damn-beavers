@@ -1,3 +1,4 @@
+import { debugEnabled } from '@/config/environment';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { OfflineReturn } from '@/features/saves/components/OfflineReturn/OfflineReturn';
@@ -35,7 +36,7 @@ function Dashboard() {
 
       <main className="mx-auto w-full max-w-7xl space-y-4 px-3 py-4 sm:px-6 sm:py-6 lg:space-y-5">
         <ColonyView />
-        {import.meta.env.DEV && <DebugPanel />}
+        {debugEnabled && <DebugPanel />}
         <div className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-5">
           <div className="min-w-0 space-y-4 md:col-start-2 md:row-start-1">
             <VillageActions />

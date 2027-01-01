@@ -1,3 +1,4 @@
+import { MAX_LOG_ENTRIES } from '@/config/runtime';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
 import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
@@ -96,7 +97,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       } };
     }
     case 'log-storage': {
-      const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, 50) : [];
+      const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, MAX_LOG_ENTRIES) : [];
       if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();
       return { version, state: { logs } };
     }

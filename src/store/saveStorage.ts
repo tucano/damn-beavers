@@ -1,4 +1,5 @@
-import { isStaging, storagePrefix } from '@/config/environment';
+import { SAVE_DELAY_MS } from '@/config/runtime';
+import { isStorybook, previousSaveKey, readLegacyRecords, storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import { readSave } from './saveValidation';
@@ -19,7 +20,7 @@ let closed = false;
 // Keep individual Zustand records intact, including malformed originals. Only
 // consult the old keys before the first successful single-key commit.
 function readSnapshot(): Snapshot {
-  const raw = localStorage.getItem(SAVE_KEY);
+  const raw = localStorage.getItem(SAVE_KEY) ?? (previousSaveKey && localStorage.getItem(previousSaveKey));
   if (raw !== null) {
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data)
@@ -29,7 +30,7 @@ function readSnapshot(): Snapshot {
     return data;
   }
   const snapshot: Snapshot = {};
-  if (isStaging) return snapshot;
+  if (!readLegacyRecords) return snapshot;
   for (const key of legacyKeys) {
     const record = localStorage.getItem(key);
     if (record !== null) snapshot[key] = record;
@@ -87,7 +88,7 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 });
 
 export function saveStorage<T>(): PersistStorage<T> {
-  if (import.meta.env.VITE_STORYBOOK_PREVIEW) {
+  if (isStorybook) {
     return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
   }
   return {
@@ -108,7 +109,7 @@ export function saveStorage<T>(): PersistStorage<T> {
     setItem(key, value) {
       if (closed) return;
       pending.set(key, value);
-      timer ??= setTimeout(flushSaves, 1000);
+      timer ??= setTimeout(flushSaves, SAVE_DELAY_MS);
     },
     removeItem(key) {
       if (closed) return;

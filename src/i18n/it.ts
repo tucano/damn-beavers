@@ -1,3 +1,4 @@
+import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
 import { formatBalance, formatPercent, formatRate } from '../utils/numberHelper';
 import type { en } from './en';
 
@@ -123,10 +124,10 @@ export const it: typeof en = {
   name: 'Nome',
   value: 'Valore',
   addBeaver: '+ Castoro',
-  addBerries: '+1000 bacche',
-  addWood: '+10 legno',
+  addBerries: `+${DEBUG_BERRIES} bacche`,
+  addWood: `+${DEBUG_WOOD} legno`,
   normal: 'Velocità 1×',
-  fast: 'Velocità 100×',
+  fast: `Velocità ${DEBUG_SPEED}×`,
   ignoreHousing: '+ Castoro ignora il limite di posti nelle tane.',
   reset: 'Ripristino del salvataggio locale',
   resetTime: 'Azzera il tempo',

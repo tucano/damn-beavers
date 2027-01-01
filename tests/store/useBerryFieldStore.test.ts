@@ -5,6 +5,8 @@ import { useBerryStore } from '@/store/useBerryStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import {
+    FIRST_WINTER_YIELD,
+    SPRING_YIELD,
     BERRY_FIELD_BASE_COST,
     BERRY_FIELD_PRODUCTION_PER_TICK,
     TICKS_PER_DAY,
@@ -71,12 +73,11 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().increaseDays(1);
     });
 
-    // Winter modifier is 0.5
     // Daily production = PER_TICK * TICKS_PER_DAY
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 0.5);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * FIRST_WINTER_YIELD);
   });
 
-  it('should use Spring modifier (1.5x)', () => {
+  it('should use Spring modifier', () => {
     const { result } = renderHook(() => useBerryFieldStore());
 
     act(() => {
@@ -95,7 +96,7 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().increaseDays(1);
     });
 
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.5);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * SPRING_YIELD);
   });
 
   it('should use Summer modifier (1.0x)', () => {

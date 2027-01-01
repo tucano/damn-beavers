@@ -1,5 +1,5 @@
 import {
-  DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, SPRING_DAYS, STORE_CAPACITY,
+  DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SPRING_DAYS, STORE_CAPACITY,
   SURVEY_MUD, SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY, WINTER_DAYS, WORKSHOP_COST,
 } from '../src/config/game.ts';
 import { berryFieldCost, lodgeCost, sawmillCost } from '../src/utils/buildingCosts.ts';
@@ -11,13 +11,14 @@ export const openings = [
   { strategy: 'farm', fields: 28, stores: 0, mills: 0, workshopAfter: 1 },
   { strategy: 'housing', fields: 12, stores: 0, mills: 0, workshopAfter: 2 },
   { strategy: 'storage', fields: 20, stores: 2, mills: 0, workshopAfter: 1 },
-  { strategy: 'research', fields: 20, stores: 0, mills: 3, workshopAfter: 1 },
+  { strategy: 'research', fields: 20, stores: 0, mills: SAWMILL_LEVELS, workshopAfter: 1 },
   { strategy: 'balanced', fields: 20, stores: 1, mills: 1, workshopAfter: 1 },
 ];
 
 export function progression(seed: number, limited: boolean, plan: typeof openings[number]) {
   const run = createRun(seed, limited);
   const c = run.state;
+  const targetMills = Math.min(plan.mills, SAWMILL_LEVELS);
   const dates = { firstLodge: 0, worker: 0, workshop: 0, secondLodge: 0, survey: 0, firstMill: 0, fourthLodge: 0 };
   let idleDays = 0;
   let lastPurchase = 0;
@@ -47,7 +48,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       return true;
     }
     const mill = sawmillCost(c.sawmill);
-    if (c.sawmill < plan.mills && c.lodges >= mill.lodges) {
+    if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
       if (c.survey === null) {
         if (!fund(SURVEY_WOOD) || c.mud < SURVEY_MUD) return false;
         c.wood -= SURVEY_WOOD;
@@ -84,7 +85,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     } else if (!dates.fourthLodge) idleDays++;
     const mill = sawmillCost(c.sawmill);
     let task = 'woodGnawer';
-    if (c.sawmill < plan.mills && c.lodges >= mill.lodges) {
+    if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
       if (c.survey === null && c.mud < SURVEY_MUD) task = 'mudDigger';
       else if (c.survey !== null && c.survey < SURVEY_WORK) task = 'surveyor';
       else if (c.survey === SURVEY_WORK && c.science < mill.science) task = 'researcher';
@@ -100,6 +101,8 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     winterStock: c.berries,
   };
 }
+
+export const survivalYears = 5;
 
 export const preparations = [
   { strategy: 'unprepared', banks: 0, irrigators: 0, stores: 0, deposit: false, convert: 1 },
@@ -131,7 +134,7 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   let before = 0;
   let original: typeof c.beavers = [];
   let survivors: typeof c.beavers = [];
-  for (let day = WINTER_DAYS; day < WINTER_DAYS + 5 * DAYS_IN_YEAR; day++) {
+  for (let day = WINTER_DAYS; day < WINTER_DAYS + survivalYears * DAYS_IN_YEAR; day++) {
     if (day % DAYS_IN_YEAR === 0) {
       if (plan.deposit) {
         const amount = Math.min(STORE_CAPACITY - c.stored, c.berries);
