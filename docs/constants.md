@@ -1,0 +1,111 @@
+<!-- Generated from constants.md.in by npm run docs:build. Edit the template. -->
+
+# Game constants
+
+[Balance and simulations](balance.md) · [Source](../src/config/game.ts)
+
+## Clock
+
+| Constant | Value |
+| --- | ---: |
+| `TICKS_PER_DAY` | 10 |
+
+## Food and health
+
+| Constant | Value |
+| --- | ---: |
+| `BERRY_CONSUMPTION_PER_TICK` | 0.85 |
+| `MAX_BEAVER_HEALTH` | 100 |
+| `STARVATION_DAMAGE_PER_TICK` | 0.5 |
+| `HEALTH_RECOVERY_PER_TICK` | 0.05 |
+| `FIRST_WINTER_YIELD` | 0.5 |
+| `WINTER_YIELD` | 0.25 |
+| `SPRING_YIELD` | 1.5 |
+
+## Seasons
+
+| Constant | Value |
+| --- | ---: |
+| `WINTER_DAYS` | 100 |
+| `SPRING_DAYS` | 100 |
+| `SUMMER_DAYS` | 100 |
+| `AUTUMN_DAYS` | 100 |
+| `DAYS_IN_YEAR` | 400 |
+
+## Offline progress and tick duration
+
+| Constant | Value |
+| --- | ---: |
+| `OFFLINE_MIN_DAYS` | 10 |
+| `OFFLINE_MAX_DAYS` | 400 |
+| `GAME_TICK_TIME` | 100 |
+
+## Berries and wood
+
+| Constant | Value |
+| --- | ---: |
+| `BERRIES_PER_WOOD` | 100 |
+| `WOOD_RESERVE_DAYS` | 10 |
+| `BERRY_FIELD_BASE_COST` | 10 |
+| `BERRY_FIELD_PRICE_RATIO` | 1.18 |
+| `BERRY_FIELD_PRODUCTION_PER_TICK` | 0.63 |
+
+## Housing and workers
+
+| Constant | Value |
+| --- | ---: |
+| `LODGE_BASE_COST_WOOD` | 50 |
+| `LODGE_PRICE_RATIO` | 1.75 |
+| `LODGE_CAPACITY` | 2 |
+| `BEAVER_ARRIVAL_RATE` | 0.01 |
+| `BEAVER_GROWTH_RATIO` | 0.75 |
+| `WOOD_GNAWER_PRODUCTION_PER_TICK` | 0.018 |
+
+## Mud and upgrades
+
+| Constant | Value |
+| --- | ---: |
+| `MUD_PER_TICK` | 0.125 |
+| `FIELD_PROTECTION_BASE_DAYS` | 6 |
+| `FIELD_PROTECTION_PRICE_RATIO` | 1.15 |
+| `SAWMILL_LEVELS` | 3 |
+| `SAWMILL_MULTIPLIER` | 1.5 |
+| `SAWMILL_BASE_WOOD` | 25 |
+| `SAWMILL_BASE_SCIENCE` | 10 |
+| `SAWMILL_PRICE_RATIO` | 2 |
+| `SAWMILL_MIN_LODGES` | 2 |
+| `WORKSHOP_COST` | 25 |
+| `WORKSHOP_MULTIPLIER` | 2 |
+
+## Survey
+
+| Constant | Value |
+| --- | ---: |
+| `SURVEY_WOOD` | 15 |
+| `SURVEY_MUD` | 5 |
+| `SURVEY_WORK` | 100 |
+
+## Research and food storage
+
+| Constant | Value |
+| --- | ---: |
+| `SCIENCE_PER_TICK` | 0.125 |
+| `RESEARCH_COST` | 10 |
+| `IRRIGATOR_FIELDS` | 3 |
+| `IRRIGATION_PER_FIELD` | 0.315 |
+| `STORE_WOOD` | 20 |
+| `STORE_CAPACITY` | 2,000 |
+
+## Storage buildings
+
+| Constant | Value |
+| --- | ---: |
+| `BERRY_CAPACITY` | 1,000 |
+| `WOOD_CAPACITY` | 100 |
+| `MUD_CAPACITY` | 25 |
+| `SCIENCE_CAPACITY` | 50 |
+| `BERRY_STORE_WOOD` | 10 |
+| `WOOD_PILE_WOOD` | 15 |
+| `MUD_PIT_WOOD` | 10 |
+| `LIBRARY_WOOD` | 25 |
+| `STORAGE_PRICE_RATIO` | 1.5 |

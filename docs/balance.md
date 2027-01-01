@@ -1,10 +1,12 @@
+<!-- Generated from balance.md.in by npm run docs:build. Edit the template. -->
+
 # Balance and simulations
 
-[Player guide](../README.md) · [Rates and costs](../src/config/game.ts) · [Test setup](development.md#checks)
+[Player guide](../README.md) · [Rates and costs](constants.md) · [Test setup](development.md#checks)
 
 ## Opening strategies
 
-Run `npm run test:e2e -- e2e/economy`. The [Chrome tests](../e2e/economy/progression.spec.ts) buy up to one field daily, convert in batches and assign workers 6 and 12 days after each lodge. One day takes one second. The [Kittens Game](https://kittensgame.com/web/) estimates assume spring, one starting field and no bonuses or input delay.
+Run `npm run test:e2e -- e2e/economy`. The [Chrome tests](../e2e/economy/progression.spec.ts) buy up to one field daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is 1 s per day. The [Kittens Game](https://kittensgame.com/web/) estimates assume spring, one starting field and no bonuses or input delay.
 
 | Fields | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -12,11 +14,11 @@ Run `npm run test:e2e -- e2e/economy`. The [Chrome tests](../e2e/economy/progres
 | 12 | 100 | 120 | 141 | 187 | 192 |
 | 20 | 114 | 109 | 122 | 152 | 158 |
 
-The Workshop speeds up the second lodge only in the six-field opening. New colonies can build at most six lodges. With 11 Wood Piles, capacity stops at 1,200 wood. The next pile costs 1,298 and the seventh lodge costs 1,436.
+The Workshop speeds up the second lodge only in the six-field opening. With 11 Wood Piles, capacity is 1,200 wood. Compare that with the next pile (1,298 wood) and the seventh lodge (1,436 wood) to check whether expansion is possible.
 
 ## Winter risk
 
-In the [second-winter tests](../e2e/economy/second-winter.spec.ts), eight healthy residents eat 68 berries daily. Twenty ordinary fields yield 31.5, leaving a 3,650-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
+In the [second-winter tests](../e2e/economy/second-winter.spec.ts), eight healthy residents eat 68 berries daily. Twenty ordinary fields yield 31.5 per day, leaving a 3,650-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
 
 | Strategy | Edible stock after spending | Outcome |
 | --- | ---: | --- |

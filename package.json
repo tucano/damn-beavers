@@ -23,7 +23,10 @@
     "test:e2e:smoke": "playwright test --grep @smoke",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "docs:build": "node scripts/docs.ts",
+    "docs:check": "node scripts/docs.ts --check",
+    "prebuild": "npm run docs:build"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",

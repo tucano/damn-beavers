@@ -5,13 +5,14 @@
 The user chose [Kittens Game](https://kittensgame.com/web/) as the design reference for Damn Beavers. Use it when discussing incremental progression, resource management and the pace of unlocks. Keep the beaver colony's own mechanics and theme. Treat specific mechanics from the reference as ideas until agreed.
 
 Read [README.md](README.md) for playable features and [ROADMAP.md](ROADMAP.md) for proposed work. Keep both in English and distinguish implemented features from plans.
+Edit generated guides in their adjacent `.md.in` templates and run `npm run docs:build`. Commit both templates and rendered Markdown.
 
 ## Working in this repository
 
 - Check `git status -sb` before editing. Preserve existing local changes, including dependency updates.
 - The development URL is <http://localhost:5173/damn-beavers/>. Check for an existing server before running `npm run dev`. Use a separate browser profile for gameplay tests because saves persist in local storage.
 - Pushes to `main` trigger deployment. The `gh-pages` branch contains generated output.
-- Keep shared balance values in `src/config/game.ts`. Check units carefully. One day is ten ticks. Update tests beside the stores or components affected by a change.
+- Keep shared balance values in `src/config/game.ts`. Check units carefully. Use `TICKS_PER_DAY` for day conversions. Update tests beside the stores or components affected by a change.
 - When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. Keep the equivalence checks in `src/store/simulation.test.ts` passing.
 - For code changes, run `npm test -- --run`, `npm run lint` and `npm run build`. For gameplay changes, also exercise the affected interactions in the browser.
 - Run simulation commands (`npm run simulate*`) and end-to-end test suites only when the user explicitly requests them.

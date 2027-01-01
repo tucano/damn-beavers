@@ -1,8 +1,16 @@
+<!-- Generated from development.md.in by npm run docs:build. Edit the template. -->
+
 # Development
 
 [Run locally](../README.md#run-locally) · [Balance and simulations](balance.md) · [All npm scripts](../package.json)
 
 Use a separate browser profile. Tabs on the same origin share a save. The development **Debug Panel** changes that save, including while paused. Use it to add resources or residents and switch to 100× speed. **Reset Time** keeps the colony. **Reset All** erases it.
+
+## Documentation
+
+Edit the `.md.in` file beside each generated guide. Use double braces around a [game constant](constants.md), such as `BERRY_FIELD_BASE_COST` for the first field price (see [the README template](../README.md.in)). [The generator](../scripts/docs.ts) also calculates calendar boundaries, real-time durations and food requirements. Keep recorded test and simulation results fixed until the experiments are repeated.
+
+Run `npm run docs:build` to refresh the Markdown and commit it alongside the templates. The npm `prebuild` hook also refreshes it before `npm run build`. CI runs `npm run docs:check` before building to catch stale files without rewriting them.
 
 ## Checks
 
@@ -23,7 +31,7 @@ For gameplay changes, install Chrome and run `npm run test:e2e`. Leave port 4173
 | `npm run test:e2e -- --project=development` | Check the Debug Panel and shared behavior |
 | `npm run test:e2e:report` | Inspect failures, traces and screenshots |
 
-Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../src/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is ten ticks.
+Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../src/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is 10 ticks.
 
 ## Playtests
 
