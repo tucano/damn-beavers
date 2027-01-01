@@ -30,6 +30,17 @@ Stories reset the game stores on navigation and keep game storage disabled. Use
 the toolbar to switch between English and Italian. The Home catalog includes a
 mobile viewport and an offline return you can interact with.
 
+### Colony visuals
+
+Run `npm run sprites` to open the full scene in Storybook. If Storybook is already
+running, select [Colony Visuals](http://localhost:6006/?path=/story/colony-visuals--full-scene)
+in the existing server.
+
+Use the **Beaver Sprites**, **Seasonal Backdrops** and **River Effects** stories to
+inspect a single layer. In **Controls**, choose a season, set the beaver population
+from 0 to 60, pause or resume animation and toggle each layer. The previews use
+the game's assets and renderers with a fixed game date and no colony save.
+
 ## Checks before a commit
 
 ```bash

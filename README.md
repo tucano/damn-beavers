@@ -73,6 +73,7 @@ Use Node.js 24 and npm. From a fresh checkout, run `npm ci` and `npm run dev`. O
 | --- | --- |
 | Make a change or use the Debug Panel | [Development](docs/development.md) |
 | Browse the UI component catalog | [Storybook](docs/development.md#storybook) |
+| Preview sprites, seasonal backdrops and river animation | [Colony visuals](docs/development.md#colony-visuals) |
 | Run Chrome checks or observe a new player | [Browser tests](docs/browser-tests.md) · [Player journeys](docs/journeys/README.md) |
 | Understand prices and unlocks | [Balance and Chrome results](docs/balance.md) |
 | Compare storage limits offline | [Simulation commands and results](docs/simulations.md) |
