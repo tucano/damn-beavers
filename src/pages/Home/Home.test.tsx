@@ -15,6 +15,7 @@ import { useBerryStore } from '@/store/useBerryStore';
 
 // PixiJS rendering is exercised in Chrome, where a canvas context is available.
 vi.mock('@/features/colony/components/ColonyView/BeaverSprites', () => ({ BeaverSprites: () => null }));
+vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
 
 beforeEach(() => {
   useProgressionStore.getState().reset();

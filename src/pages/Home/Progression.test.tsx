@@ -1,6 +1,6 @@
 import { useProgressionStore } from '@/store/useProgressionStore';
 import { usePanelPreferences } from '@/store/panelPreferences';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useBerryFieldStore } from '@/store/useBerryFieldStore';
@@ -11,6 +11,8 @@ import { useProjectStore } from '@/store/useProjectStore';
 import { useTimeStore } from '@/store/useTimeStore';
 import { useWoodStore } from '@/store/useWoodStore';
 import Home from './Home';
+
+vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
 
 beforeEach(() => {
   useProgressionStore.getState().reset();

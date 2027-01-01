@@ -11,8 +11,10 @@ test.beforeEach(async ({ page }) => {
   }, saveKey);
 });
 
-test('switches the riverbank illustration at every season boundary', async ({ game, page }) => {
+test('switches the riverbank illustration and animates the water in every season', async ({ game, page }) => {
   const image = page.getByRole('img', { name: /the colony site/i });
+  const river = page.locator('main figure > canvas');
+  const frame = () => river.evaluate((element: HTMLCanvasElement) => element.toDataURL());
   const seasons = [
     [0, 'Winter'],
     [WINTER_DAYS, 'Spring'],
@@ -22,10 +24,25 @@ test('switches the riverbank illustration at every season boundary', async ({ ga
   ] as const;
 
   for (const [days, season] of seasons) {
-    if (days) await game.advanceDays(days);
+    if (days) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await game.advanceDays(days);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
     await expect(image).toHaveAttribute('alt', new RegExp(`^${season}\\.`));
     await expect(image).toHaveAttribute('src', new RegExp(`riverbank-${season.toLowerCase()}[-.]`));
     await image.evaluate((element: HTMLImageElement) => element.decode());
+    expect(await river.evaluate((element: HTMLCanvasElement) => {
+      const context = element.getContext('2d')!;
+      const sky = context.getImageData(500, 60, 100, 50).data;
+      const bank = context.getImageData(165, 165, 160, 80).data;
+      const water = context.getImageData(480, 285, 100, 30).data;
+      return sky.every(value => value === 0) && bank.every(value => value === 0)
+        && water.some((value, index) => index % 4 === 3 && value > 0);
+    })).toBe(true);
+    const before = await frame();
+    await page.clock.runFor(250);
+    expect(await frame()).not.toBe(before);
   }
 });
 

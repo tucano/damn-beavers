@@ -2,6 +2,10 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.4.2 — animated river
+
+Animate underwater caustics, surface current and reflections within the river in every season. Seasons vary the water's current speed and the color and brightness of the reflections. Pausing the game or enabling reduced motion freezes the water effects.
+
 ## 0.4.1 — animated beavers and seasonal landscapes
 
 Show one moving beaver sprite on the banks per resident. The panorama follows the game calendar through winter, spring, summer and autumn. Pausing the game or enabling reduced motion keeps the beavers still.
