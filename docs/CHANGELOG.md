@@ -2,9 +2,13 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.4.5 — unified Storybook command
+
+Run `npm run storybook` to open the full colony scene and access the isolated visual previews and UI component catalog from the sidebar.
+
 ## 0.4.4 — colony visuals preview
 
-Use `npm run sprites` to preview the full colony scene or inspect animated beavers, seasonal backdrops and river effects individually in Storybook. Switch seasons, vary the beaver population, toggle layers and pause motion from Controls.
+Preview the full colony scene or inspect animated beavers, seasonal backdrops and river effects individually in Storybook. Switch seasons, vary the beaver population, toggle layers and pause motion from Controls.
 
 ## 0.4.3 — drifting foam and riverbed caustics
 

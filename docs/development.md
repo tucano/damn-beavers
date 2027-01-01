@@ -18,8 +18,10 @@ The Debug Panel is available in development builds, in a full-width row directly
 
 ## Storybook
 
-Run `npm run storybook` and open [Storybook on port 6006](http://localhost:6006/). Run
-`npm run build-storybook` to build the static catalog into `storybook-static/`.
+Run `npm run storybook` to open [Colony Visuals / Full Scene](http://localhost:6006/?path=/story/colony-visuals--full-scene)
+on port 6006. Use the sidebar to browse the full UI component catalog.
+
+Run `npm run build-storybook` to build the static catalog into `storybook-static/`.
 GitHub Actions attaches that directory as the `storybook` artifact. Serve the
 extracted directory over HTTP to browse it.
 
@@ -32,11 +34,7 @@ mobile viewport and an offline return you can interact with.
 
 ### Colony visuals
 
-Run `npm run sprites` to open the full scene in Storybook. If Storybook is already
-running, select [Colony Visuals](http://localhost:6006/?path=/story/colony-visuals--full-scene)
-in the existing server.
-
-Use the **Beaver Sprites**, **Seasonal Backdrops** and **River Effects** stories to
+Under **Colony Visuals**, use **Beaver Sprites**, **Seasonal Backdrops** and **River Effects** to
 inspect a single layer. In **Controls**, choose a season, set the beaver population
 from 0 to 60, pause or resume animation and toggle each layer. The previews use
 the game's assets and renderers with a fixed game date and no colony save.
