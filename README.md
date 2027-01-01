@@ -4,6 +4,8 @@
 
 Damn Beavers is an incremental colony game inspired by [Kittens Game](https://kittensgame.com/web/). Grow enough food to survive winter, build lodges and put your beavers to work.
 
+The dashboard opens with a panoramic view of the colony's riverbank and surrounding hills.
+
 [Play on GitHub Pages](https://tucano.github.io/damn-beavers/) · [Development roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
 Choose **English** or **Italiano** in the footer. The game starts in Italian for Italian browsers and in English otherwise. Your choice is saved locally and applies immediately.

@@ -206,23 +206,26 @@ describe('Home Component', () => {
         expect(screen.getByTestId('berry-count-header')).toHaveTextContent('2');
     });
 
-    it('renders DebugPanel in its own row directly below AppBar in development mode', () => {
+    it('renders the colony view above the Debug Panel in development mode', () => {
         useLodgeStore.setState({ lodges: 1 });
         useBeaverStore.getState().addBeavers(1);
         // In Vitest, import.meta.env.DEV is true by default
         render(<Home />);
+        const landscape = screen.getByRole('img', { name: /the colony site/i }).closest('figure');
         const controls = screen.getByRole('heading', { name: 'Debug Panel' }).closest('section');
         const main = screen.getByRole('main');
-        expect(main.firstElementChild).toBe(controls);
+        expect(main.firstElementChild).toBe(landscape);
+        expect(landscape?.nextElementSibling).toBe(controls);
         expect(main.previousElementSibling).toBe(screen.getByRole('banner'));
         expect(controls?.nextElementSibling).toContainElement(
             screen.getByRole('heading', { name: 'Your Beavers' }),
         );
     });
 
-    it('does not render DebugPanel when not in development mode', () => {
+    it('renders the colony view when the Debug Panel is unavailable', () => {
         vi.stubEnv('DEV', false);
         render(<Home />);
+        expect(screen.getByRole('img', { name: /the colony site/i })).toBeVisible();
         expect(screen.queryByText(/Debug Panel/i)).not.toBeInTheDocument();
         expect(screen.queryByRole('region', { name: 'Statistics' })).not.toBeInTheDocument();
         vi.unstubAllEnvs();

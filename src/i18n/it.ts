@@ -66,6 +66,7 @@ export const it: typeof en = {
   years: 'anni',
   and: 'e',
   colony: 'I tuoi castori',
+  colonyLandscape: 'Il luogo della colonia, un fiume sinuoso tra rive erbose e colline boscose',
   emptyColony: 'Nella colonia non ci sono ancora castori.',
   unemployed: 'Senza lavoro',
   health: 'Salute',
