@@ -9,31 +9,24 @@ import {
 import { saveStorage } from '@/saves/saveStorage';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
-import type { BerryFieldCounts } from '@/types/berryField';
+import type { ProjectProgress } from '@/types/project';
 
-const initial = {
-  workshop: false, sawmill: 0, protectedFields: 0, survey: null as number | null,
+const initial: ProjectProgress = {
+  workshop: false, sawmill: 0, protectedFields: 0, survey: null,
   science: 0, irrigation: false, storage: false, stored: 0,
 };
 
-interface Projects extends Pick<BerryFieldCounts, 'protectedFields'> {
-  science: number;
-  irrigation: boolean;
-  storage: boolean;
-  stored: number;
+interface ProjectState extends ProjectProgress {
   research: (branch: 'irrigation' | 'storage') => void;
   transfer: (deposit: boolean) => void;
-  sawmill: number;
   upgradeSawmill: () => void;
-  workshop: boolean;
-  survey: number | null;
   startSurvey: () => void;
   protectField: () => void;
   buildWorkshop: () => void;
   reset: () => void;
 }
 
-export const useProjectStore = create<Projects>()(persist(
+export const useProjectStore = create<ProjectState>()(persist(
   (set, get) => ({
     ...initial,
     research: branch => {
@@ -90,6 +83,6 @@ export const useProjectStore = create<Projects>()(persist(
     },
     reset: () => set(initial),
   }),
-  { name: 'project-storage', storage: saveStorage<Projects>() },
+  { name: 'project-storage', storage: saveStorage<ProjectProgress>() },
 ));
 

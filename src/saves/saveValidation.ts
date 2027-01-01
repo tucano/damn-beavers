@@ -4,6 +4,7 @@ import { isJob } from '@/types/beaver';
 import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
+import type { ProjectProgress } from '@/types/project';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -69,9 +70,10 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       return { version, state: { beavers } };
     }
     case 'project-storage': {
-      const validSurvey = isCount(state.survey) && state.survey <= SURVEY_WORK && state.workshop === true;
+      const { survey } = state;
+      const validSurvey = isCount(survey) && survey <= SURVEY_WORK && state.workshop === true;
       const research = { sawmill: 0, science: 0, stored: 0, storage: false, irrigation: false };
-      if (validSurvey && state.survey === SURVEY_WORK) {
+      if (validSurvey && survey === SURVEY_WORK) {
         if (state.sawmill !== undefined) {
           if (isCount(state.sawmill) && state.sawmill <= SAWMILL_LEVELS) research.sawmill = state.sawmill;
           else reportDamage();
@@ -87,15 +89,16 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
           else research[key] = value;
         }
       }
-      if (state.survey != null && !validSurvey) reportDamage();
+      if (survey != null && !validSurvey) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();
       if (state.protectedFields !== undefined && !isCount(state.protectedFields)) reportDamage();
-      return { version, state: {
+      const progress: ProjectProgress = {
         ...research,
-        survey: validSurvey ? state.survey : null,
+        survey: validSurvey ? survey : null,
         workshop: state.workshop === true,
         protectedFields: state.workshop === true && isCount(state.protectedFields) ? state.protectedFields : 0,
-      } };
+      };
+      return { version, state: progress };
     }
     case 'log-storage': {
       const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, MAX_LOG_ENTRIES) : [];

@@ -2,21 +2,17 @@ import type { GameConfig } from '../config/game.ts';
 import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
 import type { BerryFieldCounts } from '../types/berryField.ts';
+import type { ProjectProgress } from '../types/project.ts';
 import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
 import { housingCapacity, woodPerTick } from './economy.ts';
 import { dayAtTick } from './gameTime.ts';
 
-export interface Colony extends BerryFieldCounts {
+export interface Colony extends BerryFieldCounts,
+  Pick<ProjectProgress, 'science' | 'stored' | 'workshop' | 'sawmill' | 'irrigation' | 'survey'> {
   berries: number;
   wood: number;
   mud: number;
-  science: number;
-  stored: number;
   lodges: number;
-  workshop: boolean;
-  sawmill: number;
-  irrigation: boolean;
-  survey: number | null;
   beavers: Beaver[];
 }
 

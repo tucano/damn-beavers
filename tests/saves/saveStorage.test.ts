@@ -48,6 +48,8 @@ it('limits restored logs to the same size as live logs', () => {
 });
 
 it('saves only the clock once for ten idle ticks', () => {
+  useTimeStore.setState({ offlineDays: 5 });
+  const savedAt = Date.now();
   const write = vi.spyOn(Storage.prototype, 'setItem');
   for (let i = 0; i < 10; i++) useTimeStore.getState().tick();
   expect(write).not.toHaveBeenCalled();
@@ -55,6 +57,10 @@ it('saves only the clock once for ten idle ticks', () => {
   expect(write).toHaveBeenCalledTimes(1);
   expect(write).toHaveBeenCalledWith(SAVE_KEY, expect.any(String));
   expect(Object.keys(snapshot())).toEqual(['time-storage']);
+  expect(JSON.parse(snapshot()['time-storage'])).toEqual({
+    version: 1,
+    state: { ticks: 10, days: Math.floor(10 / TICKS_PER_DAY), isPaused: false, timeMultiplier: 1, offlineDays: 0, savedAt },
+  });
 });
 
 it('flushes the latest balances and pause state on pagehide and restores without replay', async () => {

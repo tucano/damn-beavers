@@ -27,6 +27,11 @@ interface TimeState {
     reset: () => void;
 }
 
+interface SavedTime extends Pick<TimeState, 'ticks' | 'days' | 'isPaused' | 'timeMultiplier'> {
+    offlineDays: 0;
+    savedAt: number;
+}
+
 export const useTimeStore = create<TimeState>()(
     persist(
         (set, get) => {
@@ -65,12 +70,14 @@ export const useTimeStore = create<TimeState>()(
         },
         {
             name: 'time-storage',
-            storage: saveStorage<TimeState>(),
+            storage: saveStorage<SavedTime>(),
             version: 1,
-            partialize: state => ({ ...state, offlineDays: 0, savedAt: Date.now() }),
-            migrate: (saved) => saved as TimeState,
+            partialize: ({ ticks, days, isPaused, timeMultiplier }): SavedTime => ({
+                ticks, days, isPaused, timeMultiplier, offlineDays: 0, savedAt: Date.now(),
+            }),
+            migrate: (saved) => saved as SavedTime,
             merge: (saved, current) => {
-                const state = saved as (Partial<TimeState> & { savedAt?: number }) | undefined;
+                const state = saved as Partial<SavedTime> | undefined;
                 // Legacy saves recorded whole days without ticks.
                 const ticks = state?.ticks ?? (state?.days ?? 0) * TICKS_PER_DAY;
                 if (!Number.isSafeInteger(ticks) || ticks < 0) return current;
