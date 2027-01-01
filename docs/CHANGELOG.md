@@ -2,6 +2,10 @@
 
 For playable rules see the [player guide](../README.md). The [roadmap](../ROADMAP.md) covers proposed changes.
 
+## 0.4.3 — drifting foam and riverbed caustics
+
+Move the foam painted into all four seasonal panoramas along the river bends. Add a shifting network of underwater light across the riverbed, with brighter caustics in the shallows.
+
 ## 0.4.2 — animated river
 
 Animate underwater caustics, surface current and reflections within the river in every season. Seasons vary the water's current speed and the color and brightness of the reflections. Pausing the game or enabling reduced motion freezes the water effects.

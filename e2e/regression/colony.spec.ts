@@ -14,7 +14,15 @@ test.beforeEach(async ({ page }) => {
 test('switches the riverbank illustration and animates the water in every season', async ({ game, page }) => {
   const image = page.getByRole('img', { name: /the colony site/i });
   const river = page.locator('main figure > canvas');
-  const frame = () => river.evaluate((element: HTMLCanvasElement) => element.toDataURL());
+  const foamFrame = () => river.evaluate((element: HTMLCanvasElement) => {
+    const pixels = element.getContext('2d')!.getImageData(552, 233, 28, 17).data;
+    const colors = [];
+    for (let index = 0; index < pixels.length; index += 4) {
+      // The sampled backdrop is opaque at the bend. The other passes are translucent.
+      if (pixels[index + 3] > 245) colors.push(pixels[index], pixels[index + 1], pixels[index + 2]);
+    }
+    return colors;
+  });
   const seasons = [
     [0, 'Winter'],
     [WINTER_DAYS, 'Spring'],
@@ -40,9 +48,10 @@ test('switches the riverbank illustration and animates the water in every season
       return sky.every(value => value === 0) && bank.every(value => value === 0)
         && water.some((value, index) => index % 4 === 3 && value > 0);
     })).toBe(true);
-    const before = await frame();
+    await expect.poll(async () => (await foamFrame()).length).toBeGreaterThan(0);
+    const before = await foamFrame();
     await page.clock.runFor(250);
-    expect(await frame()).not.toBe(before);
+    expect(await foamFrame()).not.toEqual(before);
   }
 });
 

@@ -1,4 +1,5 @@
 import type { Season } from '@/utils/gameTimeHelper';
+import type { FoamPainter } from './riverFoam';
 
 export const riverWidth = 1080;
 export const riverHeight = 360;
@@ -19,10 +20,11 @@ const channel = [
 ] as const;
 
 function riverX(y: number, across: number) {
-  const section = channel.findIndex(([depth]) => depth >= y);
+  const depth = Math.max(channel[0][0], Math.min(y, channel[channel.length - 1][0]));
+  const section = channel.findIndex(([sectionY], index) => index > 0 && sectionY >= depth);
   const [nearY, nearLeft, nearRight] = channel[section];
   const [farY, farLeft, farRight] = channel[section - 1];
-  const distance = (y - farY) / (nearY - farY);
+  const distance = (depth - farY) / (nearY - farY);
   const left = farLeft + distance * (nearLeft - farLeft);
   const right = farRight + distance * (nearRight - farRight);
   return left + across * (right - left);
@@ -47,20 +49,38 @@ function waterMask() {
 }
 
 function paintCaustics(context: CanvasRenderingContext2D, time: number, clarity: number) {
-  for (let index = 0; index < 38; index++) {
-    const phase = time * 1.25 + index * 2.4;
-    const y = 182 + (index * 47 % 169) + Math.sin(phase) * 2;
-    const x = riverX(y, 0.1 + (index * 37 % 79) / 100) + Math.cos(phase) * 6;
-    const spread = 5 + (y - 182) * 0.085;
-    context.globalAlpha = (0.075 + Math.sin(phase) * 0.045) * clarity;
-    context.lineWidth = 0.65 + spread * 0.025;
-    context.beginPath();
-    context.moveTo(x - spread, y + 2);
-    context.quadraticCurveTo(x - spread * 0.48, y - 5, x, y - 1);
-    context.quadraticCurveTo(x + spread * 0.55, y + 3 + Math.sin(phase) * 2, x + spread, y - 3);
-    context.moveTo(x, y - 1);
-    context.quadraticCurveTo(x + spread * 0.22, y + 3, x - spread * 0.32, y + 6);
-    context.stroke();
+  const rows = 10;
+  const columns = 15;
+  const mesh = Array.from({ length: rows }, (_, row) => {
+    const depth = row / (rows - 1);
+    return Array.from({ length: columns }, (_, column) => {
+      const phase = time * 1.65 + row * 1.8 + column * 2.7;
+      const across = (column + 0.5) / columns;
+      const sway = Math.sin(phase);
+      const y = 194 + depth ** 1.3 * 158 + (column % 2 - 0.5) * (2 + 5 * depth) + sway * 1.6;
+      const x = riverX(y, across) + Math.cos(phase * 0.68) * (1.8 + 4.5 * depth);
+      const shallows = 0.32 + Math.abs(2 * across - 1) * 0.55 + depth * 0.4;
+      const shimmer = 0.47 + (1 + sway) * 0.265;
+      return { x, y, depth, opacity: clarity * shallows * shimmer * (0.045 + depth * 0.2) };
+    });
+  });
+
+  // Stagger the links to form refracted cells whose edges brighten independently.
+  for (const [row, points] of mesh.entries()) {
+    for (const [column, point] of points.entries()) {
+      const across = points[column + 1];
+      const downstream = (row + column) % 2 === 0 ? mesh[row + 1]?.[column] : undefined;
+      context.globalAlpha = point.opacity;
+      context.lineWidth = 0.45 + point.depth * 0.9;
+      context.beginPath();
+      for (const next of [across, downstream]) {
+        if (!next) continue;
+        const bend = Math.sin(time * 1.4 + row + column) * (1 + 3 * point.depth);
+        context.moveTo(point.x, point.y);
+        context.quadraticCurveTo((point.x + next.x) / 2 + bend, (point.y + next.y) / 2 - bend, next.x, next.y);
+      }
+      context.stroke();
+    }
   }
 }
 
@@ -100,11 +120,12 @@ export function createRiverPainter(context: CanvasRenderingContext2D, season: Se
   const mask = waterMask();
   const water = waterBySeason[season];
 
-  return (seconds: number) => {
+  return (seconds: number, foam?: FoamPainter) => {
     context.clearRect(0, 0, riverWidth, riverHeight);
     context.save();
     context.clip(mask, 'evenodd');
     context.lineCap = 'round';
+    foam?.(context, seconds * water.speed, water.current);
 
     context.strokeStyle = water.caustic;
     paintCaustics(context, seconds, water.clarity);
