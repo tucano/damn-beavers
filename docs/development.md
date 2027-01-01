@@ -53,6 +53,10 @@ For new tests, use the [game fixture](../tests/e2e/fixtures/game.fixture.ts), pl
 
 Edit [Home](../src/pages/Home/Home.tsx) for layout, [Tailwind](../tailwind.config.js) for colors and [global styles](../src/styles/globals.css) for typography. Use Fraunces for headings and DM Sans for controls. Check narrow screens and keyboard access, including tooltips on disabled actions.
 
+[ColonyView](../src/features/colony/components/ColonyView/ColonyView.tsx) selects the seasonal illustration and gives each resident a PixiJS sprite. Keep all four illustrations at the same 3:1 framing so the sprites stay on the banks. [RiverEffects](../src/features/colony/components/ColonyView/RiverEffects.tsx) draws the foam and caustics on a separate canvas clipped to the river. Check both animations with the game paused and with reduced motion enabled.
+
+Keep the conversion warning tied to current residents and label the Lodge forecast for full housing. Show available mud and remaining digger-days when previewing bank protection.
+
 Regenerate the WebP logos from the repository root with `cwebp`.
 
 ```sh
