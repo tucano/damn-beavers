@@ -8,6 +8,7 @@ import {
     addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugField, resetCalendar, toggleDebugSpeed,
 } from '@/features/dev-tools/debugCommands';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
+import { SaveTransfer } from '@/features/saves/components/SaveTransfer';
 import { ResetColonyDialog } from '@/features/village/components/ResetColonyDialog';
 import { useMessages } from '@/i18n';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -111,6 +112,13 @@ export function DebugPanel() {
                         </button>
                     </div>
                     <p className="mt-1 text-xs text-muted">{t.resetHint}</p>
+                </fieldset>
+
+                <fieldset className="border-t border-line pt-1.5">
+                    <legend className={legend}>{t.gameSave}</legend>
+                    <div className={row}>
+                        <SaveTransfer actionClassName={`${button} ${neutral}`} />
+                    </div>
                 </fieldset>
 
                 <ResetColonyDialog dialogRef={dialog} />

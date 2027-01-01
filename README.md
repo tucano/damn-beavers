@@ -41,6 +41,8 @@ Check **Village Actions** before converting berries. Its warning covers current 
 
 The game saves locally. Use one tab at a time. **Pause** before leaving to freeze time. Otherwise, after 10 seconds away, you can skip elapsed time or advance up to 400 days. Beavers still need food during catch-up.
 
+Open the game menu and select **Export Save** to download a versioned JSON backup. To restore it, select **Import Save**, choose the file, and confirm **Replace Colony**. The imported game resumes from the saved time. The same controls are available in the Debug Panel.
+
 If saving fails, keep the tab open, restore storage access or free space, then select **Retry save**. For a damaged save, select **Download original records** before leaving.
 
 ## Run locally

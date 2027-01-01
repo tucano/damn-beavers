@@ -23,7 +23,9 @@ vi.mock('lucide-react', () => ({
 }));
 
 function openResetDialog() {
-    const dialog = screen.getByRole('dialog', { hidden: true });
+    const dialog = screen.getAllByRole('dialog', { hidden: true }).find(
+        element => within(element).queryByText('Erase Colony')
+    )!;
     // jsdom omits the native dialog methods.
     Object.assign(dialog, {
         showModal: () => dialog.setAttribute('open', ''),
@@ -54,6 +56,33 @@ describe('DebugPanel Component', () => {
         expect(screen.getByRole('button', { name: /\+ Beaver/i })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: `+${DEBUG_WOOD} Wood` })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Reset All/i })).toBeInTheDocument();
+    });
+
+    it('downloads the colony as JSON from the Debug Panel', () => {
+        vi.useFakeTimers();
+        const createObjectURL = vi.fn(() => 'blob:save');
+        const revokeObjectURL = vi.fn();
+        vi.stubGlobal('URL', class extends URL {
+            static createObjectURL = createObjectURL;
+            static revokeObjectURL = revokeObjectURL;
+        });
+        const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+            expect(this.download).toBe('damn-beavers-save.json');
+            expect(this.href).toBe('blob:save');
+        });
+        try {
+            render(<DebugPanel />);
+            const save = within(screen.getByRole('group', { name: 'Game Save' }));
+            expect(save.getByRole('button', { name: 'Import Save' })).toBeVisible();
+            fireEvent.click(save.getByRole('button', { name: 'Export Save' }));
+            expect(createObjectURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'application/json' }));
+            expect(click).toHaveBeenCalledOnce();
+            vi.runOnlyPendingTimers();
+            expect(revokeObjectURL).toHaveBeenCalledWith('blob:save');
+        } finally {
+            vi.unstubAllGlobals();
+            vi.useRealTimers();
+        }
     });
 
     it('adds beavers when "+ Beaver" button is clicked', () => {

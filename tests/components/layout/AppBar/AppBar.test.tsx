@@ -1,10 +1,11 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, beforeEach } from 'vitest';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { AppBar } from '@/components/layout/AppBar/AppBar';
+import { exportGameSave } from '@/saves/saveTransfer';
 
 beforeEach(() => {
     useMudStore.getState().reset();
@@ -86,4 +87,43 @@ it('resets the colony from the game menu only on confirmation', async () => {
     expect(screen.queryByRole('dialog', { name: 'Reset All' })).not.toBeInTheDocument();
     expect(useWoodStore.getState().wood).toBe(0);
     expect(useLodgeStore.getState().lodges).toBe(0);
+});
+
+it('imports a JSON file from the game menu only after confirmation', async () => {
+    const user = userEvent.setup();
+    useWoodStore.setState({ wood: 42 });
+    const json = exportGameSave();
+    useWoodStore.setState({ wood: 13 });
+    render(<AppBar />);
+    await user.click(screen.getByRole('button', { name: 'Game menu' }));
+    expect(screen.getByRole('button', { name: 'Export Save' })).toBeVisible();
+    const dialog = screen.getAllByRole('dialog', { hidden: true }).find(
+        element => within(element).queryByText('Import Save')
+    )!;
+    Object.assign(dialog, {
+        showModal: () => dialog.setAttribute('open', ''),
+        close: () => dialog.removeAttribute('open'),
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Import Save' }));
+    const input = within(dialog).getByLabelText<HTMLInputElement>('JSON save file');
+    const file = new File([json], 'backup.json', { type: 'application/json' });
+    Object.assign(file, { text: async () => json });
+    await user.upload(input, file);
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(useWoodStore.getState().wood).toBe(13);
+
+    await user.click(screen.getByRole('button', { name: 'Import Save' }));
+    const malformed = new File(['{'], 'bad.json', { type: 'application/json' });
+    Object.assign(malformed, { text: async () => '{' });
+    await user.upload(input, malformed);
+    // jsdom's native form validation does not see the simulated file selection.
+    fireEvent.submit(input.form!);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Choose a complete Damn Beavers save file.');
+    expect(useWoodStore.getState().wood).toBe(13);
+
+    await user.upload(input, file);
+    fireEvent.submit(input.form!);
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+    expect(screen.getByTestId('wood-count-header')).toHaveTextContent('42');
 });

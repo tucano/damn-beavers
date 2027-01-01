@@ -5,7 +5,7 @@ import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import { isRecord, readSave } from './saveValidation';
 
 export const SAVE_KEY = `${storagePrefix}:save`;
-type Snapshot = Record<string, string>;
+export type SaveRecords = Record<string, string>;
 type SaveError = 'read' | 'version' | 'quota' | 'denied' | 'write' | null;
 class UnsupportedSaveVersion extends Error {}
 
@@ -16,7 +16,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let closed = false;
 
 // Keep individual Zustand records intact, including malformed originals.
-function readSnapshot(): Snapshot {
+function readSnapshot(): SaveRecords {
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw === null) return {};
   const data: unknown = JSON.parse(raw);
@@ -25,7 +25,20 @@ function readSnapshot(): Snapshot {
   if (!isRecord(data.records) || Object.values(data.records).some(value => typeof value !== 'string')) {
     throw new Error('Invalid save records');
   }
-  return data.records as Snapshot;
+  return data.records as SaveRecords;
+}
+
+function writeSnapshot(records: SaveRecords) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records }));
+}
+
+export function replaceSaveSnapshot(records: SaveRecords) {
+  if (closed) throw new Error('Save session is closed');
+  if (!isStorybook) writeSnapshot(records);
+  clearTimeout(timer);
+  timer = undefined;
+  pending.clear();
+  useSaveError.setState(null);
 }
 
 export function flushSaves() {
@@ -41,7 +54,7 @@ export function flushSaves() {
       else snapshot[key] = JSON.stringify(value);
     }
     // A failed setItem leaves the entire previous snapshot in place.
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records: snapshot }));
+    writeSnapshot(snapshot);
     pending.clear();
     useSaveError.setState(null);
   } catch (error) {

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 import { LicenseDialog } from '@/components/common/LicenseDialog/LicenseDialog';
+import { SaveTransfer } from '@/features/saves/components/SaveTransfer';
 import { ResetColonyDialog } from '@/features/village/components/ResetColonyDialog';
 import { useMessages } from '@/i18n';
 
@@ -51,6 +52,7 @@ export function AppMenu() {
           <LanguageSelect />
         </div>
         <LicenseDialog className="block w-full rounded-md px-2 py-1.5 text-left underline decoration-line underline-offset-4 hover:bg-raised hover:text-gold" />
+        <SaveTransfer actionClassName="block w-full rounded-md px-2 py-1.5 text-left hover:bg-raised hover:text-gold" />
         <button type="button" aria-haspopup="dialog" onClick={openResetDialog}
           className="block w-full rounded-md px-2 py-1.5 text-left text-danger hover:bg-danger/10">
           {t.resetAll}
