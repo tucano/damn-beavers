@@ -4,6 +4,7 @@
 
 | Version | Changes |
 | --- | --- |
+| 0.4.6 | Consolidated the guides, generated documentation from game constants and added a CI check. Moved test suites under `tests/` and expanded browser coverage for player journeys and the colony view. |
 | 0.3.2 | Added storage limits and upgrades. Older saves keep excess stock until spent. |
 | 0.3.1 | Added English and Italian selection with a saved preference. |
 | 0.3.0 | Raised field and bank prices, reduced later winter yields and added conversion warnings, sawmills and storage simulations. |
