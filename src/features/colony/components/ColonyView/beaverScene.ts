@@ -1,15 +1,17 @@
-import { Application, Assets, Sprite, type Texture } from 'pixi.js';
+import { Application } from 'pixi.js';
 import { useBeaverStore } from '@/store/useBeaverStore';
 import { useTimeStore } from '@/store/useTimeStore';
-import beaverImage from './beaver.webp?no-inline';
+import { beaverWidth, createBeaverRig } from './beaverRig';
 
 // Match the panorama's 3:1 aspect ratio so the sprites stay on the banks.
 const width = 1080;
 const height = 360;
 const rowsPerBank = 3;
+const idleDuration = 2.1;
+const walkDuration = 1.55;
+const legDuration = idleDuration + walkDuration;
 
 export async function mountBeaverScene(element: HTMLDivElement, signal: AbortSignal) {
-  const texture = await Assets.load<Texture>(beaverImage);
   if (signal.aborted) return;
 
   const app = new Application();
@@ -22,42 +24,44 @@ export async function mountBeaverScene(element: HTMLDivElement, signal: AbortSig
   app.canvas.className = 'block size-full';
   element.append(app.canvas);
 
-  const sprites: Sprite[] = [];
+  const beavers: ReturnType<typeof createBeaverRig>[] = [];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let seconds = 0;
 
   function positionSprites() {
-    const columns = Math.max(3, Math.ceil(sprites.length / (2 * rowsPerBank)));
+    const columns = Math.max(3, Math.ceil(beavers.length / (2 * rowsPerBank)));
     const spacing = width * 0.19 / columns;
 
-    sprites.forEach((sprite, index) => {
+    beavers.forEach(({ root, idle, walk }, index) => {
       const bankSlot = Math.floor(index / 2);
       const row = bankSlot % rowsPerBank;
       const column = Math.floor(bankSlot / rowsPerBank);
       const offset = Math.ceil(column / 2) * (column % 2 === 0 ? 1 : -1);
       const bankCenter = index % 2 === 0 ? 0.235 : 0.835;
-      const phase = seconds * 1.7 + index * 2.4;
-      const stride = seconds * 13 + index * 1.8;
-      const direction = Math.cos(phase) >= 0 ? 1 : -1;
+      const time = seconds + index * 0.83;
+      const elapsed = time % legDuration;
+      const direction = Math.floor(time / legDuration) % 2 === 0 ? 1 : -1;
+      const progress = Math.max(0, (elapsed - idleDuration) / walkDuration);
+      const travel = -Math.cos(progress * Math.PI) * 0.23 * direction;
+      const scale = spacing * (0.66 + row * 0.08) / beaverWidth;
 
-      const scale = spacing * (0.66 + row * 0.08) / texture.width;
-      sprite.scale.set(scale * direction, scale);
-      sprite.position.set(
-        width * bankCenter + spacing * (offset + Math.sin(phase) * 0.18),
-        height * (0.57 + row * 0.083) - Math.abs(Math.sin(stride)) * sprite.height * 0.09,
+      root.scale.set(scale * direction, scale);
+      root.position.set(
+        width * bankCenter + spacing * (offset + travel),
+        height * (0.57 + row * 0.083),
       );
-      sprite.rotation = Math.sin(stride) * 0.04;
-      sprite.zIndex = row;
+      root.zIndex = row;
+      if (progress === 0) idle(time);
+      else walk(progress * 2, Math.min(1, progress * 12, (1 - progress) * 12));
     });
   }
 
   function syncPopulation(count: number) {
-    for (const sprite of sprites.splice(count)) sprite.destroy();
-    while (sprites.length < count) {
-      const sprite = new Sprite(texture);
-      sprite.anchor.set(0.5, 1);
-      sprites.push(sprite);
-      app.stage.addChild(sprite);
+    for (const { root } of beavers.splice(count)) root.destroy({ children: true });
+    while (beavers.length < count) {
+      const beaver = createBeaverRig();
+      beavers.push(beaver);
+      app.stage.addChild(beaver.root);
     }
     positionSprites();
     app.render();
