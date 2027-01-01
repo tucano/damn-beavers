@@ -34,6 +34,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Upload Storybook
+        uses: actions/upload-artifact@v4
+        with:
+          name: storybook
+          path: storybook-static/
+          if-no-files-found: error
+
       - name: Smoke test the production build in Chrome
         env:
           PLAYWRIGHT_PREBUILT: '1'

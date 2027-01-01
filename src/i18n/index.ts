@@ -12,6 +12,7 @@ function supported(value: string | null): value is Language {
 }
 
 function initialLanguage(): Language {
+  if (import.meta.env.VITE_STORYBOOK_PREVIEW) return 'en';
   try {
     const saved = localStorage.getItem(key);
     if (supported(saved)) return saved;
@@ -29,6 +30,7 @@ export function setLanguage(language: string) {
   if (!supported(language)) return;
   document.documentElement.lang = language;
   useMessages.setState(catalogs[language], true);
+  if (import.meta.env.VITE_STORYBOOK_PREVIEW) return;
   try {
     localStorage.setItem(key, language);
   } catch {

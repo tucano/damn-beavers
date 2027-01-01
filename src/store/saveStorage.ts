@@ -85,6 +85,9 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 });
 
 export function saveStorage<T>(): PersistStorage<T> {
+  if (import.meta.env.VITE_STORYBOOK_PREVIEW) {
+    return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  }
   return {
     getItem(key) {
       if (pending.has(key)) return pending.get(key) as StorageValue<T> | null;

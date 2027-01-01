@@ -16,12 +16,27 @@ The Debug Panel is available in development builds, in a full-width row directly
 | Reset Time | After confirmation, returns to Year 1, Winter, Day 1. Keeps the roster, ages, jobs, health, buildings, balances, speed and pause state. Sets existing birthdays to elapsed day zero and adds a log entry. |
 | Reset All | After confirmation, clears the colony and old log, creates the initial log entries and starts the clock at normal speed. |
 
+## Storybook
+
+Run `npm run storybook` and open [Storybook on port 6006](http://localhost:6006/). Run
+`npm run build-storybook` to build the static catalog into `storybook-static/`.
+GitHub Actions attaches that directory as the `storybook` artifact. Serve the
+extracted directory over HTTP to browse it.
+
+Add a `*.stories.tsx` file next to each new UI component. Use story args for props
+and `parameters.colony` for game state. The [shared scenarios](../src/storybook/scenarios.ts)
+cover a new colony, the first lodge, workshop, survey, research and the second winter.
+Stories reset the game stores on navigation and keep game storage disabled. Use
+the toolbar to switch between English and Italian. The Home catalog includes a
+mobile viewport and an offline return you can interact with.
+
 ## Checks before a commit
 
 ```bash
 npm test -- --run
 npm run lint
 npm run build
+npm run build-storybook
 ```
 
 Use `npm test` for watch mode. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](../src/store/simulation.test.ts).
