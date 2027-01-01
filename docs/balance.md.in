@@ -31,14 +31,30 @@ The protected colony started 11 days earlier to gather mud and gained 638 extra 
 
 The browser and simulations use the same [balance values](../src/config/game.ts) and [colony tick](../src/utils/colonyTick.ts). The research opening records its sawmill target as `max`, which resolves to the run configuration’s limit of {{ SAWMILL_LEVELS }} levels by default. [Experiment strategies](../simulations/experiments.ts) set field targets, spending decisions and the survival horizon. Browser debug speed and resource grants have no effect on a run. See the [development guide](development.md#game-configuration) for passing a custom configuration in code.
 
-After [setup](../README.md#run-locally), run `npm run simulate` for both experiments or select one.
+After [setup](../README.md#run-locally), use `npm run simulate` for both experiments or select one.
 
 ```sh
 npm run simulate:progression -- --runs 10000 --seed 42
-npm run simulate:survival -- --runs 10000 --seed 42
+npm run simulate:survival -- --scenario harshWinter --scenario mildWinter --runs 1000 --seed 42
+npm run simulate -- --scenario all --runs 1000 --seed 42
 ```
 
-Each run overwrites its CSV and JSON files in `simulation-results/`. Match [strategies](../simulations/experiments.ts) by seed. Each pair shares arrival rolls. **`current` means uncapped and `storage` means playable limits** since 0.3.2. Tables show uncapped → capped.
+Omit `--scenario` to run `baseline` with the playable defaults. Repeat `--scenario` to select variants. The command includes `baseline` in every comparison. `--scenario all` runs every variant.
+
+| Scenario | Override |
+| --- | --- |
+| `baseline` | Shared game settings |
+| `harshWinter` | Later winter yields 20% |
+| `mildWinter` | Later winter yields 35% |
+| `cheaperHousing` | Lodge price ratio 1.6 |
+| `expensiveStorage` | Storage price ratio 1.75 |
+| `longerWinter` | Winter lasts 125 game days |
+
+`--runs` is the number of seed pairs per experiment and scenario, divided among strategies. Within each strategy, both storage modes and every scenario use the same seed sequence. **`current` means uncapped and `storage` means playable limits** since 0.3.2.
+
+Open `simulation-results/report.html` in a browser to see the summaries and expand the paired comparisons. `simulation-results/comparison.csv` contains the same comparisons against baseline. Delta is the mean of the per-seed differences. Milestone days use only pairs that reached the milestone in both scenarios. The corresponding `Reached` metrics compare the fraction reaching the milestone across all pairs.
+
+Each scenario has a directory under `simulation-results/` containing `config.json`, raw CSV, summary CSV and experiment JSON. The experiment JSON records its exact configuration, seed, run count and Git commit when available. `config.json` reflects the latest invocation for that scenario. Each invocation replaces the combined HTML and comparison CSV and updates the experiment files it runs. The tables below record earlier baseline runs.
 
 ### First year
 

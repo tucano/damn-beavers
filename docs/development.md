@@ -31,7 +31,7 @@ const result = progression(42, true, openings[0], config);
 
 The season lengths determine `DAYS_IN_YEAR` and the one-year offline limit. `GAME_DAY_MS / TICKS_PER_DAY` gives the tick duration in milliseconds. `SURVEY_DAYS * TICKS_PER_DAY` gives the survey workload in ticks for one worker. Production, consumption and arrival rates still use their existing per-tick units, so changing `TICKS_PER_DAY` also changes their daily effects.
 
-The browser passes `DEFAULT_GAME_CONFIG` to the shared tick engine. In code, pass a custom configuration to `createRun`, `progression` or `survival` to use it for an individual run. Each run uses its configuration for ticks, costs, caps and experiment timing. The simulation commands use the default configuration.
+The browser passes `DEFAULT_GAME_CONFIG` to the shared tick engine. In code, pass a custom configuration to `createRun`, `progression` or `survival` to use it for an individual run. Each run uses its configuration for ticks, costs, caps and experiment timing. The simulation commands use the default configuration for baseline and apply named overrides from [scenarios.ts](../simulations/scenarios.ts). See [Balance and simulations](balance.md#simulations) for the CLI and report files.
 
 ## Documentation
 

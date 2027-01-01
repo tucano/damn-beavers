@@ -3,8 +3,6 @@ import { colonyTick, type Colony, type Events } from '../src/utils/colonyTick.ts
 import { foodReserve, surplusWood } from '../src/utils/economy.ts';
 
 import { capacity, storageCost, woodSpace, type Resource } from '../src/utils/storage.ts';
-export { storageRules } from '../src/utils/storage.ts';
-export { STORAGE_PRICE_RATIO as priceRatio } from '../src/config/game.ts';
 
 // A counter-based random draw keeps the same arrival roll on the same tick
 // even when one member of a pair has no vacancies.
