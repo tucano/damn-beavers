@@ -1,10 +1,11 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { GAME_TICK_TIME, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '../../../src/config/game';
-import { environmentFor } from '../../../src/config/runtime';
+import { environmentFor, SAVE_FORMAT_VERSION } from '../../../src/config/runtime';
 
 type Colony = {
   days?: number;
   wood?: number;
+  mud?: number;
   buildings?: Partial<Record<'berries' | 'wood' | 'mud' | 'science', number>>;
   foodStore?: boolean;
   berries?: number;
@@ -13,19 +14,24 @@ type Colony = {
   residents?: string[];
 };
 
-function snapshot({ wood = 0, buildings, days = 0, foodStore, berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
-  const record = (state: object) => JSON.stringify({ state, version: 0 });
-  return JSON.stringify({
-    'time-storage': JSON.stringify({ state: { ticks: days * TICKS_PER_DAY, isPaused: false }, version: 1 }),
-    ...(foodStore && { 'project-storage': record({ workshop: true, survey: SURVEY_WORK, storage: true }) }),
-    'wood-storage': record({ wood }),
-    ...(buildings && { 'capacity-storage': record({ buildings: { berries: 0, wood: 0, mud: 0, science: 0, ...buildings } }) }),
-    'berry-storage': record({ berries }),
-    'berry-field-storage': record({ berryFields: fields }),
-    'lodge-storage': record({ lodges }),
-    'beaver-storage': record({
+export function saveSnapshot(states: Record<string, object>) {
+  const records = Object.entries(states).map(([key, state]) => [key, JSON.stringify({ state, version: 0 })]);
+  return JSON.stringify({ version: SAVE_FORMAT_VERSION, records: Object.fromEntries(records) });
+}
+
+function snapshot({ wood = 0, mud = 0, buildings, days = 0, foodStore, berries = 0, fields = 0, lodges = 0, residents = [] }: Colony) {
+  return saveSnapshot({
+    'time-storage': { ticks: days * TICKS_PER_DAY, isPaused: false },
+    ...(foodStore && { 'project-storage': { workshop: true, survey: SURVEY_WORK, storage: true } }),
+    'wood-storage': { wood },
+    'mud-storage': { mud },
+    ...(buildings && { 'capacity-storage': { buildings: { berries: 0, wood: 0, mud: 0, science: 0, ...buildings } } }),
+    'berry-storage': { berries },
+    'berry-field-storage': { berryFields: fields },
+    'lodge-storage': { lodges },
+    'beaver-storage': {
       beavers: residents.map(name => ({ name, health: MAX_BEAVER_HEALTH, age: 0, birthday: 0 })),
-    }),
+    },
   });
 }
 
@@ -51,7 +57,7 @@ export type Game = ReturnType<typeof createGame>;
 export const test = base.extend<{ game: Game; saveKey: string; colony: Colony | undefined }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright requires destructured fixture arguments.
   saveKey: async ({}, provide, info) => {
-    await provide(`${environmentFor(info.project.name).storagePrefix}:save:v1`);
+    await provide(`${environmentFor(info.project.name).storagePrefix}:save`);
   },
   colony: [undefined, { option: true }],
   // Seed the context once so a reload always reads the game's own save.

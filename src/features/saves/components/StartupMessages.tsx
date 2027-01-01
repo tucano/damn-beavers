@@ -2,7 +2,7 @@ import { useMessages } from '@/i18n';
 import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 import { recoveredSaves } from '@/saves/saveStorage';
 
-export type StartupError = 'busy' | 'locks' | 'read' | 'openError'
+export type StartupError = 'busy' | 'locks' | 'read' | 'version' | 'openError'
 
 export function StartupMessage({ reason }: { reason: StartupError }) {
   const t = useMessages()

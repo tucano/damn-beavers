@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getCapacity, useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
+import { SAVE_FORMAT_VERSION } from '@/config/runtime';
 
 describe.each([
   { resource: 'berries', saveKey: 'berry-storage', store: useBerryStore },
@@ -36,11 +37,10 @@ describe.each([
     expect(store.getState()).toMatchObject({ [resource]: 10 });
   });
 
-  it.each(['legacy', 'snapshot'])('loads a %s record and preserves its save key and field', async format => {
+  it('loads the balance from the current save and preserves its record key and field', async () => {
     const limit = getCapacity(resource);
     const raw = JSON.stringify({ state: { [resource]: limit + 10.5, adjustBalance: null }, version: 0 });
-    if (format === 'legacy') localStorage.setItem(saveKey, raw);
-    else localStorage.setItem(SAVE_KEY, JSON.stringify({ [saveKey]: raw }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records: { [saveKey]: raw } }));
 
     await store.persist.rehydrate();
     expect(store.getState()).toMatchObject({ [resource]: limit + 10.5 });
@@ -50,6 +50,6 @@ describe.each([
     flushSaves();
 
     const snapshot = JSON.parse(localStorage.getItem(SAVE_KEY)!);
-    expect(JSON.parse(snapshot[saveKey])).toEqual({ state: { [resource]: limit + 9.5 }, version: 0 });
+    expect(JSON.parse(snapshot.records[saveKey])).toEqual({ state: { [resource]: limit + 9.5 }, version: 0 });
   });
 });

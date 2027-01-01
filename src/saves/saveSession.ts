@@ -1,6 +1,6 @@
 import { storagePrefix } from '@/config/environment';
 
-// Home imports stores that hydrate (and can migrate saves) at module load.
+// Home imports stores that hydrate at module load.
 // Do not even import it until this document owns the origin's save.
 export async function runSaveSession(
   locks: LockManager | undefined,

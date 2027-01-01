@@ -1,4 +1,4 @@
-import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS } from '@/config/runtime';
+import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS, SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/saves/saveStorage';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
@@ -23,27 +23,63 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  if (useSaveError.getState() === 'version') localStorage.removeItem(SAVE_KEY);
   useSaveError.setState(null);
   flushSaves();
   vi.useRealTimers();
 });
 
-it('copies the previous local colony on save and leaves the original intact', () => {
-  const previous = `${environments.production.storagePrefix}:save:v1`;
-  const original = JSON.stringify({ 'berry-storage': JSON.stringify({ state: { berries: 7 }, version: 0 }) });
+function seed(records: Record<string, string>) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records }));
+}
+
+it('starts fresh and preserves saves from before 0.5.0', () => {
+  const previous = `${environments.development.storagePrefix}:save:v1`;
+  const previousProduction = `${environments.production.storagePrefix}:save:v1`;
+  const record = JSON.stringify({ state: { berries: 7 }, version: 0 });
+  const original = JSON.stringify({ 'berry-storage': record });
   localStorage.setItem(previous, original);
+  localStorage.setItem(previousProduction, original);
+  localStorage.setItem('berry-storage', record);
   const storage = saveStorage<{ berries: number }>();
-  expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 7 } });
+  expect(storage.getItem('berry-storage')).toBeNull();
   storage.setItem('berry-storage', { state: { berries: 9 }, version: 0 });
   flushSaves();
   expect(localStorage.getItem(previous)).toBe(original);
+  expect(localStorage.getItem(previousProduction)).toBe(original);
+  expect(localStorage.getItem('berry-storage')).toBe(record);
   expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 9 } });
+});
+
+it.each([undefined, 0, SAVE_FORMAT_VERSION + 1, String(SAVE_FORMAT_VERSION)])(
+  'rejects save format version %s and protects the stored bytes',
+  async version => {
+    const original = JSON.stringify({
+      version, records: { 'berry-storage': JSON.stringify({ state: { berries: 888 } }) },
+    });
+    localStorage.setItem(SAVE_KEY, original);
+    await useBerryStore.persist.rehydrate();
+    expect(useSaveError.getState()).toBe('version');
+    expect(useBerryStore.getState().berries).toBe(0);
+    useBerryStore.getState().adjustBalance(1);
+    flushSaves();
+    expect(localStorage.getItem(SAVE_KEY)).toBe(original);
+  },
+);
+
+it('checks the stored format again before writing pending changes', () => {
+  const original = JSON.stringify({ version: SAVE_FORMAT_VERSION + 1, records: {} });
+  useBerryStore.getState().adjustBalance(1);
+  localStorage.setItem(SAVE_KEY, original);
+  flushSaves();
+  expect(useSaveError.getState()).toBe('version');
+  expect(localStorage.getItem(SAVE_KEY)).toBe(original);
 });
 
 it('limits restored logs to the same size as live logs', () => {
   const logs = Array.from({ length: MAX_LOG_ENTRIES + 1 }, (_, i) =>
     ({ id: String(i), message: 'Hello', timestamp: i, type: 'info' }));
-  localStorage.setItem('log-storage', JSON.stringify({ state: { logs }, version: 0 }));
+  seed({ 'log-storage': JSON.stringify({ state: { logs }, version: 0 }) });
   expect(saveStorage().getItem('log-storage')).toMatchObject({ state: { logs: logs.slice(0, MAX_LOG_ENTRIES) } });
 });
 
@@ -56,9 +92,10 @@ it('saves only the clock once for ten idle ticks', () => {
   vi.advanceTimersByTime(SAVE_DELAY_MS);
   expect(write).toHaveBeenCalledTimes(1);
   expect(write).toHaveBeenCalledWith(SAVE_KEY, expect.any(String));
+  expect(JSON.parse(localStorage.getItem(SAVE_KEY)!).version).toBe(SAVE_FORMAT_VERSION);
   expect(Object.keys(snapshot())).toEqual(['time-storage']);
   expect(JSON.parse(snapshot()['time-storage'])).toEqual({
-    version: 1,
+    version: 0,
     state: { ticks: 10, days: Math.floor(10 / TICKS_PER_DAY), isPaused: false, timeMultiplier: 1, offlineDays: 0, savedAt },
   });
 });
@@ -86,19 +123,13 @@ it('flushes the latest balances and pause state on pagehide and restores without
   expect(useBerryStore.getState().berries).toBe(balance);
 });
 
-it('migrates a days-only clock and preserves existing ages', async () => {
-  localStorage.setItem('time-storage', JSON.stringify({ version: 0, state: { days: 12, isPaused: true } }));
-  const beaver = { name: 'Fir', age: 7, birthday: 5, health: 90 };
-  localStorage.setItem('beaver-storage', JSON.stringify({ version: 0, state: { beavers: [beaver] } }));
-  await useBeaverStore.persist.rehydrate();
+it('does not convert days-only clock data into ticks', async () => {
+  seed({ 'time-storage': JSON.stringify({ version: 0, state: { days: 12, isPaused: true } }) });
   await useTimeStore.persist.rehydrate();
-  expect(useTimeStore.getState()).toMatchObject({ days: 12, ticks: 12 * TICKS_PER_DAY, isPaused: true });
-  expect(useBeaverStore.getState().beavers).toEqual([beaver]);
-  flushSaves();
-  expect(JSON.parse(snapshot()['time-storage'])).toMatchObject({ version: 1 });
+  expect(useTimeStore.getState()).toMatchObject({ days: 0, ticks: 0, isPaused: false });
 });
 
-it('round-trips legacy housing, field protection and worker records', async () => {
+it('round-trips housing, field protection and worker records', async () => {
   const beavers = ['woodGnawer', 'mudDigger', 'surveyor', 'researcher', 'irrigator']
     .map((job, index) => ({ name: `Beaver ${index}`, job, age: 3, birthday: 1, health: 90 }));
   const records = {
@@ -107,9 +138,9 @@ it('round-trips legacy housing, field protection and worker records', async () =
     'lodge-storage': { lodges: 3 },
     'project-storage': { workshop: true, protectedFields: 2 },
   };
-  const previous = Object.fromEntries(Object.entries(records)
+  const savedRecords = Object.fromEntries(Object.entries(records)
     .map(([key, state]) => [key, JSON.stringify({ state, version: 0 })]));
-  localStorage.setItem(`${environments.production.storagePrefix}:save:v1`, JSON.stringify(previous));
+  seed(savedRecords);
   await useBeaverStore.persist.rehydrate();
   await useBerryFieldStore.persist.rehydrate();
   await useLodgeStore.persist.rehydrate();
@@ -132,8 +163,10 @@ it('round-trips legacy housing, field protection and worker records', async () =
 });
 
 it('ignores malformed balances and invalid clock speeds on restore', async () => {
-  localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: null } }));
-  localStorage.setItem('time-storage', JSON.stringify({ state: { ticks: 25, days: 5, timeMultiplier: -1 } }));
+  seed({
+    'berry-storage': JSON.stringify({ state: { berries: null } }),
+    'time-storage': JSON.stringify({ state: { ticks: 25, days: 5, timeMultiplier: -1 } }),
+  });
   await useBerryStore.persist.rehydrate();
   await useTimeStore.persist.rehydrate();
   expect(useBerryStore.getState().berries).toBe(0);
@@ -142,8 +175,10 @@ it('ignores malformed balances and invalid clock speeds on restore', async () =>
 
 it.each(['{"state":{"beavers":null},"version":0}', '{"state":', 'null', '{"state":{"beavers":{}}}'])(
   'recovers from a damaged roster (%s) and keeps the original available', async raw => {
-    localStorage.setItem('beaver-storage', raw);
-    localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 1000 } }));
+    seed({
+      'beaver-storage': raw,
+      'berry-storage': JSON.stringify({ state: { berries: 1000 } }),
+    });
     await useBeaverStore.persist.rehydrate();
     await useBerryStore.persist.rehydrate();
     expect(useBeaverStore.persist.hasHydrated()).toBe(true);
@@ -163,7 +198,7 @@ it('keeps healthy entries, repairs invalid jobs and dates and protects store met
       { name: 'Fir', health: 75, age: -1, job: 'missing' }],
     assignJob: null, setBeavers: false,
   } });
-  localStorage.setItem('beaver-storage', raw);
+  seed({ 'beaver-storage': raw });
   await useBeaverStore.persist.rehydrate();
   expect(useBeaverStore.getState().beavers).toEqual([ash, { name: 'Fir', health: 75, age: 0, birthday: 0 }]);
   useBeaverStore.getState().assignJob('woodGnawer', 1);
@@ -174,11 +209,13 @@ it('keeps healthy entries, repairs invalid jobs and dates and protects store met
 
 it('rejects invalid counts and log entries without discarding valid messages', async () => {
   const log = { id: 'ok', message: 'Hello', timestamp: 100, type: 'info' };
-  localStorage.setItem('log-storage', JSON.stringify({ state: {
-    logs: [null, log, { ...log, message: {} }, { ...log, type: 'other' }], addLog: false,
-  } }));
-  localStorage.setItem('lodge-storage', JSON.stringify({ state: { lodges: -1 } }));
-  localStorage.setItem('berry-field-storage', JSON.stringify({ state: { berryFields: 1.5 } }));
+  seed({
+    'log-storage': JSON.stringify({ state: {
+      logs: [null, log, { ...log, message: {} }, { ...log, type: 'other' }], addLog: false,
+    } }),
+    'lodge-storage': JSON.stringify({ state: { lodges: -1 } }),
+    'berry-field-storage': JSON.stringify({ state: { berryFields: 1.5 } }),
+  });
   await useLogStore.persist.rehydrate();
   await useLodgeStore.persist.rehydrate();
   await useBerryFieldStore.persist.rehydrate();
@@ -190,7 +227,7 @@ it('rejects invalid counts and log entries without discarding valid messages', a
 });
 
 function snapshot(): Record<string, string> {
-  return JSON.parse(localStorage.getItem(SAVE_KEY)!);
+  return JSON.parse(localStorage.getItem(SAVE_KEY)!).records;
 }
 
 it.each([
@@ -223,7 +260,8 @@ it.each([
 });
 
 it('blocks all writes after a denied startup read, even when access returns', async () => {
-  localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 888 } }));
+  seed({ 'berry-storage': JSON.stringify({ state: { berries: 888 } }) });
+  const original = localStorage.getItem(SAVE_KEY);
   const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
     throw new DOMException('Blocked', 'SecurityError');
   });
@@ -233,29 +271,11 @@ it('blocks all writes after a denied startup read, even when access returns', as
   useTimeStore.getState().tick();
   useBerryStore.getState().adjustBalance(1);
   window.dispatchEvent(new Event('pagehide'));
-  expect(localStorage.getItem(SAVE_KEY)).toBeNull();
-  expect(JSON.parse(localStorage.getItem('berry-storage')!).state.berries).toBe(888);
+  expect(localStorage.getItem(SAVE_KEY)).toBe(original);
 });
 
-it('keeps untouched legacy records when migration runs out of space and retries', () => {
-  const roster = JSON.stringify({ state: { beavers: [] }, version: 0 });
-  localStorage.setItem('beaver-storage', roster);
-  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
-    throw new DOMException('Full', 'QuotaExceededError');
-  });
-  useTimeStore.getState().setPaused(true);
-  flushSaves();
-  expect(localStorage.getItem(SAVE_KEY)).toBeNull();
-  expect(localStorage.getItem('beaver-storage')).toBe(roster);
-  write.mockRestore();
-  window.dispatchEvent(new Event('pagehide'));
-  expect(snapshot()['beaver-storage']).toBe(roster);
-  expect(JSON.parse(snapshot()['time-storage']).state.isPaused).toBe(true);
-  expect(useSaveError.getState()).toBeNull();
-});
-
-it('retries failed deletions without exposing the previous legacy value', () => {
-  localStorage.setItem('wood-storage', JSON.stringify({ state: { wood: 12 } }));
+it('retries failed deletions without exposing the previous record', () => {
+  seed({ 'wood-storage': JSON.stringify({ state: { wood: 12 } }) });
   const storage = saveStorage();
   vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
     throw new DOMException('Denied', 'SecurityError');
@@ -268,21 +288,23 @@ it('retries failed deletions without exposing the previous legacy value', () => 
   expect(useSaveError.getState()).toBeNull();
 });
 
-it('keeps staging independent of current and legacy production saves', async () => {
+it('keeps staging independent of production saves', async () => {
   vi.stubEnv('MODE', 'staging');
   vi.resetModules();
   try {
-    const production = JSON.stringify({ 'berry-storage': JSON.stringify({ state: { berries: 99 } }) });
-    localStorage.setItem(SAVE_KEY, production);
-    localStorage.setItem('berry-storage', JSON.stringify({ state: { berries: 88 } }));
+    const productionKey = `${environments.production.storagePrefix}:save`;
+    const production = JSON.stringify({
+      version: SAVE_FORMAT_VERSION, records: { 'berry-storage': JSON.stringify({ state: { berries: 99 } }) },
+    });
+    localStorage.setItem(productionKey, production);
     const staging = await import('@/saves/saveStorage');
-    expect(staging.SAVE_KEY).toBe('damn-beavers-devel:save:v1');
+    expect(staging.SAVE_KEY).toBe('damn-beavers-devel:save');
     const storage = staging.saveStorage<{ berries: number }>();
     expect(storage.getItem('berry-storage')).toBeNull();
     storage.setItem('berry-storage', { state: { berries: 42 }, version: 0 });
     staging.flushSaves();
     expect(storage.getItem('berry-storage')).toMatchObject({ state: { berries: 42 } });
-    expect(localStorage.getItem(SAVE_KEY)).toBe(production);
+    expect(localStorage.getItem(productionKey)).toBe(production);
   } finally {
     vi.unstubAllEnvs();
     vi.resetModules();

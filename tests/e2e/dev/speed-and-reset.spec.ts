@@ -88,7 +88,7 @@ test('Reset Time keeps jobs, speed and pause through reload and rewinds birthday
   await expect(game.button(/^Unassign 1 Wood Gnawer$/)).toBeEnabled();
   const birthday = await page.evaluate(key => {
     const snapshot = JSON.parse(localStorage.getItem(key)!);
-    return JSON.parse(snapshot['beaver-storage']).state.beavers[0].birthday;
+    return JSON.parse(snapshot.records['beaver-storage']).state.beavers[0].birthday;
   }, saveKey);
   expect(birthday).toBe(0);
   await game.button(/^1x Speed$/).click();

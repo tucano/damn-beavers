@@ -99,6 +99,7 @@ export const en = {
   retry: 'Try again',
   download: 'Download original records',
   read: 'Cannot read the colony save. Allow site storage and try again. Your saved data has not been overwritten.',
+  version: 'This colony save uses an unsupported format. Open it with a compatible game version. Your saved data is intact.',
   busy: 'Another tab controls this colony. Close that tab, then try again to load its latest save.',
   locks: 'Safe saving requires Web Locks. Open the game over HTTPS or localhost in a supported browser.',
   openError: 'Could not open the colony safely. Please try again.',

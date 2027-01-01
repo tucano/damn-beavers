@@ -23,7 +23,7 @@ test('a second tab takes ownership after the closing tab flushes pending changes
   await owner.close({ runBeforeUnload: true });
   await other.waitForFunction(key => {
     const snapshot = JSON.parse(localStorage.getItem(key)!);
-    return JSON.parse(snapshot['berry-storage']).state.berries === 2;
+    return JSON.parse(snapshot.records['berry-storage']).state.berries === 2;
   }, saveKey);
   await retry.click();
   await other.getByTitle('Resume').waitFor();
@@ -43,7 +43,7 @@ test('recover a damaged roster and offer its original record for download', asyn
   const raw = '{"state":{"beavers":null},"version":0}';
   await page.evaluate(([key, value]) => {
     const snapshot = JSON.parse(localStorage.getItem(key)!);
-    snapshot['beaver-storage'] = value;
+    snapshot.records['beaver-storage'] = value;
     localStorage.setItem(key, JSON.stringify(snapshot));
   }, [saveKey, raw]);
   await page.reload();

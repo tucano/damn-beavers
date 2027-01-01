@@ -1,16 +1,16 @@
-import { test, expect } from '../fixtures/game.fixture';
+import { test, expect, saveSnapshot } from '../fixtures/game.fixture';
 
-test('Activity Log scrolls to older messages without expanding the page', async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('log-storage', JSON.stringify({
-      version: 0,
-      state: {
-        logs: Array.from({ length: 50 }, (_, index) => ({
-          id: String(index), message: 'Colony event ' + index, type: 'info', timestamp: Date.now() - index * 1000,
-        })),
-      },
-    }));
+test('Activity Log scrolls to older messages without expanding the page', async ({ page, saveKey }) => {
+  const value = saveSnapshot({
+    'log-storage': {
+      logs: Array.from({ length: 50 }, (_, index) => ({
+        id: String(index), message: 'Colony event ' + index, type: 'info', timestamp: Date.now() - index * 1000,
+      })),
+    },
   });
+  await page.addInitScript(({ key, value }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, { key: saveKey, value });
   await page.goto('./');
   const log = page.getByRole('region', { name: 'Activity messages' });
   await expect(log).toBeVisible();

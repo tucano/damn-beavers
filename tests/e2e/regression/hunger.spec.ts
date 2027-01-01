@@ -1,21 +1,21 @@
-import { test, expect } from '../fixtures/game.fixture';
+import { test, expect, saveSnapshot } from '../fixtures/game.fixture';
 import { GAME_TICK_TIME, TICKS_PER_DAY, WINTER_DAYS } from '../../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 } });
 
 test.beforeEach(async ({ page, saveKey }) => {
-  await page.addInitScript(({ key, ticks }) => {
-    if (localStorage.getItem(key)) return;
-    const seed = (name: string, state: object, version = 0) =>
-      localStorage.setItem(name, JSON.stringify({ state, version }));
-    seed('time-storage', { ticks, isPaused: true }, 1);
-    seed('berry-field-storage', { berryFields: 5 });
-    seed('lodge-storage', { lodges: 1 });
-    seed('beaver-storage', { beavers: [
+  const value = saveSnapshot({
+    'time-storage': { ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY, isPaused: true },
+    'berry-field-storage': { berryFields: 5 },
+    'lodge-storage': { lodges: 1 },
+    'beaver-storage': { beavers: [
       { name: 'Ash', health: 100, age: 99, birthday: 0, job: 'woodGnawer' },
       { name: 'Fir', health: 100, age: 99, birthday: 0 },
-    ] });
-  }, { key: saveKey, ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY });
+    ] },
+  });
+  await page.addInitScript(({ key, value }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, value);
+  }, { key: saveKey, value });
 });
 
 test('winter shortages and fractional spring recovery survive reload', async ({ game, page }) => {

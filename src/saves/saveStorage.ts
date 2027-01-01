@@ -1,48 +1,39 @@
-import { SAVE_DELAY_MS } from '@/config/runtime';
-import { isStorybook, previousSaveKey, readLegacyRecords, storagePrefix } from '@/config/environment';
+import { SAVE_DELAY_MS, SAVE_FORMAT_VERSION } from '@/config/runtime';
+import { isStorybook, storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
-import { readSave } from './saveValidation';
+import { isRecord, readSave } from './saveValidation';
 
-export const SAVE_KEY = `${storagePrefix}:save:v1`;
-const legacyKeys = [
-  'time-storage', 'berry-storage', 'berry-field-storage', 'wood-storage',
-  'mud-storage', 'lodge-storage', 'beaver-storage', 'log-storage',
-];
+export const SAVE_KEY = `${storagePrefix}:save`;
 type Snapshot = Record<string, string>;
-type SaveError = 'read' | 'quota' | 'denied' | 'write' | null;
+type SaveError = 'read' | 'version' | 'quota' | 'denied' | 'write' | null;
+class UnsupportedSaveVersion extends Error {}
+
 export const useSaveError = create<SaveError>(() => null);
 export const recoveredSaves: Record<string, string> = {};
 const pending = new Map<string, StorageValue<unknown> | null>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 let closed = false;
 
-// Keep individual Zustand records intact, including malformed originals. Only
-// consult the old keys before the first successful single-key commit.
+// Keep individual Zustand records intact, including malformed originals.
 function readSnapshot(): Snapshot {
-  const raw = localStorage.getItem(SAVE_KEY) ?? (previousSaveKey && localStorage.getItem(previousSaveKey));
-  if (raw !== null) {
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== 'object' || Array.isArray(data)
-      || Object.values(data).some(value => typeof value !== 'string')) {
-      throw new Error('Invalid save snapshot');
-    }
-    return data;
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw === null) return {};
+  const data: unknown = JSON.parse(raw);
+  if (!isRecord(data)) throw new Error('Invalid save snapshot');
+  if (data.version !== SAVE_FORMAT_VERSION) throw new UnsupportedSaveVersion();
+  if (!isRecord(data.records) || Object.values(data.records).some(value => typeof value !== 'string')) {
+    throw new Error('Invalid save records');
   }
-  const snapshot: Snapshot = {};
-  if (!readLegacyRecords) return snapshot;
-  for (const key of legacyKeys) {
-    const record = localStorage.getItem(key);
-    if (record !== null) snapshot[key] = record;
-  }
-  return snapshot;
+  return data.records as Snapshot;
 }
 
 export function flushSaves() {
   clearTimeout(timer);
   timer = undefined;
   // Never write defaults on top of a colony we could not fully read.
-  if (!pending.size || useSaveError.getState() === 'read') return;
+  const error = useSaveError.getState();
+  if (!pending.size || error === 'read' || error === 'version') return;
   try {
     const snapshot = readSnapshot();
     for (const [key, value] of pending) {
@@ -50,10 +41,14 @@ export function flushSaves() {
       else snapshot[key] = JSON.stringify(value);
     }
     // A failed setItem leaves the entire previous snapshot in place.
-    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records: snapshot }));
     pending.clear();
     useSaveError.setState(null);
   } catch (error) {
+    if (error instanceof UnsupportedSaveVersion) {
+      useSaveError.setState('version');
+      return;
+    }
     const name = error && typeof error === 'object' && 'name' in error ? error.name : '';
     useSaveError.setState(name === 'QuotaExceededError' ? 'quota'
       : name === 'SecurityError' ? 'denied' : 'write');
@@ -97,8 +92,8 @@ export function saveStorage<T>(): PersistStorage<T> {
       let raw: string | undefined;
       try {
         raw = readSnapshot()[key];
-      } catch {
-        useSaveError.setState('read');
+      } catch (error) {
+        useSaveError.setState(error instanceof UnsupportedSaveVersion ? 'version' : 'read');
         return null;
       }
       if (raw === undefined) return null;

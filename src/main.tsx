@@ -29,8 +29,9 @@ void runSaveSession(navigator.locks, async () => {
     import('./features/village/villageProgression'),
   ])
   if (closed) return
-  if (useSaveError.getState() === 'read') {
-    showMessage('read')
+  const saveError = useSaveError.getState()
+  if (saveError === 'read' || saveError === 'version') {
+    showMessage(saveError)
     return
   }
   stopProgression = trackVillageProgression()

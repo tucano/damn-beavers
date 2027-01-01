@@ -5,6 +5,11 @@ export function SaveWarning() {
   const t = useMessages();
   const error = useSaveError();
   if (!error || error === 'read') return null;
+  if (error === 'version') return (
+    <div role="alert" className="bg-gold text-gold-ink p-3 text-center text-sm">
+      <strong>{t.unsaved}</strong> {t.version}
+    </div>
+  );
   const message = error === 'quota'
     ? t.quota
     : error === 'denied'

@@ -1,15 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 import { AUTUMN_DAYS, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, WINTER_DAYS } from '../../../src/config/game';
 
-test.use({ viewport: { width: 390, height: 800 } });
-
-test.beforeEach(async ({ page, saveKey }) => {
-  await page.addInitScript(key => {
-    if (!localStorage.getItem(key)) {
-      localStorage.setItem('mud-storage', JSON.stringify({ state: { mud: 37 }, version: 0 }));
-    }
-  }, saveKey);
-});
+test.use({ viewport: { width: 390, height: 800 }, colony: { mud: 37 } });
 
 test('switches the riverbank illustration and animates the water in every season', async ({ game, page }) => {
   const image = page.getByRole('img', { name: /the colony site/i });
@@ -55,7 +47,7 @@ test('switches the riverbank illustration and animates the water in every season
   }
 });
 
-test('grow a colony from legacy storage and preserve jobs and legacy mud on reload', async ({ game, page, saveKey }) => {
+test('grows a colony and preserves jobs and mud on reload', async ({ game, page, saveKey }) => {
   const mud = page.getByTestId('mud-count-header');
   const pause = game.button(/^Pause$/);
   const resume = game.button(/^Resume$/);
@@ -123,7 +115,7 @@ test('grow a colony from legacy storage and preserve jobs and legacy mud on relo
   await expect(game.button(/^Unassign 1 Wood Gnawer$/)).toBeEnabled();
   const savedMud = await page.evaluate(key => {
     const snapshot = JSON.parse(localStorage.getItem(key)!);
-    return JSON.parse(snapshot['mud-storage']).state.mud;
+    return JSON.parse(snapshot.records['mud-storage']).state.mud;
   }, saveKey);
   expect(savedMud).toBe(37);
 });

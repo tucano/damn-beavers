@@ -6,7 +6,7 @@ import type { Beaver } from '@/types/beaver';
 import type { LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -113,7 +113,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       return { version, state: { [field]: isCount(count) ? count : 0 } };
     }
     default:
-      // Resource and clock stores have their own field-level merge and migration.
+      // Resource and clock stores validate their own fields during merge.
       return { version, state };
   }
 }

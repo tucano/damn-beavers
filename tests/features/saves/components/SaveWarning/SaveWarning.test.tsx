@@ -24,7 +24,7 @@ it.each([
     fireEvent.click(screen.getByRole('button', { name: 'Retry save' }));
     expect(screen.queryByRole('alert')).toBeNull();
     const snapshot = JSON.parse(localStorage.getItem(SAVE_KEY)!);
-    expect(JSON.parse(snapshot['berry-storage']).state.berries).toBe(20);
+    expect(JSON.parse(snapshot.records['berry-storage']).state.berries).toBe(20);
   } finally {
     write.mockRestore();
     useSaveError.setState(null);

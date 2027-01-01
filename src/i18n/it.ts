@@ -116,6 +116,7 @@ export const it: typeof en = {
   retry: 'Riprova',
   download: 'Scarica i dati originali',
   read: 'Impossibile leggere il salvataggio della colonia. Consenti al sito di salvare dati e riprova. I dati salvati sono intatti.',
+  version: 'Il salvataggio della colonia usa un formato non supportato. Aprilo con una versione compatibile del gioco. I dati salvati sono intatti.',
   busy: 'Un’altra scheda controlla la colonia. Chiudila e riprova per caricare l’ultimo salvataggio.',
   locks: 'Per salvare in sicurezza servono le Web Locks. Apri il gioco tramite HTTPS o localhost in un browser compatibile.',
   openError: 'Impossibile aprire la colonia in sicurezza. Riprova.',

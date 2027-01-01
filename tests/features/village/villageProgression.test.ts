@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { DEFAULT_GAME_SETTINGS, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
+import { SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { resetColony } from '@/features/dev-tools/debugCommands';
 import { trackVillageProgression } from '@/features/village/villageProgression';
 import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
@@ -27,14 +28,14 @@ afterEach(() => {
 
 function loadSnapshot(states: Record<string, object>) {
     const records = Object.entries(states).map(([key, state]) => [key, JSON.stringify({
-        state, version: key === 'time-storage' && 'ticks' in state ? 1 : 0,
+        state, version: 0,
     })]);
-    localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(records)));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records: Object.fromEntries(records) }));
 }
 
-it('restores discoveries from a legacy save without a progression record or a tick count', async () => {
+it('discovers available actions when a current save has no progression record yet', async () => {
     loadSnapshot({
-        'time-storage': { days: 7, isPaused: true },
+        'time-storage': { ticks: 7 * TICKS_PER_DAY, isPaused: true },
         'berry-storage': { berries: 270 },
         'wood-storage': { wood: 1 },
     });
