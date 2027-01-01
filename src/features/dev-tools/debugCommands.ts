@@ -4,10 +4,8 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
-import { resetPanelPreferences } from '@/store/panelPreferencesStore';
-import { useProgressionStore } from '@/store/progressionStore';
 import { useProjectStore } from '@/store/projectStore';
-import { getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { getCapacity, useCapacityStore, useMudStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { cappedBalance, storageCost, type Resource } from '@/utils/storage';
 
@@ -66,23 +64,6 @@ export function resetCalendar() {
     colony.setBeavers(colony.beavers.map(beaver => ({ ...beaver, birthday: 0 })));
     useTimeStore.setState({ ticks: 0, days: 0 });
     useLogStore.getState().addLog('Calendar reset to the first day of winter.', 'info');
-}
-
-export function resetColony() {
-    resetPanelPreferences();
-    useBerryStore.getState().reset();
-    useBeaverStore.getState().reset();
-    useWoodStore.getState().reset();
-    useMudStore.getState().reset();
-    useProjectStore.getState().reset();
-    useCapacityStore.getState().reset();
-    useLogStore.getState().reset();
-    useTimeStore.getState().reset();
-    useLodgeStore.getState().reset();
-    useBerryFieldStore.getState().reset();
-    useProgressionStore.getState().reset();
-    useLogStore.getState().addLog('Welcome to your new colony, Overseer.', 'info');
-    useLogStore.getState().addLog('System initialized.', 'info');
 }
 
 export function toggleDebugSpeed() {

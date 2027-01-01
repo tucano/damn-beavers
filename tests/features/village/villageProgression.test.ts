@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { DEFAULT_GAME_SETTINGS, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import { SAVE_FORMAT_VERSION } from '@/config/runtime';
-import { resetColony } from '@/features/dev-tools/debugCommands';
+import { resetColony } from '@/store/resetColony';
 import { trackVillageProgression } from '@/features/village/villageProgression';
 import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
 import { useBeaverStore } from '@/store/beaverStore';

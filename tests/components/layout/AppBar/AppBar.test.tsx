@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, beforeEach } from 'vitest';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
@@ -50,4 +50,40 @@ it('reveals game options and dismisses them with Escape or a click outside', asy
     await user.click(button);
     await user.click(screen.getByRole('heading', { name: 'Damn Beavers' }));
     expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('resets the colony from the game menu only on confirmation', async () => {
+    const user = userEvent.setup();
+    useWoodStore.setState({ wood: 27 });
+    useLodgeStore.setState({ lodges: 1 });
+    render(<AppBar />);
+    const menu = screen.getByRole('button', { name: 'Game menu' });
+    const dialog = screen.getAllByRole('dialog', { hidden: true }).find(
+        element => within(element).queryByText('Erase Colony')
+    )!;
+    // jsdom omits the native dialog methods.
+    Object.assign(dialog, {
+        showModal: () => dialog.setAttribute('open', ''),
+        close: () => dialog.removeAttribute('open'),
+    });
+
+    async function openResetDialog() {
+        await user.click(menu);
+        await user.click(screen.getByRole('button', { name: 'Reset All' }));
+        expect(menu).toHaveAttribute('aria-expanded', 'false');
+        return within(screen.getByRole('dialog', { name: 'Reset All' }));
+    }
+
+    const cancelled = await openResetDialog();
+    expect(useWoodStore.getState().wood).toBe(27);
+    await user.click(cancelled.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Reset All' })).not.toBeInTheDocument();
+    expect(useWoodStore.getState().wood).toBe(27);
+    expect(useLodgeStore.getState().lodges).toBe(1);
+
+    const confirmed = await openResetDialog();
+    await user.click(confirmed.getByRole('button', { name: 'Erase Colony' }));
+    expect(screen.queryByRole('dialog', { name: 'Reset All' })).not.toBeInTheDocument();
+    expect(useWoodStore.getState().wood).toBe(0);
+    expect(useLodgeStore.getState().lodges).toBe(0);
 });

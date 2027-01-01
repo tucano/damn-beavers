@@ -5,9 +5,10 @@ import { DEFAULT_GAME_CONFIG, SAWMILL_LEVELS } from '@/config/game';
 import { DEBUG_BERRIES, DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
 import {
     addDebugBerryField, addDebugFoodStore, addDebugLodge, addDebugSawmillLevel, addDebugStorage,
-    addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugField, resetCalendar, resetColony, toggleDebugSpeed,
+    addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugField, resetCalendar, toggleDebugSpeed,
 } from '@/features/dev-tools/debugCommands';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
+import { ResetColonyDialog } from '@/features/village/components/ResetColonyDialog';
 import { useMessages } from '@/i18n';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
@@ -31,8 +32,6 @@ export function DebugPanel() {
     const fields = useBerryFieldStore(state => state.berryFields);
     const { workshop, sawmill, storage, protectedFields } = useProjectStore();
     const dialog = useRef<HTMLDialogElement>(null);
-    const titleId = useId();
-    const descriptionId = useId();
     const housingHintId = useId();
     const buildingHintId = useId();
     const accelerated = timeMultiplier === DEBUG_SPEED;
@@ -114,22 +113,7 @@ export function DebugPanel() {
                     <p className="mt-1 text-xs text-muted">{t.resetHint}</p>
                 </fieldset>
 
-                <dialog ref={dialog} aria-labelledby={titleId} aria-describedby={descriptionId}
-                    className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-line bg-panel p-4 text-ink shadow-xl backdrop:bg-black/60">
-                    <h3 id={titleId} className="text-base font-semibold">{t.resetAll}</h3>
-                    <p id={descriptionId} className="mt-2 text-sm text-muted">{t.confirmAll}</p>
-                    <div className={`mt-4 justify-end ${row}`}>
-                        <button type="button" className={`${button} ${neutral}`} onClick={() => dialog.current?.close()}>
-                            {t.resetCancel}
-                        </button>
-                        <button type="button" className={`${button} ${danger}`} onClick={() => {
-                            dialog.current?.close();
-                            resetColony();
-                        }}>
-                            {t.resetConfirm}
-                        </button>
-                    </div>
-                </dialog>
+                <ResetColonyDialog dialogRef={dialog} />
 
                 <details>
                     <summary className="cursor-pointer rounded-md py-1 text-xs font-semibold text-muted">{t.constants}</summary>
