@@ -1,50 +1,59 @@
-# Developing Damn Beavers
+# Development
 
-Follow the [local setup](../README.md#run-locally) for a fresh checkout. For an existing checkout, check [port 5173](http://localhost:5173/damn-beavers/) before starting another Vite server. Keep the `/damn-beavers/` base path.
+[Run locally](../README.md#run-locally) · [Balance and simulations](balance.md) · [All npm scripts](../package.json)
 
-## Testing a colony
+Use a separate browser profile. Tabs on the same origin share a save. The development **Debug Panel** changes that save, including while paused. Use it to add resources or residents and switch to 100× speed. **Reset Time** keeps the colony. **Reset All** erases it.
 
-Use a separate browser profile. Saves persist across reloads, and only one tab per origin can own the colony. A different path on the same origin still shares storage.
+## Checks
 
-The Debug Panel is available in development builds, in a full-width row directly below the header. Game Constants opens a collapsible table with its own scroll area. Its controls write to the same local save as ordinary actions. Statistics is embedded above the developer controls. Action discoveries are stored in the colony snapshot. Reset All clears them and restores the expanded panel layout.
-
-| Control | Effect |
-| --- | --- |
-| + Beaver | Adds an unemployed beaver even without housing. The beaver still consumes food. |
-| Resource buttons | Add the displayed amounts immediately, even while paused. |
-| 100x Speed / 1x Speed | Switches the clock speed. Accelerated play excludes hidden time and caps delayed batches. |
-| Reset Time | After confirmation, returns to Year 1, Winter, Day 1. Keeps the roster, ages, jobs, health, buildings, balances, speed and pause state. Sets existing birthdays to elapsed day zero and adds a log entry. |
-| Reset All | After confirmation, clears the colony and old log, creates the initial log entries and starts the clock at normal speed. |
-
-## Checks before a commit
-
-```bash
+```sh
 npm test -- --run
 npm run lint
 npm run build
 ```
 
-Use `npm test` for watch mode. When changing simulation logic, compare individual ticks with day jumps and check all four season boundaries in [simulation tests](../src/store/simulation.test.ts).
+For gameplay changes, install Chrome and run `npm run test:e2e`. Leave port 4173 free for the production preview. Playwright reuses any server on 5173, so check that it serves this checkout.
 
-Run `npm run coverage` to check the 90% project-wide thresholds for statements, branches, functions and lines. View `coverage/index.html` or use `coverage/lcov.info`.
+| Command | Purpose |
+| --- | --- |
+| `npm run coverage` | Check the 90% thresholds |
+| `npm run test:e2e:smoke` | Run J01–J03 and J05 |
+| `npm run test:e2e -- --grep J04` | Run the full winter |
+| `npm run test:e2e -- --project=development` | Check the Debug Panel and shared behavior |
+| `npm run test:e2e:report` | Inspect failures, traces and screenshots |
 
-### Reviewing balance changes
+Keep rates in [game.ts](../src/config/game.ts) and prices in [buildingCosts.ts](../src/utils/buildingCosts.ts). Test purchases just below and at the displayed cost. In [simulation tests](../src/store/simulation.test.ts), compare single ticks, day jumps and offline progress across days 100, 200, 300 and 400. One day is ten ticks.
 
-Compare [simulations](simulations.md) with the [Chrome baseline](balance.md). When implementing a trial, put shared values in [game configuration](../src/config/game.ts). Calculate exponential prices from the unrounded base and count owned. Check the displayed price and actual deduction just below and exactly at the threshold, then reload. Use the same harvest calculation for forecasts and meals.
+## Playtests
 
-Compare a single tick, a day jump and offline catch-up across elapsed days 100, 200, 300 and 400. Include one colony with stored food and one with no reserves. Check deaths by original resident, since arrivals can mask losses. Record deliberate changes to expected economy milestones before updating the player guide.
+Give players only the goal. Watch what they use to decide. Each linked Chrome test has an independent starting colony.
 
-### Browser regression checks
+| Test | Goal | What to check |
+| --- | --- | --- |
+| [J01](../e2e/journeys/first-steps.spec.ts) | Grow food automatically | Do players notice the first field at 10 berries? |
+| [J02](../e2e/journeys/first-lodge.spec.ts) | Build a lodge | Can they predict how much food conversion leaves? |
+| [J03](../e2e/journeys/first-worker.spec.ts) | Produce wood | Do they know arrivals need jobs? |
+| [J04](../e2e/journeys/survive-winter.spec.ts) | Feed two beavers until spring | Which numbers guide the last purchase? |
+| [J05](../e2e/journeys/return-to-colony.spec.ts) | Return to a paused colony | Can they tell whether time resumed? |
 
-Run `npm run test:e2e` for gameplay changes. The [Playwright guide](browser-tests.md) covers setup, project selection and reports. Use the [player journeys](journeys/README.md) for human playtests.
+For a second winter, play through day 500. Record when players build, protect fields and start research. In autumn, note staffing, fields, banks and food before and after conversion. Ask who will survive. Track original residents because arrivals can hide deaths.
 
-## Code map
+For new tests, use the [game fixture](../e2e/fixtures/game.fixture.ts), player controls and visible outcomes. The browser clock starts frozen. Use `game.advanceDays(1)` to advance a day.
 
-- [Home](../src/pages/Home/Home.tsx) assembles the React dashboard from [feature modules](../src/features) and [shared components](../src/components) styled with Tailwind CSS and Lucide icons.
-- [useGameTime](../src/hooks/useGameTime.ts) advances the [clock](../src/store/useTimeStore.ts) every 100 ms at normal speed. The dashboard waits for the [offline decision](../src/features/saves/components/OfflineReturn/OfflineReturn.tsx) before starting the clock.
-- [Zustand stores](../src/store) share a [storage adapter](../src/store/saveStorage.ts). It reads legacy keys until the first successful snapshot and then uses `damn-beavers:save:v1`. The [simulation](../src/store/simulation.ts) processes each tick in order, from harvest through feeding and aging to wood and mud production and new arrivals. Live ticks and day jumps use the same code.
-- [Game constants](../src/config/game.ts) define timing, rates and building costs. [Building costs](../src/utils/buildingCosts.ts) are shared by the action buttons and the stores. [Calendar helpers](../src/utils/gameTimeHelper.ts) map elapsed days to years and seasons.
+## Interface
 
-## Offline simulation benchmark
+Edit [Home](../src/pages/Home/Home.tsx) for layout, [Tailwind](../tailwind.config.js) for colors and [global styles](../src/styles/globals.css) for typography. Use Fraunces for headings and DM Sans for controls. Check narrow screens and keyboard access, including tooltips on disabled actions.
 
-Run `npx vitest bench --run src/store/simulation.bench.ts`. On the development machine a well-fed colony of 4 took 0.48 ms on average for 400 days. With 100 residents the same jump took 3.38 ms and 4,000 days took 34.13 ms. These timings cover simulation only. The one-year limit bounds the work and spans every season.
+Regenerate the WebP logos from the repository root with `cwebp`.
+
+```sh
+for width in 192 384 576; do
+  cwebp -quiet -q 90 -m 6 -sharp_yuv -resize "$width" 0 docs/assets/damn-beavers-logo.png -o "public/damn-beavers-$width.webp"
+done
+```
+
+## Deployment
+
+Run `npm run build` then `npm run preview`. Check [the preview](http://localhost:4173/damn-beavers/) for missing assets and confirm the Debug Panel is absent.
+
+The [workflow](../.github/workflows/deploy.yml) runs lint, Vitest, build and Chrome smoke tests on pull requests to `main`. **Pushing to `main` publishes the build** after those checks pass. GitHub Pages serves the root of the generated `gh-pages` branch. Verify the [live game](https://tucano.github.io/damn-beavers/) after release. Manual `npm run deploy` also changes the live site.
