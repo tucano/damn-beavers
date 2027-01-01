@@ -27,6 +27,7 @@ export const it: typeof en = {
   formatRate: value => decimal(formatRate(value)),
   formatPercent: value => decimal(formatPercent(value)),
   language: 'Lingua',
+  menu: 'Menu di gioco',
   pause: 'Pausa',
   resume: 'Riprendi',
   expand: 'Espandi',

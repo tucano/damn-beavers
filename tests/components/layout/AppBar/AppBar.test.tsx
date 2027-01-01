@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, it, beforeEach } from 'vitest';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
@@ -27,4 +28,26 @@ it('shows only berries until balances or housing make other counters relevant', 
         useMudStore.getState().reset();
     });
     expect(screen.getAllByRole('term').map(term => term.textContent)).toEqual(['Beavers', 'Berries']);
+});
+
+it('reveals game options and dismisses them with Escape or a click outside', async () => {
+    const user = userEvent.setup();
+    render(<AppBar />);
+    const button = screen.getByRole('button', { name: 'Game menu' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('combobox', { name: 'Language' })).not.toBeInTheDocument();
+
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'MIT License' })).toBeVisible();
+    await user.tab();
+    expect(screen.getByRole('combobox', { name: 'Language' })).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(button).toHaveFocus();
+
+    await user.click(button);
+    await user.click(screen.getByRole('heading', { name: 'Damn Beavers' }));
+    expect(button).toHaveAttribute('aria-expanded', 'false');
 });

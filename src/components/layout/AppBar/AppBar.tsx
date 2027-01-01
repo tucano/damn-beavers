@@ -6,6 +6,7 @@ import { Home, Layers, Leaf, Pause, Play, TreePine, type LucideIcon } from 'luci
 import { useBeaverStore } from '@/store/beaverStore';
 import { useTimeStore } from '@/store/timeStore';
 import { formatGameTime } from '@/utils/gameTime';
+import { AppMenu } from './AppMenu';
 
 const logo = `${import.meta.env.BASE_URL}damn-beavers`;
 
@@ -51,7 +52,7 @@ export function AppBar() {
     return (
         <header className="sticky top-0 z-10 border-b border-line bg-inset/95 backdrop-blur">
             <SaveWarning />
-            <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2 sm:px-6 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:gap-6 lg:py-3">
+            <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-3 sm:px-6 lg:grid-cols-[auto_auto_minmax(0,1fr)_auto] lg:gap-6 lg:py-3">
                 <h1>
                     <img
                         src={`${logo}-192.webp`}
@@ -59,7 +60,7 @@ export function AppBar() {
                         alt="Damn Beavers"
                         width={192}
                         height={80}
-                        className="h-auto w-36 sm:w-44"
+                        className="h-auto w-36 max-w-full sm:w-44"
                     />
                 </h1>
                 <div className="flex items-center gap-2 rounded-lg border border-line bg-panel py-1 pl-2 pr-1 sm:gap-3 sm:pl-3">
@@ -74,12 +75,13 @@ export function AppBar() {
                         {isPaused ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
                     </button>
                 </div>
-                <dl className="col-span-2 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-1.5 sm:gap-2 lg:col-span-1">
+                <dl className="col-span-3 row-start-2 grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-1.5 sm:gap-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
                     {(lodges > 0 || population > 0) && <Resource id="beaver" label={t.beavers} value={population} color="text-gold" icon={Home} />}
                     {wood > 0 && <Resource id="wood" limit={woodLimit} label={t.wood} value={t.formatBalance(wood)} color="text-bark" icon={TreePine} />}
                     {mud > 0 && <Resource id="mud" limit={mudLimit} label={t.mud} value={t.formatBalance(mud)} color="text-river" icon={Layers} />}
                     <Resource id="berry" limit={berryLimit} label={t.berries} value={t.formatBalance(berries)} color="text-moss" icon={Leaf} />
                 </dl>
+                <AppMenu />
             </div>
         </header>
     );

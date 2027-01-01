@@ -10,6 +10,7 @@ export const en = {
   formatRate,
   formatPercent,
   language: 'Language',
+  menu: 'Game menu',
   pause: 'Pause',
   resume: 'Resume',
   expand: 'Expand',
