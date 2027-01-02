@@ -9,8 +9,8 @@ test.beforeEach(async ({ page, saveKey }) => {
     'berry-bush-storage': { berryBushes: 5 },
     'lodge-storage': { lodges: 1 },
     'beaver-storage': { beavers: [
-      { name: 'Ash', health: 100, age: 99, birthday: 0, job: 'woodGnawer' },
-      { name: 'Fir', health: 100, age: 99, birthday: 0 },
+      { name: 'Ash', health: 100, age: 99, birthday: 0, stamina: 100, job: 'woodGnawer' },
+      { name: 'Fir', health: 100, age: 99, birthday: 0, stamina: 100 },
     ] },
   });
   await page.addInitScript(({ key, value }) => {
@@ -31,20 +31,20 @@ test('winter shortages and fractional spring recovery survive reload', async ({ 
     }
   }
   const warning = page.getByRole('alert');
-  const recovery = page.getByText(/Full rations.*recover up to 0.05 health/);
+  const recovery = page.getByText(/Full rations.*recover up to 0\.025 health/);
   if (test.info().project.name === 'development') {
     await expect(warning).toContainText('82.89% of a full ration and lose 0.086 health');
   }
   await advance(TICKS_PER_DAY, '99.14%');
   await expect(warning).toHaveCount(0);
   if (test.info().project.name === 'development') await expect(recovery).toBeVisible();
-  await advance(4, '99.34%');
+  await advance(4, '99.24%');
   await page.reload();
   await expect(game.button(/^Resume$/)).toBeVisible();
   await game.advanceDays(1);
-  await checkHealth('99.34%');
+  await checkHealth('99.24%');
   if (test.info().project.name === 'development') await expect(recovery).toBeVisible();
-  await advance(14, '100%');
+  await advance(31, '100%');
   await expect(recovery).toHaveCount(0);
-  await expect(page.getByTestId('berry-count-header')).toHaveText('22.50');
+  await expect(page.getByTestId('berry-count-header')).toHaveText('43.75');
 });

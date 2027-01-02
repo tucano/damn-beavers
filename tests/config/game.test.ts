@@ -21,7 +21,7 @@ it('keeps the existing numeric exports in sync with the default configuration', 
     SCIENCE_PER_TICK: 0.125,
     IRRIGATION_PER_BUSH: 0.315,
     STARVATION_DAMAGE_PER_TICK: 0.5,
-    HEALTH_RECOVERY_PER_TICK: 0.05,
+    HEALTH_RECOVERY_PER_TICK: 0.025,
     BEAVER_ARRIVAL_CHANCE_PER_TICK: 0.0175,
     BEAVER_ARRIVAL_RATE: 0.01,
     BEAVER_GROWTH_RATIO: 0.75,
@@ -69,7 +69,7 @@ it.each([1, 7, 10, 20, 100])('preserves daily rates and arrival probability at %
   expect(config.SCIENCE_PER_TICK * ticks).toBeCloseTo(1.25, 12);
   expect(config.IRRIGATION_PER_BUSH * ticks).toBeCloseTo(3.15, 12);
   expect(config.STARVATION_DAMAGE_PER_TICK * ticks).toBeCloseTo(5, 12);
-  expect(config.HEALTH_RECOVERY_PER_TICK * ticks).toBeCloseTo(0.5, 12);
+  expect(config.HEALTH_RECOVERY_PER_TICK * ticks).toBeCloseTo(0.25, 12);
   expect(1 - (1 - config.BEAVER_ARRIVAL_CHANCE_PER_TICK) ** ticks).toBeCloseTo(1 - 0.9825 ** 10, 12);
 });
 

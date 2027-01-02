@@ -19,7 +19,7 @@ describe('JobBoard', () => {
 
     it('renders correctly with no beavers', () => {
         render(<JobBoard />);
-        expect(screen.getByText('Unemployed Beavers:')).toBeInTheDocument();
+        expect(screen.getByText('Beavers available for work:')).toBeInTheDocument();
         const zeros = screen.getAllByText('0');
         expect(zeros.length).toBeGreaterThan(0);
         expect(screen.getByText('Wood Gnawer')).toBeInTheDocument();
@@ -62,6 +62,23 @@ describe('JobBoard', () => {
         fireEvent.click(surveyor.getByRole('button', { name: 'Unassign 1 Surveyor' }));
         expect(screen.queryByRole('group', { name: 'Surveyor' })).not.toBeInTheDocument();
         expect(screen.getByText('5', { exact: true })).toBeVisible();
+    });
+
+    it('excludes resting beavers from assignments and output but allows unassigning them', () => {
+        useBeaverStore.getState().setBeavers([
+            { name: 'Ash', age: 0, birthday: 0, health: 49, job: 'woodGnawer' },
+            { name: 'Fir', age: 0, birthday: 0, health: 49 },
+            { name: 'Elm', age: 0, birthday: 0, health: 50 },
+        ]);
+        render(<JobBoard />);
+        expect(screen.getByText('Resting due to low health: 2')).toBeVisible();
+        expect(screen.getByText(/\+0\.00 Wood/)).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'Assign all Wood Gnawers' }));
+        expect(useBeaverStore.getState().beavers.map(beaver => beaver.job)).toEqual(['woodGnawer', undefined, 'woodGnawer']);
+        expect(screen.getByText(/\+0\.18 Wood/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' })).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Unassign all Wood Gnawers' }));
+        expect(useBeaverStore.getState().beavers.every(beaver => !beaver.job)).toBe(true);
     });
 
     it('keeps all six controls in keyboard order when the groups wrap', () => {

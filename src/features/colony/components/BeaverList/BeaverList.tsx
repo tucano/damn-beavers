@@ -3,6 +3,7 @@ import { Panel } from '@/components/common/Panel/Panel';
 import { Users } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { formatBeaverAge } from '@/utils/gameTime';
+import { beaverStamina, canWork } from '@/utils/beaverHealth';
 
 export function BeaverList() {
     const t = useMessages();
@@ -26,6 +27,7 @@ export function BeaverList() {
                             </div>
                             <p className="text-xs text-muted mb-2">
                                 {beaver.job ? t.jobsById[beaver.job][0] : t.unemployed}
+                                {!canWork(beaver) && <> · {t.resting}</>}
                             </p>
                             <div className="w-full bg-line rounded-full h-1.5 overflow-hidden">
                                 <div
@@ -39,6 +41,7 @@ export function BeaverList() {
                                 <span className="text-[10px] text-muted uppercase font-bold">{t.health}</span>
                                 <span className="text-[10px] text-muted tabular-nums">{t.formatPercent(beaver.health)}</span>
                             </div>
+                            <p className="mt-1 text-[10px] text-muted">{t.stamina(beaverStamina(beaver))}</p>
                         </div>
                     ))
                 )}

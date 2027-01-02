@@ -2,6 +2,11 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
+## Unreleased
+
+- Full meals restore 0.25 health per day. Beavers below 50% health rest and resume their assignments once they recover.
+- Stamina varies by beaver and determines how quickly they lose health when food runs short. Starvation claims at most one beaver per tick. Existing residents gain stamina when their saves load.
+
 ## Released versions
 
 | Version | Changes |

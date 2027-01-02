@@ -6,13 +6,14 @@ import { useProjectStore } from '@/store/projectStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
+import { countWorkers } from '@/utils/beaverHealth';
 
 export function Survey() {
   const t = useMessages();
   const { survey, startSurvey } = useProjectStore();
   const wood = useWoodStore(state => state.wood);
   const mud = useMudStore(state => state.mud);
-  const workers = useBeaverStore(state => state.beavers.filter(b => b.job === 'surveyor').length);
+  const workers = useBeaverStore(state => countWorkers(state.beavers, 'surveyor'));
   if (survey === null) {
     return <VillageActionButton label={t.survey} icon={Map} variant="lodge"
       subLabel={t.surveyCost(SURVEY_WOOD, SURVEY_MUD)}

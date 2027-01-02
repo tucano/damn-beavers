@@ -4,6 +4,7 @@ import { berryBushCost, lodgeCost, sawmillCost } from '../src/utils/buildingCost
 import { berryHarvestPerTick } from '../src/utils/food.ts';
 import { housingCapacity, woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
+import { countWorkers, staminaFor } from '../src/utils/beaverHealth.ts';
 
 export const openings = [
   { strategy: 'farm', bushes: 28, stores: 0, mills: 0, workshopAfter: 1 },
@@ -95,7 +96,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     ...run.metrics(), strategy: plan.strategy, ...dates, reachedFour: Number(!!dates.fourthLodge),
     idleDays, longestWait, bushes: c.berryBushes, lodges: c.lodges, mills: c.sawmill,
     berriesDay: berryHarvestPerTick(c, config.DAYS_IN_YEAR - 1, 0, config) * config.TICKS_PER_DAY,
-    woodDay: c.beavers.filter(b => b.job === 'woodGnawer').length * woodPerTick(c, config) * config.TICKS_PER_DAY,
+    woodDay: countWorkers(c.beavers, 'woodGnawer', config) * woodPerTick(c, config) * config.TICKS_PER_DAY,
     winterStock: c.berries,
   };
 }
@@ -121,8 +122,9 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   c.irrigation = true;
   c.workshop = true;
   c.survey = config.SURVEY_WORK;
-  c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, () => ({
+  c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, (_, index) => ({
     name: 'Resident', birthday: 0, age: config.WINTER_DAYS, health: config.MAX_BEAVER_HEALTH,
+    stamina: staminaFor(index, config),
   }));
   let winterStock = 0;
   let winterDeaths = 0;

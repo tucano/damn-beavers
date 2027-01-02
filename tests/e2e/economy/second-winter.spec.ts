@@ -8,13 +8,15 @@ for (const strategy of ['save', 'convert']) {
     // Replacements must not mask the loss of the original residents.
     await page.evaluate(() => { Math.random = () => 0.5; });
     await expect(page.getByText(/Reserve needed/)).toContainText('4450.00');
-    await expect(page.getByText(/After conversion/)).toContainText('3650.00 short');
+    await expect(page.getByText(/3650\.00 short/)).toBeVisible();
     if (strategy === 'convert') {
       await game.button(/Convert surplus/).click();
-      await game.advanceDays(52);
+      await game.advanceDays(46);
       await expect(game.stat('beaver')).toHaveText('8');
       await game.advanceDays(1);
-      await expect(game.stat('beaver')).toHaveText('0');
+      await expect(game.stat('beaver')).toHaveText('7');
+      await game.advanceDays(53);
+      await expect(game.stat('beaver')).toHaveText('3');
       return;
     }
     await game.advanceDays(100);

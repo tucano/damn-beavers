@@ -94,7 +94,7 @@ for (const [bushes, first, second] of [[6, 193, 355], [12, 129, 225], [20, first
     await expect(game.stat('beaver')).toHaveText('4');
     // No replacement arrivals. Count the original residents who survive winter.
     await game.advanceDays(WINTER_DAYS);
-    await expect(game.stat('beaver')).toHaveText(bushes === 20 ? '4' : '0');
+    await expect(game.stat('beaver')).toHaveText(bushes === 20 ? '4' : /^[1-3]$/);
     if (bushes === 20) {
       for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText('100%');
     }
@@ -125,8 +125,12 @@ for (const [bushes, first, workshop, second] of [
       await game.button(/Lodge/).click();
       await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 2/);
       await fillLodge(game, page);
+      const planting = strategy === 'plant';
+      const extraBerryStore = bushes === 20 || (bushes === 6 && planting);
       if (bushes === 20) {
         await game.advanceDays(20);
+      }
+      if (extraBerryStore) {
         await game.button(/Berry Store/).click();
       }
       const upgrades = [0, 1, 2, 3, 4];
@@ -136,8 +140,7 @@ for (const [bushes, first, workshop, second] of [
       const balance = (id: string) => game.balance(id);
       const berries = await balance('berry');
       const wood = await balance('wood');
-      const planting = strategy === 'plant';
-      // The smallest opening needs seven extra bushes to survive from a full stockpile.
+      // The smallest planting strategy needs seven bushes and room to stock up before winter.
       const plantCount = bushes === 6 ? 7 : upgrades.length;
       if (planting) {
         for (let i = 0; i < plantCount; i++) await game.button(/Berry Bush/).click();
@@ -160,7 +163,7 @@ for (const [bushes, first, workshop, second] of [
       const demand = 4 * BERRY_CONSUMPTION_PER_TICK;
       const autumn = (berryHarvestPerTick({ berryBushes: total, protectedBushes: 0 }, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
       const winter = (berryHarvestPerTick({ berryBushes: total, protectedBushes: planting ? 0 : upgrades.length }, DAYS_IN_YEAR) - demand) * TICKS_PER_DAY;
-      const cap = storageCapacity('berries', bushes === 20 ? 1 : 0);
+      const cap = storageCapacity('berries', Number(extraBerryStore));
       const stock = Math.min(cap, berries + autumn * autumnDays - cost);
       expect(await balance('berry')).toBeCloseTo(Math.min(cap, Math.max(0, stock + winter * WINTER_DAYS)));
       const workerDays = 4 * (autumnDays + WINTER_DAYS) - (planting ? 0 : autumnDays);
@@ -239,6 +242,6 @@ for (const mills of [false, true]) {
     await game.advanceDays(DAYS_IN_YEAR - day);
     await expect(game.stat('berry')).toHaveText(BERRY_CAPACITY.toFixed(2));
     await game.advanceDays(WINTER_DAYS);
-    await expect(game.stat('beaver')).toHaveText('0');
+    await expect(game.stat('beaver')).toHaveText(/^[3-7]$/);
   });
 }

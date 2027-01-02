@@ -8,6 +8,7 @@ import { jobIds, type JobId } from '@/types/beaver';
 import { irrigationBonusPerTick } from '@/utils/food';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
+import { canWork } from '@/utils/beaverHealth';
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant: 'assign' | 'unassign';
@@ -36,13 +37,18 @@ export function JobBoard() {
     const surveyed = useProjectStore(state => state.survey === SURVEY_WORK);
     const irrigation = useProjectStore(state => state.irrigation);
     const bushes = useBerryBushStore(state => state.berryBushes);
-    const workersByJob: Record<JobId, number> = {
+    const assignedByJob: Record<JobId, number> = {
         woodGnawer: 0, mudDigger: 0, surveyor: 0, researcher: 0, irrigator: 0,
     };
-    let unemployed = 0;
-    for (const { job } of beavers) {
-        if (job) workersByJob[job]++;
-        else unemployed++;
+    const workingByJob = { ...assignedByJob };
+    let availableBeavers = 0;
+    let resting = 0;
+    for (const beaver of beavers) {
+        const { job } = beaver;
+        if (job) assignedByJob[job]++;
+        if (!canWork(beaver)) resting++;
+        else if (job) workingByJob[job]++;
+        else availableBeavers++;
     }
 
     const jobs = {
@@ -57,15 +63,17 @@ export function JobBoard() {
         <Panel panelId="job-board" title={t.jobs} icon={Briefcase}>
             <div className="flex justify-between items-center mb-4 text-sm text-muted">
                 <span>{t.idle}</span>
-                <span className="text-ink font-bold">{unemployed}</span>
+                <span className="text-ink font-bold">{availableBeavers}</span>
             </div>
+            {resting > 0 && <p className="mb-4 text-xs text-muted">{t.beaversResting(resting)}</p>}
             <div className="space-y-4">
                 {jobIds.map(id => {
                     const { resource, production, locked } = jobs[id];
                     const label = t.jobsById[id][0];
-                    const workers = workersByJob[id];
+                    const assigned = assignedByJob[id];
+                    const workers = workingByJob[id];
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
-                    if (locked && !workers) return null;
+                    if (locked && !assigned) return null;
                     const output = id === 'irrigator' ? irrigationBonusPerTick(bushes, workers) : workers * production;
                     return (
                         <div key={id} role="group" aria-label={label} className="bg-raised rounded-lg p-4 border border-line">
@@ -76,12 +84,12 @@ export function JobBoard() {
                                         +{t.formatRate(locked ? 0 : output * TICKS_PER_DAY)} {resource} / {t.day}
                                     </span>
                                 </div>
-                                <span className="text-xl tabular-nums text-ink">{workers}</span>
+                                <span className="text-xl tabular-nums text-ink">{assigned}</span>
                             </div>
                             <div className="flex flex-wrap gap-2 mt-3">
                                 {(['unassign', 'assign'] as const).map(variant => {
                                     const adding = variant === 'assign';
-                                    const available = adding ? unemployed : workers;
+                                    const available = adding ? availableBeavers : assigned;
                                     const change = adding ? assignJob : unassignJob;
                                     const verb = adding ? t.assign : t.unassign;
                                     return (

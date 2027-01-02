@@ -1,11 +1,12 @@
 import { en } from '@/i18n/en';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
-import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
+import { DEFAULT_GAME_CONFIG, MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { ActivityEvent, LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
 import { retainActivity } from '@/utils/activityLog';
+import { staminaFor } from '@/utils/beaverHealth';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -115,12 +116,15 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
           reportDamage();
           continue;
         }
-        const { name, health, age, birthday } = entry;
+        const { name, health, age, birthday, stamina } = entry;
         const job = isJob(entry.job) ? entry.job : undefined;
+        const validStamina = isCount(stamina)
+          && stamina >= DEFAULT_GAME_CONFIG.MIN_BEAVER_STAMINA && stamina <= DEFAULT_GAME_CONFIG.MAX_BEAVER_STAMINA;
         if (!isCount(age) || !isCount(birthday) || job !== entry.job) reportDamage();
+        if (stamina !== undefined && !validStamina) reportDamage();
         beavers.push({
           name, health, age: isCount(age) ? age : 0, birthday: isCount(birthday) ? birthday : 0,
-          job,
+          job, stamina: validStamina ? stamina : staminaFor(beavers.length),
         });
       }
       return { version, state: { beavers } };

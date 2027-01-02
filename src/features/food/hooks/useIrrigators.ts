@@ -1,7 +1,8 @@
 import { useBeaverStore } from '@/store/beaverStore';
 import { useProjectStore } from '@/store/projectStore';
+import { countWorkers } from '@/utils/beaverHealth';
 
 export function useIrrigators() {
   const active = useProjectStore(state => state.irrigation);
-  return useBeaverStore(state => active ? state.beavers.filter(b => b.job === 'irrigator').length : 0);
+  return useBeaverStore(state => active ? countWorkers(state.beavers, 'irrigator') : 0);
 }

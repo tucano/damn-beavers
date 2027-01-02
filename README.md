@@ -41,6 +41,8 @@ Winter lasts 100 days. Each beaver eats 9.5 berries a day, so a full lodge of 2 
 
 Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing.
 
+During a food shortage, residents eat the same fraction of a full ration. Beavers with higher stamina lose health more slowly, and starvation deaths happen one at a time. Full meals restore up to 0.25 health per game day. Below 50% health, beavers rest and keep their assignments so they can resume when they recover.
+
 ## Save and return
 
 The game saves locally. Use one tab at a time. **Pause** before leaving to freeze time. Otherwise, after 10 seconds away, you can skip elapsed time or advance up to 400 days. Beavers still need food during catch-up.

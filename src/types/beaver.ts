@@ -2,6 +2,7 @@ export interface Beaver {
   name: string;
   age: number;
   health: number;
+  stamina?: number;
   job?: JobId;
   birthday: number;
 }

@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 it('round-trips the live colony through a versioned file and persists the imported state immediately', async () => {
-  useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 88, age: 5, birthday: 3, job: 'woodGnawer' }]);
+  useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 88, age: 5, birthday: 3, job: 'woodGnawer', stamina: 110 }]);
   useBerryBushStore.setState({ berryBushes: 3 });
   useLodgeStore.setState({ lodges: 1 });
   useLogStore.getState().addLog('First lodge', 'success');

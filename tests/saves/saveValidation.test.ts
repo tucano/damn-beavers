@@ -14,10 +14,12 @@ it.each([
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 
-it('keeps digger assignments when restoring a healthy roster', () => {
+it('adds stamina to legacy residents while keeping their assignments', () => {
   const report = vi.fn();
   const state = { beavers: [{ name: 'Ash', age: 2, health: 100, birthday: 0, job: 'mudDigger' }] };
-  expect(readSave('beaver-storage', JSON.stringify({ state }), report)?.state).toEqual(state);
+  expect(readSave('beaver-storage', JSON.stringify({ state }), report)?.state).toEqual({
+    beavers: [{ ...state.beavers[0], stamina: 100 }],
+  });
   expect(report).not.toHaveBeenCalled();
 });
 

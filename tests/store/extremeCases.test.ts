@@ -30,10 +30,10 @@ describe('Extreme Cases Store Logic', () => {
 
         const beavers = useBeaverStore.getState().beavers;
         expect(beavers.length).toBe(50);
-        beavers.forEach(b => {
-            // Damage is 0.5 per tick.
-            expect(b.health).toBe(99.5);
-        });
+        expect(new Set(beavers.map(beaver => beaver.health)).size).toBeGreaterThan(1);
+        for (const beaver of beavers) {
+            expect(beaver.health).toBeCloseTo(100 - 50 / beaver.stamina!, 10);
+        }
     });
 
     it('Time Skipping: increasing days by 10 should process 10 days of consumption', () => {

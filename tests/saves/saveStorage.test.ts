@@ -155,7 +155,7 @@ it('does not convert days-only clock data into ticks', async () => {
 
 it('round-trips housing, bush protection and worker records', async () => {
   const beavers = ['woodGnawer', 'mudDigger', 'surveyor', 'researcher', 'irrigator']
-    .map((job, index) => ({ name: `Beaver ${index}`, job, age: 3, birthday: 1, health: 90 }));
+    .map((job, index) => ({ name: `Beaver ${index}`, job, age: 3, birthday: 1, health: 90, stamina: 90 + index }));
   const records = {
     'beaver-storage': { beavers },
     'berry-bush-storage': { berryBushes: 6 },
@@ -224,7 +224,9 @@ it('keeps healthy entries, repairs invalid jobs and dates and protects store met
   } });
   seed({ 'beaver-storage': raw });
   await useBeaverStore.persist.rehydrate();
-  expect(useBeaverStore.getState().beavers).toEqual([ash, { name: 'Fir', health: 75, age: 0, birthday: 0 }]);
+  expect(useBeaverStore.getState().beavers).toEqual([
+    { ...ash, stamina: 100 }, { name: 'Fir', health: 75, age: 0, birthday: 0, stamina: 113 },
+  ]);
   useBeaverStore.getState().assignJob('woodGnawer', 1);
   expect(useBeaverStore.getState().beavers[1].job).toBe('woodGnawer');
   expect(useBeaverStore.getState().setBeavers).toBeTypeOf('function');

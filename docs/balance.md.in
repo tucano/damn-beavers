@@ -104,7 +104,7 @@ With one lodge and 12 bushes, the winter harvest balance falls from a 190-berry 
 
 ### Eight-resident winter tests
 
-In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat {{ EXAMPLE_MEALS }} berries daily. Twenty ordinary bushes yield {{ EXAMPLE_HARVEST }} per day, leaving a {{ EXAMPLE_SHORTFALL }}-berry shortfall over {{ WINTER_DAYS }} days. Tests start with 6,000 berries and prevent replacement arrivals.
+In the [second-winter scenario](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat {{ EXAMPLE_MEALS }} berries daily. Twenty ordinary bushes yield {{ EXAMPLE_HARVEST }} per day, leaving a {{ EXAMPLE_SHORTFALL }}-berry shortfall over {{ WINTER_DAYS }} days. Tests start with 6,000 berries and prevent replacement arrivals. The results below were recorded before stamina and staggered starvation deaths.
 
 | Strategy | Edible stock after spending | Outcome |
 | --- | ---: | --- |
@@ -113,6 +113,8 @@ In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight 
 | Protect eight bushes then convert | 850 | All eight stayed healthy with 180 berries left |
 
 The protected colony started 11 days earlier to gather mud and gained 550 extra berries in autumn. Protected harvest left a 670-berry winter shortfall, covered by the stock that remained after conversion.
+
+With stamina and staggered deaths, the same conversion scenario loses its first beaver on winter day 47 and ends winter with three survivors. The remaining harvest can feed those three.
 
 ## Simulations
 
