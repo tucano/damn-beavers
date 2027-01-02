@@ -49,6 +49,34 @@ The gap to first housing narrows as the Damn Beavers opening plants more bushes.
 
 ## Winter risk
 
+### Higher berry consumption trial
+
+This controlled run compared 8.5 and 9.5 berries per beaver per game day using the [shared colony model](../simulations/model.ts). Timings are elapsed game days, equivalent to seconds at default speed. Each opening started by spending ten manually gathered berries on one bush. It then bought at most one bush per day until the target, used Convert surplus at daily checks and built the first lodge as soon as it could afford it. Starting storage limits applied throughout.
+
+| Ordinary bushes | First lodge at 8.5 | First lodge at 9.5 | Difference |
+| ---: | --- | --- | ---: |
+| 12 | 120 s (spring day 21) | 120 s (spring day 21) | 0 s |
+| 20 | 109 s (spring day 10) | 109 s (spring day 10) | 0 s |
+
+The two baseline timings match the controlled browser benchmarks above. The higher rate raised the pre-lodge conversion reserve from 170 to 190 berries. Both openings still crossed the wood threshold at the same daily check.
+
+For winter, separate colonies started on year 2, winter day 1, the first winter after settlement in these openings. Each had 1,000 loose berries and either one or two full lodges. There were no protected bushes, irrigators or extra stores. Each colony either kept all its berries or used Convert surplus once before the first winter tick. The batch left 200 berries with one lodge and 400 with two at both rates. Replacement arrivals were disabled. Results are measured at the end of the 100-day winter, before spring harvest.
+
+| Bushes | Residents | Berries entering winter | At 8.5 berries per beaver per day | At 9.5 berries per beaver per day |
+| ---: | ---: | ---: | --- | --- |
+| 12 | 2 | 1,000 | 2 at 100% health, 1,000 berries | 2 at 100% health, 990 berries |
+| 12 | 2 | 200 | 2 at 100% health, 390 berries | 2 at 100% health, 190 berries |
+| 20 | 2 | 1,000 | 2 at 100% health, 1,000 berries | 2 at 100% health, 1,000 berries |
+| 20 | 2 | 200 | 2 at 100% health, 1,000 berries | 2 at 100% health, 1,000 berries |
+| 12 | 4 | 1,000 | 4 at 25% health, 0 berries | All four died on winter day 93 |
+| 12 | 4 | 400 | All four died on winter day 72 | All four died on winter day 61 |
+| 20 | 4 | 1,000 | 4 at 100% health, 750 berries | 4 at 100% health, 350 berries |
+| 20 | 4 | 400 | 4 at 100% health, 150 berries | 4 at 67.11% health, 0 berries |
+
+With one lodge and 12 bushes, the winter harvest balance falls from a 190-berry surplus to a 10-berry deficit. The stock left after one conversion easily covers that deficit. With two lodges and 20 bushes, the harvest shortfall rises from 250 to 650 berries. That makes keeping the starting stock consequential for residents' health. The higher rate puts most of the additional pressure on early expansion in these scenarios.
+
+### Eight-resident winter tests
+
 In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat {{ EXAMPLE_MEALS }} berries daily. Twenty ordinary bushes yield {{ EXAMPLE_HARVEST }} per day, leaving a {{ EXAMPLE_SHORTFALL }}-berry shortfall over {{ WINTER_DAYS }} days. Tests start with 6,000 berries and prevent replacement arrivals.
 
 | Strategy | Edible stock after spending | Outcome |
