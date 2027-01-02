@@ -99,6 +99,7 @@ The [workflow](../.github/workflows/deploy.yml) checks documentation, lint, Vite
 | Push | Branch with generated files | Site |
 | --- | --- | --- |
 | `main` | `gh-pages-devel` and `gh-pages` under `devel/` | [Staging](https://tucano.github.io/damn-beavers/devel/) |
+| `main` | `gh-pages` under `storybook/` | [Storybook](https://tucano.github.io/damn-beavers/storybook/) |
 | Numeric version tag such as `0.4.7` | `gh-pages` | [Production](https://tucano.github.io/damn-beavers/) |
 
 For staging, run `npm run build:staging` then `npm run preview:staging`. Check [the staging preview](http://localhost:4173/damn-beavers/devel/) for the Debug Panel and Git commit. Vite builds `dist-staging/` in staging mode with `NODE_ENV=development`. Staging uses separate saves, tab locks, language and panel preferences because both sites share an origin.
@@ -109,4 +110,4 @@ For production, run `npm run build` then `npm run preview`. Check [the productio
 
 In `tucano/damn-beavers`, set **Settings → Pages → Deploy from a branch** to `gh-pages` and `/ (root)`. Both environments use this site and the built-in `GITHUB_TOKEN`. The staging build script sets `NODE_ENV` directly, so no environment file is required.
 
-The workflow queues pushes to avoid concurrent writes to `gh-pages`. A push to `main` records the staging build on `gh-pages-devel` and replaces only `devel/` on `gh-pages`. A release or manual `npm run deploy` replaces production files while preserving `devel/`. After either workflow deployment, Actions explicitly requests a Pages build.
+The workflow queues pushes to avoid concurrent writes to `gh-pages`. A push to `main` records the staging build on `gh-pages-devel` and publishes `devel/` and `storybook/` together on `gh-pages`. A release or manual `npm run deploy` replaces production files while preserving `devel/` and `storybook/`. After either workflow deployment, Actions explicitly requests a Pages build.

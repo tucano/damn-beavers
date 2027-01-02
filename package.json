@@ -20,7 +20,7 @@
     "test": "vitest",
     "coverage": "vitest run --coverage",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --remove './!(devel){,/**}'",
+    "deploy": "gh-pages -d dist --remove './!(devel|storybook){,/**}'",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke",
     "test:e2e:ui": "playwright test --ui",
