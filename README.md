@@ -4,12 +4,15 @@
 
 <img src="docs/assets/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
 
-[Play Damn Beavers](https://tucano.github.io/damn-beavers/) · [Development version](https://tucano.github.io/damn-beavers/devel/) · [Roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
-
 Grow a beaver colony and keep it fed through winter in this incremental game inspired by [Kittens Game](https://kittensgame.com/web/). Choose English or Italian in the footer.
+
+## Links
+
+[Play Damn Beavers](https://tucano.github.io/damn-beavers/) · [Development version](https://tucano.github.io/damn-beavers/devel/) · [Roadmap](ROADMAP.md) · [Release history](docs/CHANGELOG.md)
 
 ## Table of contents
 
+- [Links](#links)
 - [Start a colony](#start-a-colony)
 - [Survive winter](#survive-winter)
 - [Save and return](#save-and-return)
@@ -18,8 +21,6 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
   - [Development, testing and deployment](docs/development.md)
   - [Balance and simulations](docs/balance.md)
   - [Game constants](docs/constants.md)
-  - [Roadmap](ROADMAP.md)
-  - [Release history](docs/CHANGELOG.md)
 - [License](#license)
 
 ## Start a colony
