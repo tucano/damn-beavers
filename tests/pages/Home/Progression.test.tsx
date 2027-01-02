@@ -1,7 +1,7 @@
 import { useProgressionStore } from '@/store/progressionStore';
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
@@ -11,6 +11,10 @@ import { useTimeStore } from '@/store/timeStore';
 import Home from '@/pages/Home/Home';
 
 vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
+
+function riverbankProjects() {
+  return within(screen.getByRole('heading', { name: 'Riverbank Projects' }).closest('section')!);
+}
 
 beforeEach(() => {
   useProgressionStore.getState().reset();
@@ -43,11 +47,12 @@ it('unlocks digging, updates the winter balance and stops at the last field', ()
   useMudStore.setState({ mud: 10 });
   useBeaverStore.getState().addBeavers(1);
   render(<Home />);
-  fireEvent.click(screen.getByRole('button', { name: /Build Workshop/ }));
+  const projects = riverbankProjects();
+  fireEvent.click(projects.getByRole('button', { name: /Build Workshop/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Assign 1 Mud Digger' }));
   expect(screen.getByTestId('beaver-item-0')).toHaveTextContent('Mud Digger');
   expect(screen.getByText(/Assign a Mud Digger/)).toBeVisible();
-  const protect = screen.getByRole('button', { name: /Protect Field/ });
+  const protect = projects.getByRole('button', { name: /Protect Field/ });
   expect(screen.getByText(/Enough mud to protect/)).toBeVisible();
   expect(protect).toHaveTextContent('+3.15 berries per winter day');
   fireEvent.click(protect);
@@ -79,7 +84,7 @@ it('takes a colony from survey funding to both research branches and protected m
   click(/Research Irrigation/);
   click(/^Assign 1 Irrigator$/);
   expect(screen.getByText('+6.30 − 17.00')).toBeVisible();
-  click(/Build Food Store/);
+  fireEvent.click(riverbankProjects().getByRole('button', { name: /Build Food Store/ }));
   click(/Store up to/);
   expect(screen.getByText('Loose Berries')).toBeVisible();
   expect(screen.getByRole('button', { name: /Store up to/ })).toBeDisabled();

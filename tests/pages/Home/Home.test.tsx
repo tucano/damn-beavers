@@ -21,25 +21,9 @@ beforeEach(() => {
   usePanelPreferencesStore.setState({ overrides: [] });
 });
 
-// Mock Lucide React icons
-vi.mock('lucide-react', () => ({
-    Hammer: () => null,
-    Warehouse: () => null,
-    TreePine: () => <div data-testid="tree-pine-icon" />,
-    Pickaxe: () => <div data-testid="pickaxe-icon" />,
-    Barrel: () => <div data-testid="barrel-icon" />,
-    ScrollText: () => <div data-testid="scroll-text-icon" />,
-    Settings2: () => <div data-testid="settings-icon" />,
-    Users: () => <div data-testid="users-icon" />,
-    Pause: () => <div data-testid="pause-icon" />,
-    Play: () => <div data-testid="play-icon" />,
-    Wheat: () => <div data-testid="wheat-icon" />,
-    Layers: () => <div data-testid="layers-icon" />,
-    Leaf: () => <div data-testid="leaf-icon" />,
-    Mountain: () => <div data-testid="mountain-icon" />,
-    Home: () => <div data-testid="home-icon" />,
-    Briefcase: () => <div data-testid="briefcase-icon" />,
-}));
+function villageActions() {
+    return within(screen.getByRole('heading', { name: 'Village Actions' }).closest('section')!);
+}
 
 describe('Home Component', () => {
     // Reset store before each test
@@ -75,7 +59,7 @@ describe('Home Component', () => {
             render(<Home />);
             fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
             fireEvent.click(screen.getByRole('button', { name: /Gather Berries/ }));
-            fireEvent.click(screen.getByRole('button', { name: /Berry Field/ }));
+            fireEvent.click(villageActions().getByRole('button', { name: /Berry Field/ }));
             advanceTicks(3 * TICKS_PER_DAY);
             expect(screen.getByText('Year 1 - Winter - Day 1')).toBeVisible();
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.00$/);
@@ -91,7 +75,7 @@ describe('Home Component', () => {
             useBerryFieldStore.setState({ berryFields: 2 });
             useBerryStore.setState({ berries: 20 });
             render(<Home />);
-            const field = screen.getByRole('button', { name: /Berry Field/ });
+            const field = villageActions().getByRole('button', { name: /Berry Field/ });
             expect(field).toHaveAccessibleDescription(/3.15 berries\/day/);
             advanceTicks(1);
             expect(screen.getByText('Year 1 - Spring - Day 1')).toBeVisible();
@@ -127,11 +111,12 @@ describe('Home Component', () => {
         useWoodStore.setState({ wood: LODGE_BASE_COST_WOOD });
         render(<Home />);
         expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
-        const lodge = screen.getByRole('button', { name: /Lodge/ });
+        const lodge = villageActions().getByRole('button', { name: /Build Lodge/ });
         expect(lodge).toHaveAccessibleDescription(/Unlocks the Job Board and Workshop/);
         fireEvent.click(lodge);
         expect(lodge).not.toHaveAccessibleDescription(/Unlocks/);
-        expect(screen.getByRole('button', { name: /Build Workshop/ })).toHaveTextContent('Unlocks Mud Diggers');
+        const projects = within(screen.getByRole('heading', { name: 'Riverbank Projects' }).closest('section')!);
+        expect(projects.getByRole('button', { name: /Build Workshop/ })).toHaveTextContent('Unlocks Mud Diggers');
         expect(screen.getByRole('heading', { name: 'Job Board' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Assign 1 Wood Gnawer' })).toBeDisabled();
     });
@@ -176,7 +161,7 @@ describe('Home Component', () => {
         useBerryStore.setState({ berries: 100 });
         render(<Home />);
         const action = screen.getByRole('button', { name: /Gnaw Wood/ });
-        expect(within(action).getByTestId('tree-pine-icon')).toBeInTheDocument();
+        expect(action.querySelector('svg.lucide-tree-pine')).toBeInTheDocument();
     });
 
     it('renders the Gather Berries button', () => {

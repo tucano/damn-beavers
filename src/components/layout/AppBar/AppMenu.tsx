@@ -5,20 +5,25 @@ import { LicenseDialog } from '@/components/common/LicenseDialog/LicenseDialog';
 import { SaveTransfer } from '@/features/saves/components/SaveTransfer';
 import { ResetColonyDialog } from '@/features/village/components/ResetColonyDialog';
 import { useMessages } from '@/i18n';
+import { AboutDialog } from './AboutDialog';
+
+const action = 'block w-full rounded-md px-2 py-1.5 text-left hover:bg-raised hover:text-gold';
+const divider = 'mx-2 my-1.5 border-0 border-t border-line';
 
 export function AppMenu() {
   const t = useMessages();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const aboutDialog = useRef<HTMLDialogElement>(null);
   const resetDialog = useRef<HTMLDialogElement>(null);
   const panelId = useId();
 
-  function openResetDialog() {
+  function openDialog(dialog: HTMLDialogElement | null) {
     setOpen(false);
     // The menu item will be hidden when the dialog returns focus.
     button.current?.focus();
-    resetDialog.current?.showModal();
+    dialog?.showModal();
   }
 
   useEffect(() => {
@@ -51,13 +56,20 @@ export function AppMenu() {
         <div className="px-2 py-1.5">
           <LanguageSelect />
         </div>
-        <LicenseDialog className="block w-full rounded-md px-2 py-1.5 text-left underline decoration-line underline-offset-4 hover:bg-raised hover:text-gold" />
-        <SaveTransfer actionClassName="block w-full rounded-md px-2 py-1.5 text-left hover:bg-raised hover:text-gold" />
-        <button type="button" aria-haspopup="dialog" onClick={openResetDialog}
+        <hr className={divider} />
+        <SaveTransfer actionClassName={action} />
+        <hr className={divider} />
+        <button type="button" aria-haspopup="dialog" onClick={() => openDialog(aboutDialog.current)} className={action}>
+          {t.about}
+        </button>
+        <LicenseDialog className={action} />
+        <hr className={divider} />
+        <button type="button" aria-haspopup="dialog" onClick={() => openDialog(resetDialog.current)}
           className="block w-full rounded-md px-2 py-1.5 text-left text-danger hover:bg-danger/10">
           {t.resetAll}
         </button>
       </div>
+      <AboutDialog dialogRef={aboutDialog} />
       <ResetColonyDialog dialogRef={resetDialog} />
     </div>
   );

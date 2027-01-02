@@ -14,6 +14,6 @@ Edit generated guides in their adjacent `.md.in` templates and run `npm run docs
 - Pushes to `main` deploy staging to `gh-pages-devel` and the `devel/` directory on `gh-pages`. Numeric version tags update the root of `gh-pages` while preserving `devel/`. Both branches contain generated output.
 - Keep shared balance values in `src/config/game.ts`. Check units carefully. Use `TICKS_PER_DAY` for day conversions. Update the corresponding tests under `tests/` when changing stores or components.
 - When changing time or resource logic, compare individual ticks with multi-day advances and check season boundaries. Keep the equivalence checks in `tests/simulation/simulateTicks.test.ts` passing.
-- After a change, run the smallest set of tests that covers the affected behavior. Target specific test files or cases and run the full suite only when the change is broad enough to warrant it.
+- After any change, run the full unit test suite with `npm test -- --run` before committing or reporting completion. Use targeted tests while iterating, then rerun the full suite after the last edit to catch regressions across features.
 - For code changes, run `npm run lint` and `npm run build`. For gameplay changes, also exercise the affected interactions in the browser.
 - Run simulation commands (`npm run simulate*`) and end-to-end test suites only when the user explicitly requests them.

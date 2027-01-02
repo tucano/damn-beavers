@@ -6,6 +6,7 @@ import { useLodgeStore } from '@/store/lodgeStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { AppBar } from '@/components/layout/AppBar/AppBar';
 import { exportGameSave } from '@/saves/saveTransfer';
+import { version } from '../../../../package.json';
 
 beforeEach(() => {
     useMudStore.getState().reset();
@@ -51,6 +52,23 @@ it('reveals game options and dismisses them with Escape or a click outside', asy
     await user.click(button);
     await user.click(screen.getByRole('heading', { name: 'Damn Beavers' }));
     expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('opens About from the menu and shows the current game version and repository', async () => {
+    const user = userEvent.setup();
+    render(<AppBar />);
+    const menu = screen.getByRole('button', { name: 'Game menu' });
+    const dialog = screen.getByText('About Damn Beavers').closest('dialog')!;
+    Object.assign(dialog, { showModal: () => dialog.setAttribute('open', '') });
+
+    await user.click(menu);
+    await user.click(screen.getByRole('button', { name: 'About' }));
+
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    expect(menu).toHaveFocus();
+    const about = within(screen.getByRole('dialog', { name: 'About Damn Beavers' }));
+    expect(about.getByText(`Version ${version}`, { exact: false })).toBeVisible();
+    expect(about.getByRole('link', { name: 'GitHub repository' })).toHaveAttribute('href', 'https://github.com/tucano/damn-beavers');
 });
 
 it('resets the colony from the game menu only on confirmation', async () => {
