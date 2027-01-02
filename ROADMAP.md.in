@@ -14,6 +14,13 @@
 3. **Test the choice between housing, protection and research.** Watch new players from their first Workshop through their first earthen bank or Riverbank Survey. Compare spending on a second lodge, assigning a Mud Digger to protect bushes, and pursuing Irrigation or the River Sawmill when each is available. Preview the next cost and expected benefit where players make that choice. Record time to the next lodge, worker-days diverted from wood and winter food balance. [Opening strategies](docs/balance.md#opening-strategies) · [Playtest setup](docs/development.md#playtests)
 4. **Restore a path past six lodges.** At 11 Wood Piles, capacity is {{ ELEVEN_PILES_CAPACITY }} wood. The next pile costs {{ TWELFTH_PILE_COST }} and the seventh lodge costs {{ SEVENTH_LODGE_COST }}. Compare later piles with larger capacity gains against slower growth in pile prices. Check that the normal purchase sequence can reach the seventh lodge and that storage still shapes the earlier openings. Repeat the survival simulations with regular wood spending so full wood storage does not shut off berry conversion. [Opening strategies](docs/balance.md#opening-strategies) · [Simulation limitations](docs/balance.md#baseline-survival-over-five-winters)
 
+## Proposed gameplay changes
+
+- **Stagger starvation deaths.** During a food shortage, beavers die one at a time.
+- **Add resource costs to jobs.** Mud Diggers consume a small amount of wood while digging. Irrigators spend wood and mud to build irrigation works.
+- **Add construction time.** Buildings take time to complete and provide their benefits once construction finishes.
+- **Make exploration longer and riskier.** Explorations take longer and can fail. The exploring beaver returns injured after a failed expedition.
+
 ## Ideas for later
 
 - Try seasonal floods or droughts with advance warning.
