@@ -17,9 +17,25 @@ In a fresh Kittens Game save on version `1.6.1.12.r184`, ten Gather catnip click
 
 Reference rules beyond the playthrough come from the Kittens Game wiki. [Bonfire buildings](https://wiki.kittensgame.com/en/game-tabs/bonfire) · [Outpost jobs](https://wiki.kittensgame.com/en/game-tabs/outpost) · [Seasons and clock](https://wiki.kittensgame.com/en/general-information/game-mechanics)
 
-- **The long stretch is between the first wood and the first resident.** The conversion rate is identical, so the first hut costs 500 catnip in conversions and the first lodge costs 5,000 berries, before planting costs or food reserves. The first hut fits within one full catnip stockpile. The first lodge takes at least five full berry stockpiles' worth of harvest, even before retaining food. Damn Beavers shows the housing goal at the first positive wood balance, but workers arrive only after the lodge is built.
+- **Funding housing takes more conversions in Damn Beavers.** The conversion rate is identical, so the first hut costs 500 catnip in conversions and the first lodge costs 5,000 berries, before planting costs or food reserves. The first hut fits within one full catnip stockpile. The first lodge takes at least five full berry stockpiles' worth of harvest, even before retaining food. Damn Beavers shows the housing goal at the first positive wood balance, and workers arrive after the lodge is built.
 - **Spring changes the pace in opposite ways.** Kittens Game uses 2 seconds per day and starts in spring. Its 12 fields produce enough for two kittens in spring, then fall from 11.25 to 7.5 catnip per second in summer against a base demand of 8.5. Damn Beavers uses 1 second per day and starts in winter. All three openings below reach their first lodge in the following spring, after the 100-day opening winter. The next winter cuts ordinary bush output to a quarter of base yield, so the full-lodge winter forecast gives a different answer from the 10-day conversion reserve. [Kittens' base food demand](https://wiki.kittensgame.com/en/general-information/resources/kittens)
-- **Playtest the gap before housing.** Record the time and number of interactions from first wood to first assigned Wood Gnawer, and check whether players reinvest in bushes or wait for the lodge. One candidate is to show progress toward the lodge and the benefit of planting another bush where players already convert berries. After settlement, observe when players choose to keep making wood, protect bushes or start the survey.
+- **Playtest the gap before housing.** Check whether new players reinvest in bushes or wait for the lodge, and how often they convert food along the way. One candidate is to show progress toward the lodge and the benefit of planting another bush where players already convert berries. After settlement, observe when players choose to keep making wood, protect bushes or start the survey.
+
+### Observed browser playthroughs
+
+One fresh save per game at normal speed, using the visible game controls. Times are real seconds from the first Gather click, rounded to the nearest second, and include time spent interacting with the browser. Each run gathered the first ten food units by hand, spent the passive harvest on 12 fields or bushes, then converted food to wood. Kittens Game `1.6.1.12.r184` used five individual refinements. Damn Beavers `v0.6.0` used one Gnaw Wood action and seven Convert surplus batches. Both assigned the first available resident to wood production.
+
+| Observed milestone | Kittens Game | Damn Beavers |
+| --- | ---: | ---: |
+| First field or bush planted | 10 s | 5 s |
+| 12 fields or bushes planted | 69 s | 25 s |
+| First wood converted | 76 s | 30 s |
+| First hut or lodge built | 115 s | 121 s |
+| First Woodcutter or Wood Gnawer assigned | 135 s | 127 s |
+
+Damn Beavers reached first wood earlier, then spent about 91 seconds funding the lodge, compared with about 39 seconds from first wood to the hut. Housing came later in Damn Beavers, on spring day 22, and the shorter wait for an arrival let it assign a worker about eight seconds earlier in this pair of runs. The observed waits from housing to assignment were about 6 seconds in Damn Beavers and 20 in Kittens Game. Beaver arrivals are random, so this single pair cannot establish which game typically gets to the first worker sooner.
+
+For 12 fields, the existing Kittens Game estimate below puts the hut at 100 seconds. The observed hut took 115 seconds. That estimate covers housing only. With 12 bushes, the controlled Damn Beavers browser test reaches the first lodge at 120 seconds and forces the first arrival and assignment six game days later, equivalent to 126 seconds at default speed. The live run reached those milestones at 121 and 127 seconds.
 
 ## Opening strategies
 
