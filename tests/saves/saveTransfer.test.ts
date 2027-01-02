@@ -31,9 +31,9 @@ afterEach(() => {
 });
 
 it('round-trips the live colony through a versioned file and persists the imported state immediately', async () => {
-  useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 88, age: 5, birthday: 3, job: 'woodGnawer', stamina: 110 }]);
+  useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 88, age: 5, birthday: 3, job: 'woodGnawer' }]);
   useBerryBushStore.setState({ berryBushes: 3 });
-  useLodgeStore.setState({ lodges: 1 });
+  useLodgeStore.setState({ lodges: 1, construction: { lodge: 17 } });
   useLogStore.getState().addLog('First lodge', 'success');
   useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   useProjectStore.setState({
@@ -56,6 +56,7 @@ it('round-trips the live colony through a versioned file and persists the import
   expect(JSON.parse(persisted.records['berry-storage']).state.berries).toBe(43.5);
   expect(JSON.parse(persisted.records['time-storage']).state.savedAt).toBe(Date.now());
   expect(useTimeStore.getState().offlineDays).toBe(0);
+  expect(useLodgeStore.getState().construction).toEqual({ lodge: 17 });
 
   await Promise.all(stores.map(store => store.persist.rehydrate()));
   const restored = JSON.parse(exportGameSave());

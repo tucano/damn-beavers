@@ -19,24 +19,28 @@ export function berryDemandPerTick(population: number, config = DEFAULT_GAME_CON
   return population * config.BERRY_CONSUMPTION_PER_TICK;
 }
 
-// Everyone present before feeding receives the same fraction of a full ration.
-export function shareMeal(berries: number, population: number, config = DEFAULT_GAME_CONFIG) {
+const MEAL_EPSILON = 1e-9;
+
+export function colonyMeal(berries: number, population: number, config = DEFAULT_GAME_CONFIG) {
   const demand = berryDemandPerTick(population, config);
-  const remaining = Math.max(0, berries - demand);
-  // Repeated subtraction can leave an exact meal a few decimal places short.
-  const missing = demand - berries;
-  const shortage = demand > 0 && missing > 1e-9 ? missing / demand : 0;
+  const shortage = demand - berries > MEAL_EPSILON;
   return {
-    remaining,
-    ration: 1 - shortage,
-    damage: shortage * config.STARVATION_DAMAGE_PER_TICK,
-    recovery: population > 0 && shortage === 0 ? config.HEALTH_RECOVERY_PER_TICK : 0,
+    remaining: Math.max(0, berries - demand),
+    shortage,
+    fed: shortage ? Math.floor((berries + MEAL_EPSILON) / config.BERRY_CONSUMPTION_PER_TICK) : population,
   };
 }
 
+// Earlier residents take their full meal first. Only the next resident can receive a partial meal.
+export function hungerDamage(berries: number, position: number, config = DEFAULT_GAME_CONFIG) {
+  const ration = config.BERRY_CONSUMPTION_PER_TICK;
+  const missing = (position + 1) * ration - berries;
+  return missing > MEAL_EPSILON ? Math.min(1, missing / ration) * config.STARVATION_DAMAGE_PER_TICK : 0;
+}
+
 // An arrival eats for the first time on the following tick.
-export function canWelcome(meal: ReturnType<typeof shareMeal>, nextCrop: number, residents: number, config = DEFAULT_GAME_CONFIG) {
-  return meal.damage === 0 && shareMeal(meal.remaining + nextCrop, residents + 1, config).damage === 0;
+export function canWelcome(meal: ReturnType<typeof colonyMeal>, nextCrop: number, residents: number, config = DEFAULT_GAME_CONFIG) {
+  return !meal.shortage && !colonyMeal(meal.remaining + nextCrop, residents + 1, config).shortage;
 }
 
 // Outside winter, plan for the next year. During winter use the current harvest.

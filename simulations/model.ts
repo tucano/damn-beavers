@@ -1,6 +1,7 @@
 import { DEFAULT_GAME_CONFIG } from '../src/config/game.ts';
 import { colonyTick, type Colony, type Events } from '../src/utils/colonyTick.ts';
 import { foodReserve, surplusWood } from '../src/utils/economy.ts';
+import { advanceConstruction, constructionTicks, type Construction } from '../src/utils/construction.ts';
 
 import { storageCapacity, storageCost, woodSpace, type Resource } from '../src/utils/storage.ts';
 
@@ -19,6 +20,7 @@ export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_
     irrigation: false, irrigatedBushes: 0, sawmill: 0, berries: 0, wood: 0, mud: 0, science: 0,
   };
   const buildings = { berries: 0, wood: 0, mud: 0, science: 0 };
+  const sites: Construction = {};
   const lost = { ...buildings };
   const initialCapacity = (key: Resource) => limited ? storageCapacity(key, 0, config) : Infinity;
   const caps = { berries: initialCapacity('berries'), wood: initialCapacity('wood'), mud: initialCapacity('mud'), science: initialCapacity('science') };
@@ -33,9 +35,16 @@ export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_
     arrival: () => {},
     surveyed: () => {},
   };
+  const finish = (kind: keyof Construction, count: number) => {
+    if (limited && kind in caps) {
+      const resource = kind as Resource;
+      caps[resource] = storageCapacity(resource, count, config);
+    }
+  };
   function advance(day: number) {
     for (let tick = day * config.TICKS_PER_DAY + 1; tick <= (day + 1) * config.TICKS_PER_DAY; tick++) {
       colonyTick(config, state, tick, events, caps, undefined, lost);
+      advanceConstruction(state, sites, buildings, finish, config);
       if (deaths && !state.beavers.length) wiped = true;
     }
   }
@@ -52,11 +61,10 @@ export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_
   }
   function expand(key: Resource) {
     const cost = price(key);
-    if (!limited || state.wood < cost) return false;
+    if (!limited || sites[key] || state.wood < cost) return false;
     state.wood -= cost;
     spent += cost;
-    buildings[key]++;
-    caps[key] = storageCapacity(key, buildings[key], config);
+    sites[key] = constructionTicks(key, config);
     return true;
   }
   function metrics() {
@@ -67,5 +75,5 @@ export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_
       lostBerries: lost.berries, lostWood: lost.wood, lostMud: lost.mud, lostScience: lost.science,
     };
   }
-  return { state, caps, buildings, advance, expand, convert, price, metrics };
+  return { state, caps, buildings, sites, advance, expand, convert, price, metrics };
 }

@@ -1,12 +1,12 @@
 import { en } from '@/i18n/en';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
-import { DEFAULT_GAME_CONFIG, MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
+import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { ActivityEvent, LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
 import { retainActivity } from '@/utils/activityLog';
-import { staminaFor } from '@/utils/beaverHealth';
+import { lodgeConstruction, projectConstruction, type Construction, type ConstructionKind } from '@/utils/construction';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -49,6 +49,21 @@ function isCount(value: unknown): value is number {
 
 function isPositiveNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function readConstruction<K extends ConstructionKind>(value: unknown, kinds: readonly K[], reportDamage: () => void) {
+  const construction: Construction<K> = {};
+  if (value === undefined) return construction;
+  if (!isRecord(value)) {
+    reportDamage();
+    return construction;
+  }
+  for (const [key, remaining] of Object.entries(value)) {
+    const kind = kinds.find(kind => kind === key);
+    if (kind && isCount(remaining) && remaining > 0) construction[kind] = remaining;
+    else reportDamage();
+  }
+  return construction;
 }
 
 function isActivityEvent(value: unknown): value is ActivityEvent {
@@ -102,7 +117,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
         if (isCount(n) && Number.isSafeInteger(storageCost(key, n))) buildings[key] = n;
         else reportDamage();
       }
-      return { version, state: { buildings } };
+      return { version, state: { buildings, construction: readConstruction(state.construction, resources, reportDamage) } };
     }
     case 'beaver-storage': {
       const beavers: Beaver[] = [];
@@ -116,15 +131,12 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
           reportDamage();
           continue;
         }
-        const { name, health, age, birthday, stamina } = entry;
+        const { name, health, age, birthday } = entry;
         const job = isJob(entry.job) ? entry.job : undefined;
-        const validStamina = isCount(stamina)
-          && stamina >= DEFAULT_GAME_CONFIG.MIN_BEAVER_STAMINA && stamina <= DEFAULT_GAME_CONFIG.MAX_BEAVER_STAMINA;
         if (!isCount(age) || !isCount(birthday) || job !== entry.job) reportDamage();
-        if (stamina !== undefined && !validStamina) reportDamage();
         beavers.push({
           name, health, age: isCount(age) ? age : 0, birthday: isCount(birthday) ? birthday : 0,
-          job, stamina: validStamina ? stamina : staminaFor(beavers.length),
+          job,
         });
       }
       return { version, state: { beavers } };
@@ -158,7 +170,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
         workshop: state.workshop === true,
         protectedBushes: state.workshop === true && isCount(state.protectedBushes) ? state.protectedBushes : 0,
       };
-      return { version, state: progress };
+      return { version, state: { ...progress, construction: readConstruction(state.construction, projectConstruction, reportDamage) } };
     }
     case 'log-storage': {
       const logs = Array.isArray(state.logs) ? state.logs.filter(isLog) : [];
@@ -170,7 +182,13 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       const field = key === 'lodge-storage' ? 'lodges' : 'berryBushes';
       const count = state[field];
       if (!isCount(count)) reportDamage();
-      return { version, state: { [field]: isCount(count) ? count : 0 } };
+      return {
+        version,
+        state: {
+          [field]: isCount(count) ? count : 0,
+          ...(key === 'lodge-storage' ? { construction: readConstruction(state.construction, lodgeConstruction, reportDamage) } : {}),
+        },
+      };
     }
     default:
       // Resource and clock stores validate their own fields during merge.

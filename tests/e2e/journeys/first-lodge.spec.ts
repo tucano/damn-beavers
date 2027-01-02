@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from '../../../src/config/game';
 import { test, expect } from '../fixtures/game.fixture';
 
 // J02 — Can the player predict how much food will remain after funding a lodge?
@@ -17,6 +18,11 @@ test('J02 @smoke Turn surplus into a first lodge', async ({ game, page }) => {
   // The first purchase turns the unlock preview into usable controls.
   // Later lodges add housing, so their tooltip should drop the preview.
   await lodge.click();
+  await expect(lodge).toContainText('Under construction');
+  await expect(game.jobs).toHaveCount(0);
+  await page.reload();
+  await expect(lodge).toContainText('Under construction');
+  await game.advanceDays(DEFAULT_GAME_CONFIG.LODGE_BUILD_DAYS);
   await expect(lodge).not.toHaveAccessibleDescription(/Unlocks/);
   await expect(game.button(/Build Workshop/)).toContainText('Unlocks Mud Diggers');
   await expect(game.stat('wood')).toHaveCount(0);

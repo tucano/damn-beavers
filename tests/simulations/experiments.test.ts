@@ -56,10 +56,13 @@ it('limits production after meals, charges upgrades and preserves food when wood
   for (const key of resources) {
     wood -= storageCost(key, 0);
     expect(run.expand(key)).toBe(true);
-    expect(run.caps[key]).toBe(storageCapacity(key, 1));
-    expect(run.price(key)).toBe(storageCost(key, 1));
+    expect(run.caps[key]).toBe(storageCapacity(key, 0));
+    expect(run.price(key)).toBe(storageCost(key, 0));
   }
   expect(run.state.wood).toBe(wood);
+  run.advance(1);
+  run.advance(2);
+  for (const key of resources) expect(run.caps[key]).toBe(storageCapacity(key, 1));
 });
 
 it('uses the run configuration for tick timing, seasonal harvest, feeding and work', () => {
@@ -92,19 +95,22 @@ it('uses custom capacities, prices and meal reserves when spending resources', (
   expect(run.expand('wood')).toBe(false);
   run.state.wood = 5;
   expect(run.expand('wood')).toBe(true);
+  expect(run.caps.wood).toBe(15);
+  run.advance(0);
+  run.advance(1);
   expect(run.caps.wood).toBe(30);
   expect(run.price('wood')).toBe(10);
 });
 
 it('uses the custom calendar and purchase costs in progression', () => {
   const config = createGameConfig({
-    TICKS_PER_DAY: 1, WINTER_DAYS: 1, SPRING_DAYS: 1, SUMMER_DAYS: 1, AUTUMN_DAYS: 1,
+    TICKS_PER_DAY: 1, WINTER_DAYS: 1, SPRING_DAYS: 1, SUMMER_DAYS: 1,
     BERRY_BUSH_PRODUCTION_PER_DAY: 10, FIRST_WINTER_YIELD: 1, BERRY_BUSH_BASE_COST: 1,
     BERRIES_PER_WOOD: 1, WOOD_RESERVE_DAYS: 0, LODGE_BASE_COST_WOOD: 1, WORKSHOP_COST: 1,
-    BEAVER_ARRIVAL_CHANCE_PER_DAY: 0,
+    BEAVER_ARRIVAL_CHANCE_PER_DAY: 0, AUTUMN_DAYS: 6,
   });
   const result = progression(42, true, { ...openings[0], bushes: 2 }, config);
-  expect(result).toMatchObject({ bushes: 2, firstLodge: 2, workshop: 3, secondLodge: 4, berriesDay: 20 });
+  expect(result).toMatchObject({ bushes: 2, firstLodge: 5, workshop: 7, secondLodge: 0, berriesDay: 20 });
 });
 
 it('keeps survival metrics finite when the colony is empty before the second winter', () => {

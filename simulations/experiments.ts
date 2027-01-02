@@ -4,8 +4,9 @@ import { berryBushCost, lodgeCost, sawmillCost } from '../src/utils/buildingCost
 import { berryHarvestPerTick } from '../src/utils/food.ts';
 import { housingCapacity, woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
-import { countWorkers, staminaFor } from '../src/utils/beaverHealth.ts';
+import { countWorkers } from '../src/utils/beaverHealth.ts';
 import { irrigationCapacity } from '../src/utils/jobResources.ts';
+import { constructionTicks } from '../src/utils/construction.ts';
 
 export const openings = [
   { strategy: 'farm', bushes: 28, stores: 0, mills: 0, workshopAfter: 1 },
@@ -29,7 +30,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     if (c.wood < cost) run.convert();
     return c.wood >= cost;
   }
-  function purchase(day: number) {
+  function purchase() {
     if (c.berryBushes < plan.bushes) {
       const cost = berryBushCost(c.berryBushes, config);
       if (c.berries < cost) return false;
@@ -38,17 +39,17 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       return true;
     }
     if (limited && run.buildings.berries < plan.stores) {
-      return fund(run.price('berries')) && run.expand('berries');
+      return !run.sites.berries && fund(run.price('berries')) && run.expand('berries');
     }
     if (!c.workshop && c.lodges >= plan.workshopAfter) {
-      if (!fund(config.WORKSHOP_COST)) return false;
+      if (run.sites.workshop || !fund(config.WORKSHOP_COST)) return false;
       c.wood -= config.WORKSHOP_COST;
-      c.workshop = true;
-      dates.workshop = day;
+      run.sites.workshop = constructionTicks('workshop', config);
       return true;
     }
     const mill = sawmillCost(c.sawmill, config);
     if (c.sawmill < targetMills && c.lodges >= mill.lodges) {
+      if (run.sites.sawmill) return false;
       if (c.survey === null) {
         if (!fund(config.SURVEY_WOOD) || c.mud < config.SURVEY_MUD) return false;
         c.wood -= config.SURVEY_WOOD;
@@ -60,26 +61,27 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
       if (!fund(mill.wood) || c.science < mill.science) return false;
       c.wood -= mill.wood;
       c.science -= mill.science;
-      c.sawmill++;
-      dates.firstMill ||= day;
+      run.sites.sawmill = constructionTicks('sawmill', config);
       return true;
     }
-    if (c.lodges >= 4) return false;
+    if (c.lodges >= 4 || run.sites.lodge || run.sites.wood) return false;
     const cost = lodgeCost(c.lodges, config);
     if (cost > cap.wood) return fund(run.price('wood')) && run.expand('wood');
     if (!fund(cost)) return false;
     c.wood -= cost;
-    c.lodges++;
-    if (c.lodges === 1) dates.firstLodge = day;
-    if (c.lodges === 2) dates.secondLodge = day;
-    if (c.lodges === 4) dates.fourthLodge = day;
+    run.sites.lodge = constructionTicks('lodge', config);
     return true;
   }
   for (let day = 1; day <= config.DAYS_IN_YEAR; day++) {
     run.advance(day - 1);
+    if (c.lodges >= 1) dates.firstLodge ||= day;
+    if (c.lodges >= 2) dates.secondLodge ||= day;
+    if (c.lodges >= 4) dates.fourthLodge ||= day;
+    if (c.workshop) dates.workshop ||= day;
+    if (c.sawmill > 0) dates.firstMill ||= day;
     if (c.beavers.length) dates.worker ||= day;
     if (c.survey === config.SURVEY_WORK) dates.survey ||= day;
-    if (purchase(day)) {
+    if (purchase()) {
       longestWait = Math.max(longestWait, day - lastPurchase - 1);
       lastPurchase = day;
     } else if (!dates.fourthLodge) idleDays++;
@@ -124,9 +126,8 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   c.irrigatedBushes = irrigationCapacity(c.berryBushes, irrigators, config);
   c.workshop = true;
   c.survey = config.SURVEY_WORK;
-  c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, (_, index) => ({
+  c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, () => ({
     name: 'Resident', birthday: 0, age: config.WINTER_DAYS, health: config.MAX_BEAVER_HEALTH,
-    stamina: staminaFor(index, config),
   }));
   let winterStock = 0;
   let winterDeaths = 0;

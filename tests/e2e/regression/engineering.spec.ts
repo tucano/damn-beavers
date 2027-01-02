@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from '../../../src/config/game';
 import { test, expect, type Game } from '../fixtures/game.fixture';
 
 test.use({ colony: { lodges: 1, berries: 4290, bushes: 6, residents: ['Ash', 'Fir'] } });
@@ -5,6 +6,7 @@ test.use({ colony: { lodges: 1, berries: 4290, bushes: 6, residents: ['Ash', 'Fi
 async function fundSurvey(game: Game, remainingWood = '0.60') {
   await game.button(/Convert surplus/).click();
   await game.button(/Build Workshop/).click();
+  await game.advanceDays(DEFAULT_GAME_CONFIG.WORKSHOP_BUILD_DAYS);
   const survey = game.button(/Survey Riverbank/);
   await expect(survey).toBeDisabled();
   await game.button(/^Assign all Mud Diggers$/).click();
@@ -46,7 +48,7 @@ test.describe('irrigation after surveying', () => {
     await game.button(/^Unassign all Mud Diggers$/).click();
     await game.button(/^Assign all Irrigators$/).click();
     await page.reload();
-    await expect(game.stat('berry')).toHaveText('188.20');
+    await expect(game.stat('berry')).toHaveText(/^<?188\.00$/);
     await expect(game.button(/^Unassign all Irrigators$/)).toBeEnabled();
     await expect(page.getByText('Bushes equipped for irrigation · 0 / 6')).toBeVisible();
     await game.advanceDays(1);
@@ -58,6 +60,6 @@ test.describe('irrigation after surveying', () => {
     if (test.info().project.name === 'development') {
       await expect(page.getByText('+37.80 − 19.00')).toBeVisible();
     }
-    await expect(game.stat('berry')).toHaveText('205.11');
+    await expect(game.stat('berry')).toHaveText('204.91');
   });
 });

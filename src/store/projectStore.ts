@@ -11,13 +11,17 @@ import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
 import { logActivity } from './logStore';
 import type { ProjectProgress } from '@/types/project';
+import { constructionTicks, projectConstruction, type Construction } from '@/utils/construction';
 
-const initial: ProjectProgress = {
+type ProjectConstruction = Construction<(typeof projectConstruction)[number]>;
+const initial: ProjectProgress & { construction: ProjectConstruction } = {
   workshop: false, sawmill: 0, protectedBushes: 0, survey: null,
   science: 0, irrigation: false, irrigatedBushes: 0,
+  construction: {},
 };
 
 interface ProjectState extends ProjectProgress {
+  construction: ProjectConstruction;
   researchIrrigation: () => void;
   upgradeSawmill: () => void;
   startSurvey: () => void;
@@ -45,34 +49,32 @@ export const useProjectStore = create<ProjectState>()(persist(
       logActivity({ kind: 'purchase', item: 'survey', count: 1 });
     },
     upgradeSawmill: () => {
-      const { sawmill, science, survey } = get();
-      if (survey !== SURVEY_WORK || sawmill >= SAWMILL_LEVELS) return;
+      const { sawmill, science, survey, construction } = get();
+      if (survey !== SURVEY_WORK || sawmill >= SAWMILL_LEVELS || construction.sawmill) return;
       const cost = sawmillCost(sawmill);
       const wood = useWoodStore.getState();
       if (useLodgeStore.getState().lodges < cost.lodges || wood.wood < cost.wood || science < cost.science) return;
       wood.adjustBalance(-cost.wood);
-      set({ sawmill: sawmill + 1, science: science - cost.science });
-      logActivity({ kind: 'purchase', item: 'sawmill', count: sawmill + 1 });
+      set({ science: science - cost.science, construction: { ...construction, sawmill: constructionTicks('sawmill') } });
     },
     protectBush: () => {
-      const { workshop, protectedBushes } = get();
+      const { workshop, protectedBushes, construction } = get();
       const mud = useMudStore.getState();
       const cost = protectionCost(protectedBushes);
-      if (!workshop || protectedBushes >= useBerryBushStore.getState().berryBushes
+      if (!workshop || construction.riverbank || protectedBushes >= useBerryBushStore.getState().berryBushes
         || mud.mud < cost) return;
       mud.adjustBalance(-cost);
-      set({ protectedBushes: protectedBushes + 1 });
-      logActivity({ kind: 'purchase', item: 'riverbank', count: protectedBushes + 1 });
+      set({ construction: { ...construction, riverbank: constructionTicks('riverbank') } });
     },
     buildWorkshop: () => {
       const wood = useWoodStore.getState();
-      if (get().workshop || !useLodgeStore.getState().lodges || wood.wood < WORKSHOP_COST) return;
+      const { workshop, construction } = get();
+      if (workshop || construction.workshop || !useLodgeStore.getState().lodges || wood.wood < WORKSHOP_COST) return;
       wood.adjustBalance(-WORKSHOP_COST);
-      set({ workshop: true });
-      logActivity({ kind: 'purchase', item: 'workshop', count: 1 });
+      set({ construction: { ...construction, workshop: constructionTicks('workshop') } });
     },
     reset: () => set(initial),
   }),
-  { name: 'project-storage', storage: saveStorage<ProjectProgress>() },
+  { name: 'project-storage', storage: saveStorage<typeof initial>() },
 ));
 

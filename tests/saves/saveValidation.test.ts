@@ -11,17 +11,15 @@ it.each([
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
   expect(readSave('project-storage', raw, report)?.state).toEqual({
-    workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0,
+    workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0, construction: {},
   });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 
-it('adds stamina to legacy residents while keeping their assignments', () => {
+it('discards legacy stamina while keeping assignments', () => {
   const report = vi.fn();
   const state = { beavers: [{ name: 'Ash', age: 2, health: 100, birthday: 0, job: 'mudDigger' }] };
-  expect(readSave('beaver-storage', JSON.stringify({ state }), report)?.state).toEqual({
-    beavers: [{ ...state.beavers[0], stamina: 100 }],
-  });
+  expect(readSave('beaver-storage', JSON.stringify({ state: { beavers: [{ ...state.beavers[0], stamina: 115 }] } }), report)?.state).toEqual(state);
   expect(report).not.toHaveBeenCalled();
 });
 
@@ -51,7 +49,7 @@ it('restores valid storage counts without hydrating invalid levels or actions', 
     buildings: { berries: 2, wood: 1.5, mud: -1, science: 9999 }, reset: 'invalid',
   } });
   expect(readSave('capacity-storage', raw, report)?.state).toEqual({
-    buildings: { berries: 2, wood: 0, mud: 0, science: 0 },
+    buildings: { berries: 2, wood: 0, mud: 0, science: 0 }, construction: {},
   });
   expect(report).toHaveBeenCalled();
 });

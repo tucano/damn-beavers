@@ -9,6 +9,7 @@ import { expect, it } from 'vitest';
 import { useProjectStore } from '@/store/projectStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBeaverStore } from '@/store/beaverStore';
+import { constructionTicks } from '@/utils/construction';
 import { useTimeStore } from '@/store/timeStore';
 
 it('requires a lodge and full payment, charges once and boosts live and batched work', () => {
@@ -28,10 +29,15 @@ it('requires a lodge and full payment, charges once and boosts live and batched 
   useBerryStore.setState({ berries: 100 });
   useBeaverStore.getState().addBeavers(2);
   useBeaverStore.getState().assignJob('woodGnawer', 2);
-  useTimeStore.getState().tick();
-  expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + rate);
+  const duration = constructionTicks('workshop');
+  const clock = useTimeStore.getState();
+  clock.advanceTicks(duration - 1);
+  expect(useProjectStore.getState().workshop).toBe(false);
+  clock.tick();
+  expect(useProjectStore.getState().workshop).toBe(true);
+  expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + duration * rate / WORKSHOP_MULTIPLIER);
   useTimeStore.getState().advanceDays(2);
-  expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + rate * (1 + 2 * TICKS_PER_DAY));
+  expect(useWoodStore.getState().wood).toBeCloseTo(60 - WORKSHOP_COST + duration * rate / WORKSHOP_MULTIPLIER + rate * 2 * TICKS_PER_DAY);
   reset();
   expect(useProjectStore.getState().workshop).toBe(false);
 });
@@ -51,6 +57,8 @@ it('protects only unprotected bushes with sufficient mud and a workshop', () => 
   protectBush();
   protectBush();
   expect(useMudStore.getState().mud).toBe(20 - protectionCost(0));
+  expect(useProjectStore.getState().protectedBushes).toBe(0);
+  useTimeStore.getState().advanceTicks(constructionTicks('riverbank'));
   expect(useProjectStore.getState().protectedBushes).toBe(1);
   reset();
   expect(useProjectStore.getState().protectedBushes).toBe(0);
@@ -97,6 +105,9 @@ it('requires a completed survey and science for irrigation and charges once', ()
 it('requires a completed survey, housing and payment for each sawmill level', () => {
   const { reset, upgradeSawmill } = useProjectStore.getState();
   reset();
+  useBeaverStore.getState().reset();
+  useBerryStore.getState().reset();
+  useBerryBushStore.getState().reset();
   const first = sawmillCost(0);
   useProjectStore.setState({ workshop: true, science: first.science });
   useLodgeStore.setState({ lodges: first.lodges });
@@ -119,6 +130,8 @@ it('requires a completed survey, housing and payment for each sawmill level', ()
     expect(useProjectStore.getState().sawmill).toBe(level);
     useProjectStore.setState({ science });
     upgradeSawmill();
+    expect(useProjectStore.getState()).toMatchObject({ sawmill: level, science: 0 });
+    useTimeStore.getState().advanceTicks(constructionTicks('sawmill'));
     expect(useProjectStore.getState()).toMatchObject({ sawmill: level + 1, science: 0 });
     expect(useWoodStore.getState().wood).toBe(0);
   }

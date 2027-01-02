@@ -10,9 +10,7 @@ import { useTimeStore } from '@/store/timeStore';
 import { foodStatus } from '@/features/food/foodStatus';
 import { dayAtTick } from '@/utils/gameTime';
 import { housingCapacity } from '@/utils/economy';
-import { starvationDamage } from '@/utils/beaverHealth';
-
-const formatDamage = (damage: number) => damage < 0.001 ? '<0.001' : String(Number(damage.toFixed(3)));
+import { HEALTH_RECOVERY_PER_TICK } from '@/config/game';
 
 export function Statistics() {
     const t = useMessages();
@@ -31,19 +29,6 @@ export function Statistics() {
         beavers, capacity: totalCapacity, bushes: { berryBushes, protectedBushes },
         irrigatedBushes, berries, day, followingDay,
     });
-    let damageRange = '';
-    if (meal.damage > 0) {
-        let min = Infinity;
-        let max = 0;
-        for (const beaver of beavers) {
-            const damage = starvationDamage(beaver, meal.damage);
-            min = Math.min(min, damage);
-            max = Math.max(max, damage);
-        }
-        const low = formatDamage(min);
-        const high = formatDamage(max);
-        damageRange = low === high ? low : `${low}–${high}`;
-    }
 
     return (
         <section aria-label={t.stats}>
@@ -98,9 +83,9 @@ export function Statistics() {
                     </span>
                 </div>
                 {beavers.length > 0 && <WinterForecast population={beavers.length} />}
-                {meal.damage > 0 ? (
+                {meal.shortage ? (
                     <p role="alert" className="rounded-md bg-danger/10 px-2 py-1 text-danger">
-                        {t.shortage(t.formatPercent(meal.ration * 100), damageRange)}
+                        {t.shortage(meal.fed, beavers.length)}
                     </p>
                 ) : net < 0 && (
                     <p role="status" className="rounded-md bg-gold/10 px-2 py-1 text-gold">
@@ -112,7 +97,7 @@ export function Statistics() {
                 )}
                 {recovering && (
                     <p className="rounded-md bg-moss/10 px-2 py-1 text-moss">
-                        {t.recovering(meal.recovery)}
+                        {t.recovering(HEALTH_RECOVERY_PER_TICK)}
                     </p>
                 )}
             </div>

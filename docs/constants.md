@@ -23,8 +23,6 @@
 | `HEALTH_RECOVERY_PER_DAY` | 0.25 |
 | `HEALTH_RECOVERY_PER_TICK` | 0.025 |
 | `WORK_HEALTH_THRESHOLD` | 0.5 |
-| `MIN_BEAVER_STAMINA` | 80 |
-| `MAX_BEAVER_STAMINA` | 120 |
 | `FIRST_WINTER_YIELD` | 0.5 |
 | `WINTER_YIELD` | 0.25 |
 | `SPRING_YIELD` | 1 |
@@ -92,6 +90,16 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | `SAWMILL_MIN_LODGES` | 2 |
 | `WORKSHOP_COST` | 25 |
 | `WORKSHOP_MULTIPLIER` | 2 |
+
+## Construction
+
+| Constant | Game days |
+| --- | ---: |
+| `LODGE_BUILD_DAYS` | 3 |
+| `WORKSHOP_BUILD_DAYS` | 2 |
+| `SAWMILL_BUILD_DAYS` | 3 |
+| `RIVERBANK_BUILD_DAYS` | 1 |
+| `STORAGE_BUILD_DAYS` | 2 |
 
 ## Survey
 

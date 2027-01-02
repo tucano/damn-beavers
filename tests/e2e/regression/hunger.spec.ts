@@ -9,8 +9,8 @@ test.beforeEach(async ({ page, saveKey }) => {
     'berry-bush-storage': { berryBushes: 5 },
     'lodge-storage': { lodges: 1 },
     'beaver-storage': { beavers: [
-      { name: 'Ash', health: 100, age: 99, birthday: 0, stamina: 100, job: 'woodGnawer' },
-      { name: 'Fir', health: 100, age: 99, birthday: 0, stamina: 100 },
+      { name: 'Ash', health: 100, age: 99, birthday: 0, job: 'woodGnawer' },
+      { name: 'Fir', health: 100, age: 99, birthday: 0 },
     ] },
   });
   await page.addInitScript(({ key, value }) => {
@@ -26,25 +26,24 @@ test('winter shortages and fractional spring recovery survive reload', async ({ 
     await checkHealth(health);
   }
   async function checkHealth(health: string) {
-    for (const index of [0, 1]) {
-      await expect(page.getByTestId('beaver-item-' + index).getByText(health, { exact: true })).toBeVisible();
-    }
+    await expect(page.getByTestId('beaver-item-0').getByText('100%', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('beaver-item-1').getByText(health, { exact: true })).toBeVisible();
   }
   const warning = page.getByRole('alert');
   const recovery = page.getByText(/Full rations.*recover up to 0\.025 health/);
   if (test.info().project.name === 'development') {
-    await expect(warning).toContainText('82.89% of a full ration and lose 0.086 health');
+    await expect(warning).toContainText('Full meals next tick · 1 / 2 beavers');
   }
-  await advance(TICKS_PER_DAY, '99.14%');
+  await advance(TICKS_PER_DAY, '98.29%');
   await expect(warning).toHaveCount(0);
   if (test.info().project.name === 'development') await expect(recovery).toBeVisible();
-  await advance(4, '99.24%');
+  await advance(4, '98.39%');
   await page.reload();
   await expect(game.button(/^Resume$/)).toBeVisible();
   await game.advanceDays(1);
-  await checkHealth('99.24%');
+  await checkHealth('98.39%');
   if (test.info().project.name === 'development') await expect(recovery).toBeVisible();
-  await advance(31, '100%');
+  await advance(65, '100%');
   await expect(recovery).toHaveCount(0);
-  await expect(page.getByTestId('berry-count-header')).toHaveText('43.75');
+  await expect(page.getByTestId('berry-count-header')).toHaveText('86.25');
 });

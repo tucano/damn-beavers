@@ -52,7 +52,7 @@ This comparison checked that both interfaces support the same opening. The scrip
 
 ## Opening strategies
 
-Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one bush daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is 1 s per day. The existing Kittens Game estimates use the same field targets, assume spring and one starting field, and exclude extra bonuses and input delay. The test timings use a controlled clock and fixed arrivals.
+Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one bush daily, convert in batches and assign workers 6 and 12 days after each lodge completes. Game speed is 1 s per day. The table records the 0.6.2 timings, before construction delays. The Kittens Game estimates use the same field targets and assume spring and one starting field.
 
 | Bushes | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -116,7 +116,7 @@ In the [second-winter scenario](../tests/e2e/economy/second-winter.spec.ts), eig
 
 The protected colony started 11 days earlier to gather mud and gained 550 extra berries in autumn. Protected harvest left a 670-berry winter shortfall, covered by the stock that remained after conversion.
 
-With stamina and staggered deaths, the same conversion scenario loses its first beaver on winter day 47 and ends winter with three survivors. The remaining harvest can feed those three.
+In 0.6.3, the stamina and staggered deaths trial lost its first beaver on winter day 47 and ended with three survivors. Version 0.6.4 serves full meals in colony order, so the first residents can stay fed when supplies run short.
 
 ## Simulations
 

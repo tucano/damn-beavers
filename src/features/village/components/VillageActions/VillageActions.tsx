@@ -17,6 +17,7 @@ import { useTimeStore } from '@/store/timeStore';
 import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { berryBushCost, lodgeCost } from '@/utils/buildingCosts';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
+import { constructionTicks } from '@/utils/construction';
 
 export function VillageActions() {
     const t = useMessages();
@@ -26,6 +27,7 @@ export function VillageActions() {
     const plantBerryBush = useBerryBushStore((state) => state.plantBerryBush);
     const lodges = useLodgeStore((state) => state.lodges);
     const buildLodge = useLodgeStore((state) => state.buildLodge);
+    const lodgeBuilding = useLodgeStore(state => state.construction.lodge);
 
     const population = useBeaverStore(state => state.beavers.length);
     const reserve = foodReserve(lodges, population);
@@ -51,7 +53,7 @@ export function VillageActions() {
     const showBush = discoveries.berryBush || available.berryBush;
     const showGnaw = discoveries.gnawWood || available.gnawWood;
     const showBatch = discoveries.batchWood || available.batchWood;
-    const showBuildingActions = discoveries.lodge || available.lodge;
+    const showBuildingActions = discoveries.lodge || available.lodge || !!lodgeBuilding;
 
     return (
         <Panel panelId="village-actions" title={t.village} icon={Pickaxe}>
@@ -117,15 +119,16 @@ export function VillageActions() {
                     {showBuildingActions && (
                         <VillageActionButton
                             onClick={buildLodge}
-                            disabled={!canAffordLodge}
+                            disabled={!!lodgeBuilding || !canAffordLodge}
                             label={t.buildLodge}
-                            subLabel={lodges === 0
+                            subLabel={lodgeBuilding ? t.constructionRemaining(lodgeBuilding / TICKS_PER_DAY) : lodges === 0
                                 ? t.lodgeWoodProgress(Math.floor(wood), nextLodgeWoodCost)
                                 : t.woodCost(nextLodgeWoodCost)}
-                            benefit={!canAffordLodge && nextLodgeWoodCost > woodLimit
+                            benefit={!lodgeBuilding && !canAffordLodge && nextLodgeWoodCost > woodLimit
                                 ? pileCost > Math.max(wood, woodLimit) ? t.woodLimitReached : t.expandStorage(t.storageNames.wood)
                                 : undefined}
                             tooltip={<>
+                                {!lodgeBuilding && <span className="block">{t.buildTime(constructionTicks('lodge') / TICKS_PER_DAY)}</span>}
                                 <span className="block">{t.places(lodges, LODGE_CAPACITY)}</span>
                                 <span className="block">{t.totalPlaces(nextHousingCapacity)}</span>
                                 {lodges === 0 && (

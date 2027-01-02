@@ -1,4 +1,4 @@
-import { LODGE_BASE_COST_WOOD, BERRY_CAPACITY, DAYS_IN_YEAR, GAME_TICK_TIME, TICKS_PER_DAY, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../../../src/config/game';
+import { DEFAULT_GAME_CONFIG, LODGE_BASE_COST_WOOD, BERRY_CAPACITY, DAYS_IN_YEAR, GAME_TICK_TIME, TICKS_PER_DAY, WINTER_DAYS, SPRING_DAYS, SUMMER_DAYS } from '../../../src/config/game';
 import { DEBUG_WOOD, DEBUG_BERRIES, DEBUG_SPEED } from '../../../src/config/runtime';
 import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/game.fixture';
@@ -54,7 +54,7 @@ test('Reset All requires confirmation and restarts an empty colony at normal spe
   for (let i = 0; i < Math.ceil(LODGE_BASE_COST_WOOD / DEBUG_WOOD); i++) await game.button(new RegExp(`^\\+${DEBUG_WOOD} Wood$`)).click();
   await game.button(/Lodge/).click();
   await game.button(new RegExp(`^\\+${DEBUG_BERRIES} Berries$`)).click();
-  await expect(game.jobs).toBeVisible();
+  await expect(game.button(/Lodge/)).toContainText('Under construction');
   await game.button(/^Collapse Village Actions$/).click();
   await reset(page, 'Reset All', false);
   await expect(page.getByTestId('beaver-count-header')).toHaveText('10');
@@ -80,11 +80,16 @@ test('Reset Time keeps jobs, speed and pause through reload and rewinds birthday
   await game.button(/^Pause$/).click();
   const calendar = page.getByRole('banner').getByText(/^Year /);
   await expect(calendar).toContainText('Spring');
-  const before = await calendar.innerText();
   await game.button(/^\+ Beaver$/).click();
   for (let i = 0; i < Math.ceil(LODGE_BASE_COST_WOOD / DEBUG_WOOD); i++) await game.button(new RegExp(`^\\+${DEBUG_WOOD} Wood$`)).click();
   await expect(game.jobs).toHaveCount(0);
   await game.button(/Lodge/).click();
+  await game.button(/^1x Speed$/).click();
+  await game.button(/^Resume$/).click();
+  await game.advanceDays(DEFAULT_GAME_CONFIG.LODGE_BUILD_DAYS);
+  await game.button(/^Pause$/).click();
+  await game.button(new RegExp(`^${DEBUG_SPEED}x Speed$`)).click();
+  const before = await calendar.innerText();
   await game.button(/^Assign 1 Wood Gnawer$/).click();
   await game.button(new RegExp(`^\\+${DEBUG_BERRIES} Berries$`)).click();
   await reset(page, 'Reset Time', false);

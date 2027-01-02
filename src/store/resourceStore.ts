@@ -2,15 +2,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { storageCapacity, cappedBalance, emptyBuildings, storageCost, type Amounts, type Resource } from '@/utils/storage';
 import { saveStorage } from '@/saves/saveStorage';
-import { logActivity } from './logStore';
+import { constructionTicks, type Construction } from '@/utils/construction';
 
 interface CapacityState {
   buildings: Amounts;
+  construction: Construction<Resource>;
   reset: () => void;
 }
 
 export const useCapacityStore = create<CapacityState>()(persist(
-  set => ({ buildings: emptyBuildings, reset: () => set({ buildings: emptyBuildings }) }),
+  set => ({ buildings: emptyBuildings, construction: {}, reset: () => set({ buildings: emptyBuildings, construction: {} }) }),
   { name: 'capacity-storage', storage: saveStorage<CapacityState>() },
 ));
 
@@ -60,11 +61,10 @@ export const useWoodStore = createBalanceStore('wood', 'wood-storage');
 export const useMudStore = createBalanceStore('mud', 'mud-storage');
 
 export function buildStorage(resource: Resource) {
-  const { buildings } = useCapacityStore.getState();
+  const { buildings, construction } = useCapacityStore.getState();
   const cost = storageCost(resource, buildings[resource]);
   const wood = useWoodStore.getState();
-  if (wood.wood < cost || !Number.isSafeInteger(cost)) return;
+  if (construction[resource] || wood.wood < cost || !Number.isSafeInteger(cost)) return;
   wood.adjustBalance(-cost);
-  useCapacityStore.setState({ buildings: { ...buildings, [resource]: buildings[resource] + 1 } });
-  logActivity({ kind: 'purchase', item: resource, count: buildings[resource] + 1 });
+  useCapacityStore.setState({ construction: { ...construction, [resource]: constructionTicks(resource) } });
 }

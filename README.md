@@ -35,6 +35,8 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
 
 After researching **Irrigation**, assign Irrigators to build and tend installations. Each bush takes 2 wood and 1 mud to equip once. Each worker can tend up to 3 equipped bushes. Installations stay in place if workers change jobs.
 
+Construction is paid up front. Lodges and sawmills take 3 game days, workshops and storage buildings take 2 days, and earthen banks take 1 day. Benefits begin after completion. You can have one project of each type under construction at a time.
+
 Hover over an action or focus it for details. Compare the third lodge’s cost (153 wood) with your starting capacity (100 wood). Buy a **Wood Pile** if needed. Excess production is lost when storage fills.
 
 ## Survive winter
@@ -43,7 +45,7 @@ Winter lasts 100 days. Each beaver eats 9.5 berries a day, so a full lodge of 2 
 
 Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing.
 
-During a food shortage, residents eat the same fraction of a full ration. Beavers with higher stamina lose health more slowly, and starvation deaths happen one at a time. Full meals restore up to 0.25 health per game day. Below 50% health, beavers rest and keep their assignments so they can resume when they recover.
+Residents eat in colony order, one full meal at a time. Any partial ration goes to the next beaver. Residents who eat less than a full meal lose health, and starvation deaths happen one at a time. Full meals restore up to 0.25 health per game day. Below 50% health, beavers rest and keep their assignments so they can resume when they recover.
 
 ## Save and return
 

@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Beaver, JobId } from '@/types/beaver';
 import { getRandomBeaverName } from '@/utils/beaverNames';
-import { canWork, staminaFor } from '@/utils/beaverHealth';
+import { canWork } from '@/utils/beaverHealth';
 import { useTimeStore } from './timeStore';
 
 interface BeaverState {
@@ -24,11 +24,10 @@ export const useBeaverStore = create<BeaverState>()(
         set((state) => ({
           beavers: [
             ...state.beavers,
-            ...Array.from({ length: by }, (_, index) => ({
+            ...Array.from({ length: by }, () => ({
               name: getRandomBeaverName(),
               age: 0,
               health: MAX_BEAVER_HEALTH,
-              stamina: staminaFor(state.beavers.length + index),
               job: undefined,
               birthday: useTimeStore.getState().days,
             })),

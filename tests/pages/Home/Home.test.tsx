@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLogStore } from '@/store/logStore';
+import { constructionTicks } from '@/utils/construction';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -110,13 +111,16 @@ describe('Home Component', () => {
         });
     });
 
-    it('unlocks jobs on buying the first lodge, before the first arrival', () => {
+    it('unlocks jobs when the first lodge is completed, before the first arrival', () => {
         useWoodStore.setState({ wood: LODGE_BASE_COST_WOOD });
         render(<Home />);
         expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
         const lodge = villageActions().getByRole('button', { name: /Build Lodge/ });
         expect(lodge).toHaveAccessibleDescription(/Unlocks the Job Board and Workshop/);
         fireEvent.click(lodge);
+        expect(lodge).toBeDisabled();
+        expect(screen.queryByRole('heading', { name: 'Job Board' })).not.toBeInTheDocument();
+        act(() => useTimeStore.getState().advanceTicks(constructionTicks('lodge')));
         expect(lodge).not.toHaveAccessibleDescription(/Unlocks/);
         const projects = within(screen.getByRole('heading', { name: 'Riverbank Projects' }).closest('section')!);
         expect(projects.getByRole('button', { name: /Build Workshop/ })).toHaveTextContent('Unlocks Mud Diggers');

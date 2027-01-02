@@ -3,10 +3,10 @@ import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
 import type { BerryBushCounts } from '../types/berryBush.ts';
 import type { ProjectProgress } from '../types/project.ts';
-import { berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
+import { berryHarvestPerTick, canWelcome, colonyMeal, hungerDamage } from './food.ts';
 import { housingCapacity, woodPerTick } from './economy.ts';
 import { dayAtTick } from './gameTime.ts';
-import { canWork, countWorkers, staminaFor, starvationDamage } from './beaverHealth.ts';
+import { canWork, countWorkers } from './beaverHealth.ts';
 import { irrigationCapacity, irrigationConstruction, mudDigging } from './jobResources.ts';
 
 export interface Colony extends BerryBushCounts,
@@ -40,15 +40,16 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   // The boundary tick finishes the old day's harvest before the calendar rolls over.
   berries += berryHarvestPerTick(state, dayAtTick(tick - 1, config), activeIrrigation, config);
 
-  const meal = shareMeal(berries, beavers.length, config);
+  const provisions = berries;
+  const meal = colonyMeal(provisions, beavers.length, config);
   berries = meal.remaining;
 
   // If several beavers would die this tick, the weakest after feeding dies first.
   let casualty = -1;
   let lowestHealth = Infinity;
-  if (meal.damage > 0) {
-    for (const [index, beaver] of beavers.entries()) {
-      const health = beaver.health - starvationDamage(beaver, meal.damage);
+  if (meal.shortage) {
+    for (let index = meal.fed; index < beavers.length; index++) {
+      const health = beavers[index].health - hungerDamage(provisions, index, config);
       if (health <= HEALTH_EPSILON && health < lowestHealth) {
         lowestHealth = health;
         casualty = index;
@@ -63,18 +64,12 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   let nextIrrigators = 0;
   for (let i = 0; i < beavers.length; i++) {
     const beaver = beavers[i];
-    if (i === casualty) {
-      if (beavers === original) beavers = [...beavers];
-      events.death(beaver, tick);
-      beavers.splice(i--, 1);
-      casualty = -1;
-      continue;
-    }
-    const recovering = meal.recovery > 0 && beaver.health < config.MAX_BEAVER_HEALTH;
-    if (recovering || meal.damage > 0 || newDay) {
-      let health = Math.max(HEALTH_EPSILON, beaver.health - starvationDamage(beaver, meal.damage));
+    if (i === casualty) continue;
+    const recovering = i < meal.fed && beaver.health < config.MAX_BEAVER_HEALTH;
+    if (recovering || i >= meal.fed || newDay) {
+      let health = Math.max(HEALTH_EPSILON, beaver.health - hungerDamage(provisions, i, config));
       if (recovering) {
-        health += meal.recovery;
+        health += config.HEALTH_RECOVERY_PER_TICK;
         if (health >= config.MAX_BEAVER_HEALTH - HEALTH_EPSILON) health = config.MAX_BEAVER_HEALTH;
       }
       if (beavers === original) beavers = [...beavers];
@@ -90,6 +85,11 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
     if (beaver.job === 'surveyor') surveyors++;
     if (state.irrigation && beaver.job === 'irrigator') nextIrrigators++;
     if (survey === config.SURVEY_WORK && beaver.job === 'researcher') science += config.SCIENCE_PER_TICK;
+  }
+  if (casualty >= 0) {
+    if (beavers === original) beavers = [...beavers];
+    events.death(beavers[casualty], tick);
+    beavers.splice(casualty, 1);
   }
   if (survey !== null && survey < config.SURVEY_WORK && surveyors) {
     survey = Math.min(config.SURVEY_WORK, survey + surveyors);
@@ -108,12 +108,12 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   state.irrigatedBushes += built;
   wood -= built * config.IRRIGATION_WOOD_PER_BUSH;
   mud -= built * config.IRRIGATION_MUD_PER_BUSH;
-  if (beavers.length < capacity && meal.damage === 0) {
+  if (beavers.length < capacity && !meal.shortage) {
     if (canWelcome(meal, berryHarvestPerTick(state, day, Math.min(target, state.irrigatedBushes), config), beavers.length, config)
       && events.roll(tick) < config.BEAVER_ARRIVAL_CHANCE_PER_TICK) {
       if (beavers === original) beavers = [...beavers];
       const name = events.name();
-      beavers.push({ name, age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day, stamina: staminaFor(tick, config) });
+      beavers.push({ name, age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
       events.arrival(name, beavers.length, tick);
     }
   }

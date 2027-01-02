@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/game.fixture';
 import {
-  AUTUMN_DAYS, BERRY_BUSH_PRODUCTION_PER_TICK, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, TICKS_PER_DAY, WINTER_DAYS,
+  AUTUMN_DAYS, DEFAULT_GAME_CONFIG, BERRY_BUSH_PRODUCTION_PER_TICK, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, TICKS_PER_DAY, WINTER_DAYS,
 } from '../../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 }, colony: { mud: 37 } });
@@ -87,6 +87,9 @@ test('grows a colony and preserves jobs and mud on reload', async ({ game, page,
   await expect(single).toBeEnabled();
   await expect(game.jobs).toHaveCount(0);
   await game.button(/Lodge/).click();
+  await resume.click();
+  await game.advanceDays(DEFAULT_GAME_CONFIG.LODGE_BUILD_DAYS);
+  await pause.click();
   await expect(game.jobs).toBeVisible();
   await expect(game.stat('beaver')).toHaveText('0');
   const assign = game.button(/^Assign 1 Wood Gnawer$/);

@@ -30,9 +30,9 @@ describe('Extreme Cases Store Logic', () => {
 
         const beavers = useBeaverStore.getState().beavers;
         expect(beavers.length).toBe(50);
-        expect(new Set(beavers.map(beaver => beaver.health)).size).toBeGreaterThan(1);
+        expect(beavers).toHaveLength(50);
         for (const beaver of beavers) {
-            expect(beaver.health).toBeCloseTo(100 - 50 / beaver.stamina!, 10);
+            expect(beaver.health).toBe(99.5);
         }
     });
 

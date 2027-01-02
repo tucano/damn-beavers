@@ -1,6 +1,6 @@
 import { useProjectStore } from '@/store/projectStore';
 import { useLogStore } from '@/store/logStore';
-import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { buildStorage, getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryBushStore } from '@/store/berryBushStore';
@@ -14,6 +14,7 @@ import {
 } from '@/config/game';
 import { berryHarvestPerTick } from '@/utils/food';
 import { woodPerTick } from '@/utils/economy';
+import { constructionTicks } from '@/utils/construction';
 
 const springEnd = WINTER_DAYS + SPRING_DAYS;
 const boundaries = [WINTER_DAYS, springEnd, springEnd + SUMMER_DAYS, DAYS_IN_YEAR];
@@ -21,6 +22,49 @@ const meal = 2 * BERRY_CONSUMPTION_PER_TICK;
 const lastWinterDay = { ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY, days: WINTER_DAYS - 1 };
 
 afterEach(() => { vi.restoreAllMocks(); });
+
+it('completes parallel construction on the same ticks live, in a jump and offline', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+  const run = (mode: 'tick' | 'jump' | 'offline') => {
+    useTimeStore.getState().reset();
+    useTimeStore.setState(lastWinterDay);
+    useCapacityStore.getState().reset();
+    useLodgeStore.getState().reset();
+    useBeaverStore.getState().reset();
+    useProjectStore.getState().reset();
+    useLogStore.getState().reset();
+    useBerryBushStore.setState({ berryBushes: 6 });
+    useBerryStore.setState({ berries: BERRY_CAPACITY });
+    useWoodStore.setState({ wood: 100 });
+    useLodgeStore.getState().buildLodge();
+    buildStorage('berries');
+    const clock = useTimeStore.getState();
+    const days = 4;
+    if (mode === 'jump') clock.advanceDays(days);
+    else if (mode === 'offline') {
+      useTimeStore.setState({ offlineDays: days });
+      clock.resolveAbsence(true);
+    } else for (let i = 0; i < days * TICKS_PER_DAY; i++) clock.tick();
+    return {
+      lodges: useLodgeStore.getState().lodges,
+      capacity: getCapacity('berries'),
+      berries: useBerryStore.getState().berries,
+      history: useLogStore.getState().logs.map(({ tick, event }) => ({ tick, event })),
+    };
+  };
+  const live = run('tick');
+  expect(run('jump')).toEqual(live);
+  expect(run('offline')).toEqual(live);
+  expect(live).toMatchObject({ lodges: 1, capacity: 2 * BERRY_CAPACITY });
+  expect(live.history).toMatchObject([
+    { tick: lastWinterDay.ticks + constructionTicks('lodge') + 2, event: { kind: 'arrival' } },
+    { tick: lastWinterDay.ticks + constructionTicks('lodge') + 1, event: { kind: 'arrival' } },
+    { tick: lastWinterDay.ticks + constructionTicks('lodge'), event: { item: 'lodge' } },
+    { tick: lastWinterDay.ticks + constructionTicks('berries'), event: { item: 'berries' } },
+  ]);
+  useCapacityStore.getState().reset();
+  useLodgeStore.getState().reset();
+});
 
 function simulate(start: number, days: number, jump: boolean, lodges = 0) {
   useTimeStore.setState({ ticks: start * TICKS_PER_DAY, days: start });
@@ -144,24 +188,21 @@ it('matches a day jump when starvation delays a replacement until the next full 
   const result = run(true);
   expect(result).toEqual(run(false));
   expect(result.wood).toBe(0);
-  // The survivor recovers on tick two alone and on tick three with the new arrival.
   const crop = berryHarvestPerTick({ berryBushes: 5, protectedBushes: 0 }, 0);
   const deficit = (TICKS_PER_DAY - 2) * (meal - crop) - (crop - BERRY_CONSUMPTION_PER_TICK);
-  const damage = STARVATION_DAMAGE_PER_TICK * deficit / meal;
-  const firstMealDamage = STARVATION_DAMAGE_PER_TICK * (meal - crop) / meal;
-  expect(result.beavers[0].health).toBeCloseTo(MAX_BEAVER_HEALTH - damage - firstMealDamage + 2 * HEALTH_RECOVERY_PER_TICK, 10);
-  expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1, stamina: 85 });
-  expect(result.beavers[1].health).toBeCloseTo(MAX_BEAVER_HEALTH - damage * 100 / 85, 10);
+  expect(result.beavers[0].health).toBe(MAX_BEAVER_HEALTH);
+  expect(result.beavers[1]).toMatchObject({ birthday: 0, age: 1 });
+  expect(result.beavers[1].health).toBeCloseTo(MAX_BEAVER_HEALTH - STARVATION_DAMAGE_PER_TICK * deficit / BERRY_CONSUMPTION_PER_TICK, 10);
 });
 
 it.each([
-  [0, -STARVATION_DAMAGE_PER_TICK, 0],
-  [meal / 4, -STARVATION_DAMAGE_PER_TICK * 0.75, 0],
-  [meal / 2, -STARVATION_DAMAGE_PER_TICK / 2, 0],
-  [meal * 0.75, -STARVATION_DAMAGE_PER_TICK / 4, 0],
-  [meal, HEALTH_RECOVERY_PER_TICK, 0],
-  [meal + 1, HEALTH_RECOVERY_PER_TICK, 1],
-])('shares %s berries equally regardless of roster order, health or job', (food, healthChange, leftover) => {
+  [0, -STARVATION_DAMAGE_PER_TICK, -STARVATION_DAMAGE_PER_TICK, 0],
+  [meal / 4, -STARVATION_DAMAGE_PER_TICK / 2, -STARVATION_DAMAGE_PER_TICK, 0],
+  [meal / 2, HEALTH_RECOVERY_PER_TICK, -STARVATION_DAMAGE_PER_TICK, 0],
+  [meal * 0.75, HEALTH_RECOVERY_PER_TICK, -STARVATION_DAMAGE_PER_TICK / 2, 0],
+  [meal, HEALTH_RECOVERY_PER_TICK, HEALTH_RECOVERY_PER_TICK, 0],
+  [meal + 1, HEALTH_RECOVERY_PER_TICK, HEALTH_RECOVERY_PER_TICK, 1],
+])('feeds in roster order with %s berries', (food, firstChange, secondChange, leftover) => {
   const roster: Beaver[] = [
     { name: 'Ash', age: 1, birthday: 0, health: MAX_BEAVER_HEALTH, job: 'woodGnawer' },
     { name: 'Fir', age: 1, birthday: 0, health: 42 },
@@ -176,7 +217,8 @@ it.each([
     expect(useBerryStore.getState().berries).toBeCloseTo(leftover, 10);
     const survivors = useBeaverStore.getState().beavers;
     expect(survivors).toHaveLength(2);
-    for (const beaver of survivors) {
+    for (const [index, beaver] of survivors.entries()) {
+      const healthChange = index === 0 ? firstChange : secondChange;
       const initial = beaver.name === 'Ash' ? MAX_BEAVER_HEALTH : 42;
       expect(beaver.health).toBeCloseTo(Math.min(MAX_BEAVER_HEALTH, initial + healthChange), 10);
     }
@@ -196,32 +238,30 @@ it('matches a jump from winter shortage into spring recovery', () => {
     else for (let i = 0; i < 3 * TICKS_PER_DAY; i++) clock.tick();
     return {
       berries: useBerryStore.getState().berries,
-      beavers: useBeaverStore.getState().beavers.map(({ health, stamina }) => ({ health, stamina })),
+      health: useBeaverStore.getState().beavers.map(({ health }) => health),
     };
   }
   const result = run(true);
   expect(result).toEqual(run(false));
   const winterDeficit = meal - berryHarvestPerTick({ berryBushes: 5, protectedBushes: 0 }, 0);
-  const damage = 2 * TICKS_PER_DAY * STARVATION_DAMAGE_PER_TICK * winterDeficit / meal;
+  const damage = 2 * TICKS_PER_DAY * STARVATION_DAMAGE_PER_TICK * winterDeficit / BERRY_CONSUMPTION_PER_TICK;
   const recovery = TICKS_PER_DAY * HEALTH_RECOVERY_PER_TICK;
   expect(result.berries).toBeCloseTo((berryHarvestPerTick({ berryBushes: 5, protectedBushes: 0 }, WINTER_DAYS) - meal) * TICKS_PER_DAY);
-  expect(result.beavers).toHaveLength(2);
-  for (const beaver of result.beavers) {
-    expect(beaver.health).toBeCloseTo(MAX_BEAVER_HEALTH - damage * 100 / beaver.stamina! + recovery, 8);
-  }
+  expect(result.health[0]).toBe(MAX_BEAVER_HEALTH);
+  expect(result.health[1]).toBeCloseTo(MAX_BEAVER_HEALTH - damage + recovery, 8);
 });
 
-it('logs one lethal half-ration casualty per tick, prioritizing lower stamina at equal health', () => {
+it('logs at most one starvation death per tick, starting with the weakest', () => {
   useTimeStore.getState().reset();
   useLodgeStore.getState().reset();
   useBerryBushStore.getState().reset();
-  useBerryStore.setState({ berries: meal / 2 });
+  useBerryStore.setState({ berries: 0 });
   useWoodStore.setState({ wood: 0 });
   useLogStore.getState().reset();
   const resident = { birthday: 0, age: 0, health: 0.2, job: 'woodGnawer' as const };
   useBeaverStore.getState().setBeavers([
-    { ...resident, name: 'Ash', stamina: 120 },
-    { ...resident, name: 'Fir', stamina: 80 },
+    { ...resident, name: 'Ash' },
+    { ...resident, name: 'Fir', health: 0.1 },
   ]);
   useTimeStore.getState().tick();
   expect(useBeaverStore.getState().beavers).toMatchObject([{ name: 'Ash' }]);
@@ -295,12 +335,15 @@ it('heals gradually on full meals, stops on a short ration and resumes without e
   expect(health()).toEqual(Array(2).fill(50 + HEALTH_RECOVERY_PER_TICK));
   expect(useBerryStore.getState().berries).toBeCloseTo(meal / 2);
   clock.tick();
-  const injured = 50 + HEALTH_RECOVERY_PER_TICK - STARVATION_DAMAGE_PER_TICK / 2;
-  for (const value of health()) expect(value).toBeCloseTo(injured, 10);
+  const first = 50 + 2 * HEALTH_RECOVERY_PER_TICK;
+  const second = 50 + HEALTH_RECOVERY_PER_TICK - STARVATION_DAMAGE_PER_TICK;
+  expect(health()[0]).toBeCloseTo(first, 10);
+  expect(health()[1]).toBeCloseTo(second, 10);
   expect(useBerryStore.getState().berries).toBe(0);
   useBerryStore.setState({ berries: meal * TICKS_PER_DAY });
   clock.advanceDays(1);
-  for (const value of health()) expect(value).toBeCloseTo(injured + HEALTH_RECOVERY_PER_TICK * TICKS_PER_DAY, 10);
+  expect(health()[0]).toBeCloseTo(first + HEALTH_RECOVERY_PER_TICK * TICKS_PER_DAY, 10);
+  expect(health()[1]).toBeCloseTo(second + HEALTH_RECOVERY_PER_TICK * TICKS_PER_DAY, 10);
   expect(useBerryStore.getState().berries).toBeCloseTo(0);
 });
 
@@ -429,7 +472,7 @@ it.each([DAYS_IN_YEAR, 2 * DAYS_IN_YEAR])('applies harsh winter after the last a
     }
     return {
       berries: useBerryStore.getState().berries, wood: useWoodStore.getState().wood,
-      beavers: useBeaverStore.getState().beavers.map(({ health, stamina }) => ({ health, stamina })),
+      health: useBeaverStore.getState().beavers.map(({ health }) => health),
     };
   }
   const result = run('tick');
@@ -438,11 +481,12 @@ it.each([DAYS_IN_YEAR, 2 * DAYS_IN_YEAR])('applies harsh winter after the last a
   expect(result.wood).toBeCloseTo(4 * TICKS_PER_DAY * woodPerTick({ workshop: true, sawmill: SAWMILL_LEVELS }));
   expect(result.berries).toBe(0);
   const bushes = { berryBushes: 3, protectedBushes: 1 };
-  const deficit = 2 * meal - berryHarvestPerTick(bushes, boundary - 1) - berryHarvestPerTick(bushes, boundary);
-  const damage = TICKS_PER_DAY * STARVATION_DAMAGE_PER_TICK * deficit / meal;
-  for (const beaver of result.beavers) {
-    expect(beaver.health).toBeCloseTo(MAX_BEAVER_HEALTH - damage * 100 / beaver.stamina!);
-  }
+  const autumnCrop = berryHarvestPerTick(bushes, boundary - 1);
+  const winterCrop = berryHarvestPerTick(bushes, boundary);
+  const ration = BERRY_CONSUMPTION_PER_TICK;
+  const damage = TICKS_PER_DAY * STARVATION_DAMAGE_PER_TICK;
+  expect(result.health[0]).toBeCloseTo(MAX_BEAVER_HEALTH - damage * (ration - winterCrop) / ration);
+  expect(result.health[1]).toBeCloseTo(MAX_BEAVER_HEALTH - damage * (1 + (meal - autumnCrop) / ration));
 });
 
 it('limits each tick before a harsh winter and preserves a legacy surplus without growing it', () => {

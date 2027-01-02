@@ -6,8 +6,7 @@
 
 ## Gameplay priorities
 
-1. **Add construction time.** Buildings provide their benefits once construction finishes.
-2. **Make exploration longer and riskier.** Explorations take longer and can fail. The exploring beaver returns injured after a failed expedition.
+- **Make exploration longer and riskier.** Explorations take longer and can fail. The exploring beaver returns injured after a failed expedition.
 
 ## Balance and playtests after the gameplay changes
 

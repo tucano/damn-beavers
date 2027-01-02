@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from '../../../src/config/game';
 import { test, expect } from '../fixtures/game.fixture';
 
 const residents = ['Ash', 'Fir', 'Oak', 'Elm', 'Yew', 'Pine', 'Alder', 'Hazel'];
@@ -11,11 +12,11 @@ for (const strategy of ['save', 'convert']) {
     await expect(page.getByText(/3650\.00 short/)).toBeVisible();
     if (strategy === 'convert') {
       await game.button(/Convert surplus/).click();
-      await game.advanceDays(46);
+      await game.advanceDays(37);
       await expect(game.stat('beaver')).toHaveText('8');
-      await game.advanceDays(1);
-      await expect(game.stat('beaver')).toHaveText('7');
-      await game.advanceDays(53);
+      await game.advanceDays(2);
+      await expect(game.stat('beaver')).toHaveText('4');
+      await game.advanceDays(61);
       await expect(game.stat('beaver')).toHaveText('3');
       return;
     }
@@ -30,7 +31,7 @@ for (const strategy of ['save', 'convert']) {
 }
 
 test.describe('autumn preparations', () => {
-  test.use({ colony: { days: 389, buildings: { berries: 6, mud: 4 }, bushes: 20, berries: 6000, wood: 10, lodges: 4, residents, surveyed: true } });
+  test.use({ colony: { days: 381, buildings: { berries: 6, mud: 4 }, bushes: 20, berries: 6000, wood: 10, lodges: 4, residents, surveyed: true } });
 
   test('eight banks and remaining stock cover winter meals after conversion', async ({ game, page }) => {
     await expect(page.getByText(/Next winter/)).toContainText('100 days');
@@ -40,7 +41,10 @@ test.describe('autumn preparations', () => {
     expect(await game.balance('wood')).toBeCloseTo(1.2);
     const protect = game.button(/Protect Bush/);
     await expect(protect).toContainText('+4.725');
-    for (let i = 0; i < 8; i++) await protect.click();
+    for (let i = 0; i < 8; i++) {
+      await protect.click();
+      await game.advanceDays(DEFAULT_GAME_CONFIG.RIVERBANK_BUILD_DAYS);
+    }
     await expect(game.stat('mud')).toHaveText('3.75');
     await expect(protect).toBeDisabled();
     await expect(page.getByText(/Reserve needed/)).toContainText('670.00');

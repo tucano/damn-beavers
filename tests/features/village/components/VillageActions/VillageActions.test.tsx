@@ -161,7 +161,8 @@ describe('VillageActions Component', () => {
         render(<VillageActions />);
         fireEvent.click(screen.getByRole('button', { name: /Lodge/i }));
         expect(useWoodStore.getState().wood).toBe(0);
-        expect(useLodgeStore.getState().lodges).toBe(1);
+        expect(useLodgeStore.getState().lodges).toBe(0);
+        expect(screen.getByRole('button', { name: /Build Lodge/ })).toHaveTextContent('Under construction');
     });
 });
 

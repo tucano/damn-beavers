@@ -2,6 +2,8 @@ import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useWoodStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { constructionTicks } from '@/utils/construction';
 import { LODGE_BASE_COST_WOOD, LODGE_PRICE_RATIO } from '@/config/game';
 
 describe('useLodgeStore', () => {
@@ -36,6 +38,9 @@ describe('useLodgeStore', () => {
 
     act(() => {
       result.current.buildLodge();
+      useTimeStore.getState().advanceTicks(constructionTicks('lodge') - 1);
+      expect(useLodgeStore.getState().lodges).toBe(0);
+      useTimeStore.getState().tick();
     });
 
     expect(result.current.lodges).toBe(1);
@@ -49,6 +54,8 @@ describe('useLodgeStore', () => {
     act(() => {
       useWoodStore.getState().adjustBalance(LODGE_BASE_COST_WOOD);
       result.current.buildLodge();
+      expect(useLodgeStore.getState().lodges).toBe(0);
+      useTimeStore.getState().advanceTicks(constructionTicks('lodge'));
     });
     expect(result.current.lodges).toBe(1);
 
@@ -66,6 +73,7 @@ describe('useLodgeStore', () => {
     act(() => {
       useWoodStore.getState().adjustBalance(secondWoodCost - LODGE_BASE_COST_WOOD);
       result.current.buildLodge();
+      useTimeStore.getState().advanceTicks(constructionTicks('lodge'));
     });
     expect(result.current.lodges).toBe(2);
   });

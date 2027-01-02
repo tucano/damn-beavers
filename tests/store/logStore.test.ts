@@ -7,6 +7,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { buildStorage, useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { sawmillCost } from '@/utils/buildingCosts';
+import { constructionTicks } from '@/utils/construction';
 import { resources } from '@/utils/storage';
 import { renderHook, act } from '@testing-library/react';
 import { useLogStore } from '@/store/logStore';
@@ -114,10 +115,14 @@ describe('useLogStore', () => {
         useWoodStore.setState({ wood: 2000 });
         useMudStore.setState({ mud: 100 });
         bush.plantBerryBush();
+        const clock = useTimeStore.getState();
         lodge.buildLodge();
+        clock.advanceTicks(constructionTicks('lodge'));
         project.buildWorkshop();
         project.buildWorkshop();
+        clock.advanceTicks(constructionTicks('workshop'));
         project.protectBush();
+        clock.advanceTicks(constructionTicks('riverbank'));
         project.startSurvey();
         project.startSurvey();
         useLodgeStore.setState({ lodges: nextSawmill.lodges });
@@ -125,17 +130,20 @@ describe('useLogStore', () => {
         project.researchIrrigation();
         project.researchIrrigation();
         project.upgradeSawmill();
+        clock.advanceTicks(constructionTicks('sawmill'));
         project.upgradeSawmill();
+        clock.advanceTicks(constructionTicks('sawmill'));
         for (const resource of resources) buildStorage(resource);
+        clock.advanceTicks(constructionTicks('wood'));
 
-        const purchases = useLogStore.getState().logs;
+        const purchases = useLogStore.getState().logs.filter(entry => entry.event?.kind === 'purchase');
         const expected = [
             'berryBush', 'lodge', 'workshop', 'riverbank', 'survey', 'irrigation',
             'sawmill', 'sawmill', ...resources,
         ].map((item, index) => ({ kind: 'purchase', item, count: index === 7 ? 2 : 1 })).reverse();
         expect(purchases.map(entry => entry.event)).toEqual(expected);
         for (const purchase of purchases) {
-            expect(purchase.tick).toBe(ticks);
+            expect(purchase.tick).toBeGreaterThanOrEqual(ticks);
             expect(purchase.timestamp).toBeGreaterThanOrEqual(earliest);
         }
 

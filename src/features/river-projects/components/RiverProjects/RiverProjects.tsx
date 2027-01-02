@@ -11,12 +11,13 @@ import { DEFAULT_GAME_CONFIG, MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSH
 import { useProjectStore } from '@/store/projectStore';
 import { woodPerTick } from '@/utils/economy';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
+import { constructionTicks } from '@/utils/construction';
 
 export function RiverProjects() {
   const t = useMessages();
   const bushes = useBerryBushStore(state => state.berryBushes);
   const mud = useMudStore(state => state.mud);
-  const { workshop, buildWorkshop, protectedBushes, protectBush } = useProjectStore();
+  const { workshop, buildWorkshop, protectedBushes, protectBush, construction } = useProjectStore();
   const rate = useProjectStore(woodPerTick);
   const mudLimit = useCapacity('mud');
   const cost = protectionCost(protectedBushes);
@@ -36,11 +37,12 @@ export function RiverProjects() {
           </div>
           {bushes > 0 && (
             <VillageActionButton label={t.protect} icon={Shield} variant="bush"
-              subLabel={t.bankCost(cost)} onClick={protectBush}
-              disabled={bushes <= protectedBushes || mud < cost}
+              subLabel={construction.riverbank ? t.constructionRemaining(construction.riverbank / TICKS_PER_DAY)
+                : t.bankCost(cost) + ' · ' + t.buildTime(constructionTicks('riverbank') / TICKS_PER_DAY)} onClick={protectBush}
+              disabled={!!construction.riverbank || bushes <= protectedBushes || mud < cost}
               benefit={t.bankBenefit(t.formatRate(winterGain))} />
           )}
-          {bushes > protectedBushes && (
+          {bushes > protectedBushes && !construction.riverbank && (
             <div className="space-y-1 rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
               <p>{t.plant(berryBushCost(bushes), t.formatRate(winterBushYield))}</p>
               <p>{cost > mudLimit && mud < cost ? t.expandStorage(t.storageNames.mud) : digging > 0
@@ -57,7 +59,9 @@ export function RiverProjects() {
       ) : (
         <div className="grid">
           <VillageActionButton label={t.workshop} icon={Hammer} variant="wood"
-            subLabel={t.woodCost(WORKSHOP_COST)} disabled={!affordable} onClick={buildWorkshop}
+            subLabel={construction.workshop ? t.constructionRemaining(construction.workshop / TICKS_PER_DAY)
+              : t.woodCost(WORKSHOP_COST) + ' · ' + t.buildTime(constructionTicks('workshop') / TICKS_PER_DAY)}
+            disabled={!!construction.workshop || !affordable} onClick={buildWorkshop}
             benefit={t.workshopBenefit(WORKSHOP_MULTIPLIER)} />
         </div>
       )}

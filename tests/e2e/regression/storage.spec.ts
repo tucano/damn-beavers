@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from '../../../src/config/game';
 import { test, expect } from '../fixtures/game.fixture';
 
 test.describe('resource storage', () => {
@@ -9,11 +10,13 @@ test.describe('resource storage', () => {
     await expect(game.button(/Gnaw Wood/)).toBeDisabled();
     const pile = game.button(/^Wood Pile/);
     await pile.click();
-    await expect(pile).toContainText('23 Wood');
+    await expect(pile).toContainText('Under construction');
     await game.button(/^Berry Store/).click();
     await game.button(/^Mud Pit/).click();
     await game.button(/^Library/).click();
     await expect(game.stat('wood')).toHaveText('39.50');
+    await expect(game.button(/Gather Berries/)).toBeDisabled();
+    await game.advanceDays(DEFAULT_GAME_CONFIG.STORAGE_BUILD_DAYS);
     await game.button(/Gather Berries/).click();
     await page.reload();
     await expect(game.stat('berry')).toHaveText('1001.00');

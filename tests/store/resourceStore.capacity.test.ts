@@ -1,5 +1,7 @@
 import { BERRIES_PER_WOOD, BERRY_CAPACITY, MUD_CAPACITY, STORAGE_PRICE_RATIO, WOOD_CAPACITY, WOOD_PILE_WOOD } from '@/config/game';
 import { beforeEach, expect, it } from 'vitest';
+import { useTimeStore } from '@/store/timeStore';
+import { constructionTicks } from '@/utils/construction';
 import { storageCost } from '@/utils/storage';
 import {
   buildStorage, getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
@@ -23,10 +25,14 @@ it('charges the rounded geometric price and resets all buildings', () => {
     useWoodStore.setState({ wood: price });
     buildStorage(resource);
     expect(useWoodStore.getState().wood).toBe(0);
+    expect(getCapacity(resource)).toBe(initial);
+    useTimeStore.getState().advanceTicks(constructionTicks(resource));
     expect(getCapacity(resource)).toBe(initial * 2);
     useWoodStore.setState({ wood: Math.ceil(price * STORAGE_PRICE_RATIO) });
     buildStorage(resource);
     expect(useWoodStore.getState().wood).toBe(0);
+    expect(getCapacity(resource)).toBe(initial * 2);
+    useTimeStore.getState().advanceTicks(constructionTicks(resource));
     expect(getCapacity(resource)).toBe(initial * 3);
     useCapacityStore.getState().reset();
     expect(getCapacity(resource)).toBe(initial);

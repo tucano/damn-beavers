@@ -1,7 +1,7 @@
 import { MAX_BEAVER_HEALTH, TICKS_PER_DAY } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { BerryBushCounts } from '@/types/berryBush';
-import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from '@/utils/food';
+import { berryDemandPerTick, berryHarvestPerTick, canWelcome, colonyMeal } from '@/utils/food';
 
 interface FoodStatusInput {
     beavers: readonly Beaver[];
@@ -18,8 +18,8 @@ export function foodStatus({ beavers, capacity, bushes, irrigatedBushes, berries
     const crop = berryHarvestPerTick(bushes, day, irrigatedBushes);
     const harvest = crop * TICKS_PER_DAY;
     const demand = berryDemandPerTick(population) * TICKS_PER_DAY;
-    const meal = shareMeal(berries + crop, population);
-    const recovering = meal.recovery > 0 && beavers.some(beaver => beaver.health < MAX_BEAVER_HEALTH);
+    const meal = colonyMeal(berries + crop, population);
+    const recovering = beavers.some((beaver, index) => index < meal.fed && beaver.health < MAX_BEAVER_HEALTH);
     const arrivalsPaused = population < capacity &&
         !canWelcome(meal, berryHarvestPerTick(bushes, followingDay, irrigatedBushes), population);
 

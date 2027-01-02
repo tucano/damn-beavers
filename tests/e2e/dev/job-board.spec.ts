@@ -1,4 +1,4 @@
-import { LODGE_BASE_COST_WOOD } from '../../../src/config/game';
+import { DEFAULT_GAME_CONFIG, LODGE_BASE_COST_WOOD } from '../../../src/config/game';
 import { DEBUG_WOOD } from '../../../src/config/runtime';
 import { test, expect } from '../fixtures/game.fixture';
 
@@ -11,6 +11,10 @@ test('housing bypass keeps jobs locked until construction and controls support k
   for (let i = 0; i < Math.ceil(LODGE_BASE_COST_WOOD / DEBUG_WOOD); i++) await game.button(new RegExp(`^\\+${DEBUG_WOOD} Wood$`)).click();
   await expect(game.jobs).toHaveCount(0);
   await game.button(/Lodge/).click();
+  await expect(game.jobs).toHaveCount(0);
+  await game.button(/^Resume$/).click();
+  await game.advanceDays(DEFAULT_GAME_CONFIG.LODGE_BUILD_DAYS);
+  await game.button(/^Pause$/).click();
   await expect(game.jobs).toBeVisible();
   const controlsPanel = page.getByRole('heading', { name: 'Debug Panel' }).locator('..').locator('..');
   await expect(page.getByRole('main').locator('figure + section')).toHaveCount(1);

@@ -6,10 +6,11 @@ import { Axe, Waves } from 'lucide-react';
 import { DEFAULT_GAME_CONFIG, SAWMILL_LEVELS, SAWMILL_MULTIPLIER, IRRIGATOR_BUSHES, IRRIGATION_PER_BUSH, RESEARCH_COST, TICKS_PER_DAY } from '@/config/game';
 import { useProjectStore } from '@/store/projectStore';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
+import { constructionTicks } from '@/utils/construction';
 
 export function Research() {
   const t = useMessages();
-  const { sawmill, upgradeSawmill, science, researchIrrigation, irrigation } = useProjectStore();
+  const { sawmill, upgradeSawmill, science, researchIrrigation, irrigation, construction } = useProjectStore();
   const lodges = useLodgeStore(state => state.lodges);
   const cost = sawmillCost(sawmill);
   const wood = useWoodStore(state => state.wood);
@@ -25,9 +26,10 @@ export function Research() {
       <p className="text-sm text-moss">{t.level(sawmill, SAWMILL_LEVELS)}</p>
       {sawmill < SAWMILL_LEVELS && (
         <VillageActionButton label={sawmill ? t.upgrade : t.sawmill} icon={Axe} variant="wood"
-          subLabel={t.projectCost(cost.science, cost.wood)}
+          subLabel={construction.sawmill ? t.constructionRemaining(construction.sawmill / TICKS_PER_DAY)
+            : t.projectCost(cost.science, cost.wood) + ' · ' + t.buildTime(constructionTicks('sawmill') / TICKS_PER_DAY)}
           benefit={t.sawmillBenefit(cost.lodges, SAWMILL_MULTIPLIER)}
-          disabled={lodges < cost.lodges || science < cost.science || wood < cost.wood} onClick={upgradeSawmill} />
+          disabled={!!construction.sawmill || lodges < cost.lodges || science < cost.science || wood < cost.wood} onClick={upgradeSawmill} />
       )}
       {irrigation ? (
         <p className="text-sm text-moss">{t.irrigated}</p>

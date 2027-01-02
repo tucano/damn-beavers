@@ -8,6 +8,7 @@ import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore'
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
+import { constructionTicks } from '@/utils/construction';
 import Home from '@/pages/Home/Home';
 
 vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
@@ -44,11 +45,13 @@ it('unlocks digging, updates the winter balance and stops at the last bush', () 
   useTimeStore.getState().setPaused(true);
   useLodgeStore.setState({ lodges: 1 });
   useWoodStore.setState({ wood: 25 });
+  useBerryStore.setState({ berries: 100 });
   useMudStore.setState({ mud: 10 });
   useBeaverStore.getState().addBeavers(1);
   render(<Home />);
   const projects = riverbankProjects();
   fireEvent.click(projects.getByRole('button', { name: /Build Workshop/ }));
+  act(() => useTimeStore.getState().advanceTicks(constructionTicks('workshop')));
   fireEvent.click(screen.getByRole('button', { name: 'Assign 1 Mud Digger' }));
   expect(screen.getByTestId('beaver-item-0')).toHaveTextContent('Mud Digger');
   expect(screen.getByText(/Assign a Mud Digger/)).toBeVisible();
@@ -56,6 +59,8 @@ it('unlocks digging, updates the winter balance and stops at the last bush', () 
   expect(screen.getByText(/Enough mud to protect/)).toBeVisible();
   expect(protect).toHaveTextContent('+3.15 berries per winter day');
   fireEvent.click(protect);
+  expect(protect).toHaveTextContent('Under construction');
+  act(() => useTimeStore.getState().advanceTicks(constructionTicks('riverbank')));
   expect(screen.getByText('+6.30 − 9.50')).toBeVisible();
   expect(screen.getByText('Mud 2.50')).toBeVisible();
   expect(protect).toBeDisabled();
