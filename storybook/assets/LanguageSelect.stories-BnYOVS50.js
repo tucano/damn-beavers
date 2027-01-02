@@ -1,0 +1,1 @@
+import{L as t}from"./LanguageSelect-b0Qof0wY.js";import"./iframe-CihtkLbC.js";import"./preload-helper-PPVm8Dsz.js";const s={title:"Common/LanguageSelect",component:t},e={},m=["Default"];e.parameters={...e.parameters,docs:{...e.parameters?.docs,source:{originalSource:"{}",...e.parameters?.docs?.source}}};export{e as Default,m as __namedExportsOrder,s as default};

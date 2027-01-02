@@ -1,0 +1,1 @@
+import{F as r}from"./Footer-MtdjJCR8.js";import"./iframe-CihtkLbC.js";import"./preload-helper-PPVm8Dsz.js";import"./package-C70QGFTq.js";const m={title:"Layout/Footer",component:r},o={},p=["Default"];o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:"{}",...o.parameters?.docs?.source}}};export{o as Default,p as __namedExportsOrder,m as default};

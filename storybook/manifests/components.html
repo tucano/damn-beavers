@@ -2561,7 +2561,7 @@ subLabel: string
 
 tooltip?: ReactNode
 
-variant: &quot;berries&quot; | &quot;wood&quot; | &quot;field&quot; | &quot;lodge&quot;</code></pre>
+variant: &quot;berries&quot; | &quot;wood&quot; | &quot;bush&quot; | &quot;lodge&quot;</code></pre>
           </div>
         </div>
     
@@ -2587,11 +2587,11 @@ import { fn } from 'storybook/test';</code></pre>
               
               
               <pre><code>const Available = () =&gt; &lt;div className=&quot;max-w-sm&quot;&gt;&lt;VillageActionButton
-  label=&quot;Berry Field&quot;
+  label=&quot;Berry Bush&quot;
   subLabel=&quot;Cost: 10 berries&quot;
   benefit=&quot;+3.15 berries/day this winter&quot;
   icon={Sprout}
-  variant=&quot;field&quot;
+  variant=&quot;bush&quot;
   onClick={fn()}
 /&gt;&lt;/div&gt;;</code></pre>
               
@@ -2604,11 +2604,11 @@ import { fn } from 'storybook/test';</code></pre>
               
               
               <pre><code>const Disabled = () =&gt; &lt;div className=&quot;max-w-sm&quot;&gt;&lt;VillageActionButton
-  label=&quot;Berry Field&quot;
+  label=&quot;Berry Bush&quot;
   subLabel=&quot;Cost: 10 berries&quot;
   benefit=&quot;+3.15 berries/day this winter&quot;
   icon={Sprout}
-  variant=&quot;field&quot;
+  variant=&quot;bush&quot;
   onClick={fn()}
   disabled
 /&gt;&lt;/div&gt;;</code></pre>
@@ -2622,14 +2622,14 @@ import { fn } from 'storybook/test';</code></pre>
               
               
               <pre><code>const Tooltip = () =&gt; &lt;div className=&quot;max-w-sm&quot;&gt;&lt;VillageActionButton
-  label=&quot;Berry Field&quot;
+  label=&quot;Berry Bush&quot;
   subLabel=&quot;Cost: 10 berries&quot;
   benefit=&quot;+3.15 berries/day this winter&quot;
   icon={Sprout}
-  variant=&quot;field&quot;
+  variant=&quot;bush&quot;
   onClick={fn()}
   disabled
-  tooltip=&quot;Gather more berries to build this field. Hover or focus to see these details.&quot;
+  tooltip=&quot;Gather more berries to plant this bush. Hover or focus to see these details.&quot;
 /&gt;&lt;/div&gt;;</code></pre>
               
             </div>

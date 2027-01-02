@@ -169,7 +169,7 @@
             "required": true,
             "type": {
               "name": "enum",
-              "raw": "\"berries\" | \"wood\" | \"field\" | \"lodge\"",
+              "raw": "\"berries\" | \"wood\" | \"bush\" | \"lodge\"",
               "value": [
                 {
                   "value": "\"berries\""
@@ -178,7 +178,7 @@
                   "value": "\"wood\""
                 },
                 {
-                  "value": "\"field\""
+                  "value": "\"bush\""
                 },
                 {
                   "value": "\"lodge\""
@@ -317,18 +317,18 @@
           "description": "",
           "type": {
             "required": true,
-            "raw": "\"berries\" | \"wood\" | \"field\" | \"lodge\"",
+            "raw": "\"berries\" | \"wood\" | \"bush\" | \"lodge\"",
             "name": "enum",
             "value": [
               "berries",
               "wood",
-              "field",
+              "bush",
               "lodge"
             ]
           },
           "table": {
             "type": {
-              "summary": "\"berries\" | \"wood\" | \"field\" | \"lodge\""
+              "summary": "\"berries\" | \"wood\" | \"bush\" | \"lodge\""
             }
           }
         }

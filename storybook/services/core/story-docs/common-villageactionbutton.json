@@ -9,13 +9,13 @@
         "common-villageactionbutton--available": {
           "id": "common-villageactionbutton--available",
           "name": "Available",
-          "snippet": "const Available = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Field\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"field\"\n  onClick={fn()}\n/></div>;",
+          "snippet": "const Available = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Bush\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"bush\"\n  onClick={fn()}\n/></div>;",
           "template": [
             "const Available = () => <div className=\"max-w-sm\"><VillageActionButton",
             {
               "kind": "attr",
               "arg": "label",
-              "text": "\n  label=\"Berry Field\"",
+              "text": "\n  label=\"Berry Bush\"",
               "space": "\n  "
             },
             {
@@ -39,7 +39,7 @@
             {
               "kind": "attr",
               "arg": "variant",
-              "text": "\n  variant=\"field\"",
+              "text": "\n  variant=\"bush\"",
               "space": "\n  "
             },
             {
@@ -69,13 +69,13 @@
         "common-villageactionbutton--disabled": {
           "id": "common-villageactionbutton--disabled",
           "name": "Disabled",
-          "snippet": "const Disabled = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Field\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"field\"\n  onClick={fn()}\n  disabled\n/></div>;",
+          "snippet": "const Disabled = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Bush\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"bush\"\n  onClick={fn()}\n  disabled\n/></div>;",
           "template": [
             "const Disabled = () => <div className=\"max-w-sm\"><VillageActionButton",
             {
               "kind": "attr",
               "arg": "label",
-              "text": "\n  label=\"Berry Field\"",
+              "text": "\n  label=\"Berry Bush\"",
               "space": "\n  "
             },
             {
@@ -99,7 +99,7 @@
             {
               "kind": "attr",
               "arg": "variant",
-              "text": "\n  variant=\"field\"",
+              "text": "\n  variant=\"bush\"",
               "space": "\n  "
             },
             {
@@ -136,13 +136,13 @@
         "common-villageactionbutton--tooltip": {
           "id": "common-villageactionbutton--tooltip",
           "name": "Tooltip",
-          "snippet": "const Tooltip = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Field\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"field\"\n  onClick={fn()}\n  disabled\n  tooltip=\"Gather more berries to build this field. Hover or focus to see these details.\"\n/></div>;",
+          "snippet": "const Tooltip = () => <div className=\"max-w-sm\"><VillageActionButton\n  label=\"Berry Bush\"\n  subLabel=\"Cost: 10 berries\"\n  benefit=\"+3.15 berries/day this winter\"\n  icon={Sprout}\n  variant=\"bush\"\n  onClick={fn()}\n  disabled\n  tooltip=\"Gather more berries to plant this bush. Hover or focus to see these details.\"\n/></div>;",
           "template": [
             "const Tooltip = () => <div className=\"max-w-sm\"><VillageActionButton",
             {
               "kind": "attr",
               "arg": "label",
-              "text": "\n  label=\"Berry Field\"",
+              "text": "\n  label=\"Berry Bush\"",
               "space": "\n  "
             },
             {
@@ -166,7 +166,7 @@
             {
               "kind": "attr",
               "arg": "variant",
-              "text": "\n  variant=\"field\"",
+              "text": "\n  variant=\"bush\"",
               "space": "\n  "
             },
             {
@@ -184,7 +184,7 @@
             {
               "kind": "attr",
               "arg": "tooltip",
-              "text": "\n  tooltip=\"Gather more berries to build this field. Hover or focus to see these details.\"",
+              "text": "\n  tooltip=\"Gather more berries to plant this bush. Hover or focus to see these details.\"",
               "space": "\n  "
             },
             {
