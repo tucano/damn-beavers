@@ -2,14 +2,11 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
-## Unreleased
-
-- Riverbank surveys take 20 worker-days and have a 20% chance of failure. On a failure, the lead Surveyor loses 25 health and the crew returns to the Job Board. Reassign Surveyors to retry from the beginning with the supplies already paid for. Existing saves preserve completion or the percentage of work already done.
-
 ## Released versions
 
 | Version | Changes |
 | --- | --- |
+| 0.6.5 | Riverbank surveys take 20 worker-days and have a 20% chance of failure. On a failure, the lead Surveyor loses 25 health and the crew returns to the Job Board. Reassign Surveyors to retry from the beginning with the supplies already paid for. Existing saves preserve completion or the percentage of work already done. |
 | 0.6.4 | Lodges, workshops, sawmills, storage buildings and earthen banks take time to build. Materials are paid up front and benefits begin on completion. Beavers eat in colony order, with full meals served first and any partial ration going to the next beaver. Hunger damage depends on the meal each beaver receives. Stamina was removed. |
 | 0.6.3 | Full meals restore 0.25 health per day. Beavers below 50% health rest and resume their assignments when they recover. Stamina varies by beaver and affects hunger damage. Starvation claims at most one beaver per tick. Mud Diggers use wood when they collect mud. Irrigators spend 2 wood and 1 mud per bush to build permanent installations. Existing residents gain stamina on load. Earlier saves keep their irrigation research and assignments. |
 | 0.6.2 | Removed the spring berry bonus. Ordinary bushes now produce 6.30 berries per day in spring, matching summer and autumn. Costs and winter yields stay the same. The first Lodge action shows wood progress, and Convert surplus previews the berries left and the current-season yield of one more bush. [Spring yield trial](balance.md#lower-spring-yield-trial) · [Browser comparison](balance.md#first-lodge-preview-comparison) |
