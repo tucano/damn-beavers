@@ -4,8 +4,10 @@ import { expect, it, beforeEach } from 'vitest';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBeaverStore } from '@/store/beaverStore';
+import { useBerryFieldStore } from '@/store/berryFieldStore';
 import { AppBar } from '@/components/layout/AppBar/AppBar';
 import { exportGameSave } from '@/saves/saveTransfer';
+import { LODGE_CAPACITY } from '@/config/game';
 import { version } from '../../../../package.json';
 
 beforeEach(() => {
@@ -13,6 +15,7 @@ beforeEach(() => {
     useWoodStore.getState().reset();
     useLodgeStore.getState().reset();
     useBeaverStore.getState().reset();
+    useBerryFieldStore.getState().reset();
 });
 
 it('shows only berries until balances or housing make other counters relevant', () => {
@@ -30,6 +33,29 @@ it('shows only berries until balances or housing make other counters relevant', 
         useMudStore.getState().reset();
     });
     expect(screen.getAllByRole('term').map(term => term.textContent)).toEqual(['Beavers', 'Berries']);
+});
+
+it('updates housing, employment and berry field counts as the colony grows', () => {
+    render(<AppBar />);
+    expect(screen.getByTitle('Berry Fields')).toHaveTextContent('Berry Fields 0');
+
+    act(() => {
+        useLodgeStore.setState({ lodges: 1 });
+        useBerryFieldStore.setState({ berryFields: 3 });
+        useBeaverStore.getState().addBeavers(2);
+    });
+    expect(screen.getByTestId('beaver-count-header').parentElement).toHaveTextContent(`2 / ${LODGE_CAPACITY}`);
+    expect(screen.getByTitle('Employed')).toHaveTextContent('Employed 0');
+    expect(screen.getByTitle('Unemployed')).toHaveTextContent('Unemployed 2');
+    expect(screen.getByTitle('Berry Fields')).toHaveTextContent('Berry Fields 3');
+
+    act(() => {
+        useLodgeStore.setState({ lodges: 2 });
+        useBeaverStore.getState().assignJob('woodGnawer', 1);
+    });
+    expect(screen.getByTestId('beaver-count-header').parentElement).toHaveTextContent(`2 / ${2 * LODGE_CAPACITY}`);
+    expect(screen.getByTitle('Employed')).toHaveTextContent('Employed 1');
+    expect(screen.getByTitle('Unemployed')).toHaveTextContent('Unemployed 1');
 });
 
 it('reveals game options and dismisses them with Escape or a click outside', async () => {

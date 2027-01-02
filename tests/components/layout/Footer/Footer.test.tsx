@@ -9,6 +9,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 it('links the copyright and current package version and includes a closed license dialog', () => {
   render(<Footer />);
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: '© 2026 tucano' })).toHaveAttribute('href', 'https://github.com/tucano');
   expect(screen.getByRole('button', { name: 'MIT License' })).toHaveAttribute('aria-haspopup', 'dialog');
   const dialog = screen.getByRole('dialog', { hidden: true });

@@ -4,7 +4,7 @@
 
 <img src="docs/assets/damn-beavers-logo.png" alt="Damn Beavers logo" width="420">
 
-Grow a beaver colony and keep it fed through winter in this incremental game inspired by [Kittens Game](https://kittensgame.com/web/). Choose English or Italian in the footer.
+Grow a beaver colony and keep it fed through winter in this incremental game inspired by [Kittens Game](https://kittensgame.com/web/). Choose English or Italian in the game menu.
 
 ## Links
 

@@ -7,7 +7,7 @@ test('Italian browser, live language switch and saved preference', async ({ page
   await page.getByRole('button', { name: 'Pausa', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'it');
   await expect(page.getByText(/Anno 1 - Inverno - Giorno/)).toBeVisible();
-  const footer = page.getByRole('contentinfo');
+  await expect(page.getByRole('contentinfo').getByRole('combobox')).toHaveCount(0);
   const gather = page.getByRole('button', { name: /Raccogli bacche/ });
   for (let i = 0; i < 10; i++) await gather.click();
   const field = page.getByRole('group', { name: 'Dettagli su Campo di bacche' }).getByRole('button');
@@ -19,11 +19,13 @@ test('Italian browser, live language switch and saved preference', async ({ page
   await expect(berries).toHaveText('1,00');
   await expect(page.getByRole('button', { name: /^Magazzino di bacche/ })).toContainText('Costo in legno: 10');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await footer.getByRole('combobox', { name: 'Lingua' }).selectOption('en');
+  await page.getByRole('button', { name: 'Menu di gioco' }).click();
+  await page.getByRole('combobox', { name: 'Lingua' }).selectOption('en');
   await expect(berries).toHaveText('1.00');
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
   await page.reload();
-  const language = footer.getByRole('combobox', { name: 'Language' });
+  await page.getByRole('button', { name: 'Game menu' }).click();
+  const language = page.getByRole('combobox', { name: 'Language' });
   await expect(language).toHaveValue('en');
   await expect(berries).toHaveText('1.00');
   await language.selectOption('it');
@@ -40,7 +42,8 @@ test.describe('established colony', () => {
     await expect(page.getByTestId('beaver-item-0')).toContainText('Ricercatore');
     await expect(page.getByRole('button', { name: /Studia l’irrigazione/ })).toContainText('3,15');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    await page.getByRole('contentinfo').getByRole('combobox', { name: 'Lingua' }).selectOption('en');
+    await page.getByRole('button', { name: 'Menu di gioco' }).click();
+    await page.getByRole('combobox', { name: 'Lingua' }).selectOption('en');
     await expect(page.getByTestId('beaver-item-0')).toContainText('Researcher');
     await page.getByRole('button', { name: 'Unassign 1 Researcher', exact: true }).click();
   });

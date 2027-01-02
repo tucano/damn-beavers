@@ -1,5 +1,4 @@
 import { debugEnabled } from '@/config/environment';
-import { LanguageSelect } from '@/components/common/LanguageSelect/LanguageSelect';
 import { LicenseDialog } from '@/components/common/LicenseDialog/LicenseDialog';
 import { version } from '../../../../package.json';
 
@@ -12,7 +11,6 @@ export function Footer() {
         <a className={link} href="https://github.com/tucano" target="_blank" rel="noopener noreferrer">
           © 2026 tucano
         </a>
-        <LanguageSelect />
         <LicenseDialog className={link} />
         <span className="whitespace-nowrap">
           <a className={link} href="https://github.com/tucano/damn-beavers/blob/HEAD/docs/CHANGELOG.md"

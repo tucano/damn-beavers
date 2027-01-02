@@ -58,6 +58,7 @@ export const en = {
   colony: 'Your Beavers',
   colonyLandscape: 'The colony site, a winding river between grassy banks and wooded hills',
   emptyColony: 'No beavers in your colony yet.',
+  employed: 'Employed',
   unemployed: 'Unemployed',
   health: 'Health',
   activity: 'Activity Log',
