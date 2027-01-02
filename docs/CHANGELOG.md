@@ -2,6 +2,10 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
+## Unreleased
+
+- Riverbank surveys take 20 worker-days and have a 20% chance of failure. On a failure, the lead Surveyor loses 25 health and the crew returns to the Job Board. Reassign Surveyors to retry from the beginning with the supplies already paid for. Existing saves preserve completion or the percentage of work already done.
+
 ## Released versions
 
 | Version | Changes |

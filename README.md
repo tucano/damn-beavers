@@ -35,6 +35,8 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
 
 After researching **Irrigation**, assign Irrigators to build and tend installations. Each bush takes 2 wood and 1 mud to equip once. Each worker can tend up to 3 equipped bushes. Installations stay in place if workers change jobs.
 
+The **Riverbank Survey** takes 20 worker-days. A successful survey unlocks research. On failure, the lead Surveyor returns injured and the crew returns to the Job Board. Reassign Surveyors to start over with the supplies already paid for.
+
 Construction is paid up front. Lodges and sawmills take 3 game days, workshops and storage buildings take 2 days, and earthen banks take 1 day. Benefits begin after completion. You can have one project of each type under construction at a time.
 
 Hover over an action or focus it for details. Compare the third lodge’s cost (153 wood) with your starting capacity (100 wood). Buy a **Wood Pile** if needed. Excess production is lost when storage fills.

@@ -9,7 +9,7 @@ import { getCapacity, useCapacityStore, useMudStore } from '@/store/resourceStor
 import { useTimeStore } from '@/store/timeStore';
 import { cappedBalance, storageCost, type Resource } from '@/utils/storage';
 
-const researchReady = { workshop: true, survey: SURVEY_WORK };
+const researchReady = { workshop: true, survey: SURVEY_WORK, surveyFailed: false };
 
 export function grantDebugMud() {
     useMudStore.getState().adjustBalance(DEBUG_MUD);

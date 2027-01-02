@@ -10,7 +10,7 @@ import { canWork, countWorkers } from './beaverHealth.ts';
 import { irrigationCapacity, irrigationConstruction, mudDigging } from './jobResources.ts';
 
 export interface Colony extends BerryBushCounts,
-  Pick<ProjectProgress, 'science' | 'workshop' | 'sawmill' | 'irrigation' | 'irrigatedBushes' | 'survey'> {
+  Pick<ProjectProgress, 'science' | 'workshop' | 'sawmill' | 'irrigation' | 'irrigatedBushes' | 'survey' | 'surveyFailed'> {
   berries: number;
   wood: number;
   mud: number;
@@ -20,9 +20,11 @@ export interface Colony extends BerryBushCounts,
 
 export interface Events {
   roll: (tick: number) => number;
+  surveyRoll: (tick: number) => number;
   name: () => string;
   death: (beaver: Beaver, tick: number) => void;
   surveyed: (surveyors: number, tick: number) => void;
+  surveyFailed: (beaver: Beaver, injury: number, tick: number) => void;
   arrival: (name: string, population: number, tick: number) => void;
 }
 
@@ -61,6 +63,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   let workers = 0;
   let diggers = 0;
   let surveyors = 0;
+  let leadSurveyor: Beaver | undefined;
   let nextIrrigators = 0;
   for (let i = 0; i < beavers.length; i++) {
     const beaver = beavers[i];
@@ -82,7 +85,10 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
     if (!canWork(beavers[i], config)) continue;
     if (beaver.job === 'woodGnawer') workers++;
     if (state.workshop && beaver.job === 'mudDigger') diggers++;
-    if (beaver.job === 'surveyor') surveyors++;
+    if (beaver.job === 'surveyor') {
+      surveyors++;
+      leadSurveyor ??= beavers[i];
+    }
     if (state.irrigation && beaver.job === 'irrigator') nextIrrigators++;
     if (survey === config.SURVEY_WORK && beaver.job === 'researcher') science += config.SCIENCE_PER_TICK;
   }
@@ -91,11 +97,22 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
     events.death(beavers[casualty], tick);
     beavers.splice(casualty, 1);
   }
-  if (survey !== null && survey < config.SURVEY_WORK && surveyors) {
+  if (survey !== null && survey < config.SURVEY_WORK && leadSurveyor) {
+    state.surveyFailed = false;
     survey = Math.min(config.SURVEY_WORK, survey + surveyors);
     if (survey === config.SURVEY_WORK) {
-      beavers = beavers.map(b => b.job === 'surveyor' ? { ...b, job: undefined } : b);
-      events.surveyed(surveyors, tick);
+      const failed = config.SURVEY_FAILURE_CHANCE > 0 && events.surveyRoll(tick) < config.SURVEY_FAILURE_CHANCE;
+      const injury = failed ? Math.min(config.SURVEY_INJURY_HEALTH, Math.max(0, leadSurveyor.health - 1)) : 0;
+      beavers = beavers.map(beaver => beaver.job === 'surveyor'
+        ? { ...beaver, job: undefined, health: beaver === leadSurveyor ? beaver.health - injury : beaver.health }
+        : beaver);
+      if (failed) {
+        survey = 0;
+        state.surveyFailed = true;
+        events.surveyFailed(leadSurveyor, injury, tick);
+      } else {
+        events.surveyed(surveyors, tick);
+      }
     }
   }
   wood += workers * rate;

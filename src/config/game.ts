@@ -56,7 +56,9 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
 
   SURVEY_WOOD: 15,
   SURVEY_MUD: 5,
-  SURVEY_DAYS: 10,
+  SURVEY_DAYS: 20,
+  SURVEY_FAILURE_CHANCE: 0.2,
+  SURVEY_INJURY_HEALTH: 25,
 
   SCIENCE_PER_DAY: 1.25,
   RESEARCH_COST: 10,
@@ -99,6 +101,9 @@ export function createGameConfig(overrides: Partial<GameSettings> = {}) {
   }
   if (!(arrivalChancePerDay >= 0 && arrivalChancePerDay <= 1)) {
     throw new RangeError('BEAVER_ARRIVAL_CHANCE_PER_DAY must be between 0 and 1.');
+  }
+  if (!(settings.SURVEY_FAILURE_CHANCE >= 0 && settings.SURVEY_FAILURE_CHANCE <= 1)) {
+    throw new RangeError('SURVEY_FAILURE_CHANCE must be between 0 and 1.');
   }
 
   // The chance of no arrival over the day is the product of the no-arrival chances per tick.

@@ -16,7 +16,7 @@ export function draw(seed: number, counter: number) {
 
 export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_CONFIG) {
   const state: Colony = {
-    berryBushes: 1, lodges: 0, beavers: [], protectedBushes: 0, workshop: false, survey: null,
+    berryBushes: 1, lodges: 0, beavers: [], protectedBushes: 0, workshop: false, survey: null, surveyFailed: false,
     irrigation: false, irrigatedBushes: 0, sawmill: 0, berries: 0, wood: 0, mud: 0, science: 0,
   };
   const buildings = { berries: 0, wood: 0, mud: 0, science: 0 };
@@ -30,10 +30,12 @@ export function createRun(seed: number, limited: boolean, config = DEFAULT_GAME_
   let spent = 0;
   const events: Events = {
     roll: tick => draw(seed, tick),
+    surveyRoll: tick => draw(seed ^ 0x85ebca6b, tick),
     name: () => 'Resident',
     death: () => { deaths++; },
     arrival: () => {},
     surveyed: () => {},
+    surveyFailed: () => {},
   };
   const finish = (kind: keyof Construction, count: number) => {
     if (limited && kind in caps) {

@@ -9,6 +9,7 @@ export function formatActivity(event: ActivityEvent, t = en): string {
         case 'arrival': return t.arrivalLog(event.name, event.population);
         case 'starvation': return t.starvationLog(event.name);
         case 'surveyCompleted': return t.surveyLog(event.surveyors);
+        case 'surveyFailed': return t.surveyFailedLog(event.name, event.injury);
         case 'colonyFounded': return t.colonyFoundedLog;
         case 'calendarReset': return t.calendarResetLog(formatGameTime(dayAtTick(event.previousTick), t));
         case 'speedChanged': return t.speedLog(event.previous, event.current);

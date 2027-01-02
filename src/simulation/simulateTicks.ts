@@ -21,9 +21,11 @@ export function simulateTicks(start: number, end: number) {
   const buildings = { ...storage.buildings };
   const events: Events = {
     roll: () => Math.random(),
+    surveyRoll: () => Math.random(),
     name: getRandomBeaverName,
     death: (beaver, tick) => logActivity({ kind: 'starvation', name: beaver.name }, 'error', tick),
     surveyed: (surveyors, tick) => logActivity({ kind: 'surveyCompleted', surveyors }, 'success', tick),
+    surveyFailed: (beaver, injury, tick) => logActivity({ kind: 'surveyFailed', name: beaver.name, injury }, 'warning', tick),
     arrival: (name, population, tick) => logActivity({ kind: 'arrival', name, population }, 'success', tick),
   };
   const state = {
@@ -50,7 +52,7 @@ export function simulateTicks(start: number, end: number) {
     colonyTick(DEFAULT_GAME_CONFIG, state, tick, events, caps, colony.beavers);
     if (hasConstruction) advanceConstruction(state, sites, buildings, (kind, count) => complete(kind, count, tick));
   }
-  const { berries, wood, mud, beavers, survey, science, irrigatedBushes } = state;
+  const { berries, wood, mud, beavers, survey, surveyFailed, science, irrigatedBushes } = state;
 
   if (berries !== useBerryStore.getState().berries) useBerryStore.setState({ berries });
   if (hasConstruction && Object.keys(storage.construction).length) {
@@ -59,10 +61,10 @@ export function simulateTicks(start: number, end: number) {
   if (housing.construction.lodge) {
     useLodgeStore.setState({ lodges: state.lodges, construction: selectConstruction(sites, lodgeConstruction) });
   }
-  if (survey !== projects.survey || science !== projects.science || irrigatedBushes !== projects.irrigatedBushes
+  if (survey !== projects.survey || surveyFailed !== projects.surveyFailed || science !== projects.science || irrigatedBushes !== projects.irrigatedBushes
     || Object.keys(projects.construction).length) {
     useProjectStore.setState({
-      survey, science, irrigatedBushes,
+      survey, surveyFailed, science, irrigatedBushes,
       workshop: state.workshop, sawmill: state.sawmill, protectedBushes: state.protectedBushes,
       construction: selectConstruction(sites, projectConstruction),
     });

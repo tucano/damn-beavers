@@ -428,6 +428,7 @@ it('does not refill an empty lodge after starvation without food', () => {
 });
 
 it('completes a survey once across a season change and releases surviving workers', () => {
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   function run(jump: boolean) {
     useProjectStore.setState({ workshop: true, survey: SURVEY_WORK - 2 * (TICKS_PER_DAY + 1) });
     useTimeStore.setState(lastWinterDay);
@@ -447,6 +448,57 @@ it('completes a survey once across a season change and releases surviving worker
   }
   run(false);
   run(true);
+  useProjectStore.getState().reset();
+});
+
+it('injures the lead Surveyor on failure and lets the crew retry without paying again', () => {
+  const roll = vi.spyOn(Math, 'random');
+  const run = (mode: 'tick' | 'offline') => {
+    roll.mockReturnValue(0);
+    useTimeStore.getState().reset();
+    useTimeStore.setState(lastWinterDay);
+    useProjectStore.getState().reset();
+    useProjectStore.setState({ workshop: true, survey: SURVEY_WORK - 2 * TICKS_PER_DAY });
+    useBerryBushStore.setState({ berryBushes: 7 });
+    useLodgeStore.setState({ lodges: 1 });
+    useBerryStore.setState({ berries: 100 });
+    useWoodStore.setState({ wood: 30 });
+    useMudStore.setState({ mud: 5 });
+    useBeaverStore.getState().setBeavers([
+      { name: 'Ash', health: 64, age: 99, birthday: 0, job: 'surveyor' },
+      { name: 'Fir', health: 100, age: 99, birthday: 0, job: 'surveyor' },
+    ]);
+    useLogStore.getState().reset();
+    const clock = useTimeStore.getState();
+    if (mode === 'offline') {
+      useTimeStore.setState({ offlineDays: 1 });
+      clock.resolveAbsence(true);
+    } else for (let i = 0; i < TICKS_PER_DAY; i++) clock.tick();
+    expect(useProjectStore.getState()).toMatchObject({ survey: 0, surveyFailed: true });
+    expect(useLogStore.getState().logs).toMatchObject([
+      { tick: WINTER_DAYS * TICKS_PER_DAY, event: { kind: 'surveyFailed', name: 'Ash', injury: 25 } },
+    ]);
+    const residents = useBeaverStore.getState().beavers;
+    expect(residents[0].health).toBeCloseTo(39.25);
+    expect(residents[1].health).toBe(100);
+    expect(residents.map(resident => resident.job)).toEqual([undefined, undefined]);
+
+    useProjectStore.getState().startSurvey();
+    useProjectStore.getState().researchIrrigation();
+    expect(useProjectStore.getState().irrigation).toBe(false);
+    useBeaverStore.getState().assignJob('surveyor', 2);
+    expect(useBeaverStore.getState().beavers.map(resident => resident.job)).toEqual([undefined, 'surveyor']);
+    roll.mockReturnValue(0.5);
+    clock.advanceTicks(SURVEY_WORK - 1);
+    expect(useProjectStore.getState()).toMatchObject({ survey: SURVEY_WORK - 1, surveyFailed: false });
+    clock.tick();
+    expect(useProjectStore.getState()).toMatchObject({ survey: SURVEY_WORK, surveyFailed: false });
+    expect(useLogStore.getState().logs.map(log => log.event?.kind)).toEqual(['surveyCompleted', 'surveyFailed']);
+    expect(useWoodStore.getState().wood).toBe(30);
+    expect(useMudStore.getState().mud).toBe(5);
+    return useBeaverStore.getState().beavers;
+  };
+  expect(run('offline')).toEqual(run('tick'));
   useProjectStore.getState().reset();
 });
 

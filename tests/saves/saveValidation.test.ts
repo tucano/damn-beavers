@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { readSave } from '@/saves/saveValidation';
+import { SURVEY_WORK } from '@/config/game';
+import { PROJECT_SAVE_VERSION } from '@/config/runtime';
 
 it.each([
   [{ workshop: true }, true, 0, false],
@@ -11,9 +13,18 @@ it.each([
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
   expect(readSave('project-storage', raw, report)?.state).toEqual({
-    workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0, construction: {},
+    workshop, protectedBushes, survey: null, surveyFailed: false, sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0, construction: {},
   });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
+});
+
+it.each([[0, 0], [25, SURVEY_WORK / 4], [100, SURVEY_WORK]])('preserves old survey progress %i', (old, current) => {
+  const report = vi.fn();
+  const raw = JSON.stringify({ version: 0, state: { workshop: true, survey: old } });
+  expect(readSave('project-storage', raw, report)).toMatchObject({
+    version: PROJECT_SAVE_VERSION, state: { survey: current, surveyFailed: false },
+  });
+  expect(report).not.toHaveBeenCalled();
 });
 
 it('discards legacy stamina while keeping assignments', () => {

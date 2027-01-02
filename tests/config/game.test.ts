@@ -8,12 +8,12 @@ it('keeps the existing numeric exports in sync with the default configuration', 
   const { GAME_DAY_MS, SURVEY_DAYS } = game.DEFAULT_GAME_CONFIG;
   expect(game.DEFAULT_GAME_CONFIG).toMatchObject(numericExports);
   expect(game.createGameConfig()).toEqual(game.DEFAULT_GAME_CONFIG);
-  expect([GAME_DAY_MS, SURVEY_DAYS]).toEqual([1000, 10]);
+  expect([GAME_DAY_MS, SURVEY_DAYS]).toEqual([1000, 20]);
   expect(game.DEFAULT_GAME_CONFIG).toMatchObject({
     DAYS_IN_YEAR: 400,
     OFFLINE_MAX_DAYS: 400,
     GAME_TICK_TIME: 100,
-    SURVEY_WORK: 100,
+    SURVEY_WORK: 200,
     BERRY_CONSUMPTION_PER_TICK: 0.95,
     BERRY_BUSH_PRODUCTION_PER_TICK: 0.63,
     WOOD_GNAWER_PRODUCTION_PER_TICK: 0.018,

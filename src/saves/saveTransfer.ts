@@ -48,7 +48,7 @@ function saveEntry<State, Persisted>(store: {
       return { version, state: partialize ? partialize(state) : state };
     },
     prepare(record: unknown) {
-      if (!isRecord(record) || record.version !== version || !isRecord(record.state)
+      if (!isRecord(record) || (record.version !== version && !(key === 'project-storage' && record.version === 0)) || !isRecord(record.state)
         || !validMergeFields(key, record.state)) throw new SaveImportError('invalid');
       let damaged = false;
       const saved = readSave(key, JSON.stringify(record), () => { damaged = true; });

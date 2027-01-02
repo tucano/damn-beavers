@@ -107,6 +107,8 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | `SURVEY_MUD` | {{ SURVEY_MUD }} |
 | `SURVEY_DAYS` | {{ SURVEY_DAYS }} |
 | `SURVEY_WORK` | {{ SURVEY_WORK }} |
+| `SURVEY_FAILURE_CHANCE` | {{ SURVEY_FAILURE_CHANCE }} |
+| `SURVEY_INJURY_HEALTH` | {{ SURVEY_INJURY_HEALTH }} |
 
 ## Research and food storage
 

@@ -1,6 +1,6 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { GAME_TICK_TIME, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '../../../src/config/game';
-import { environmentFor, SAVE_FORMAT_VERSION } from '../../../src/config/runtime';
+import { environmentFor, PROJECT_SAVE_VERSION, SAVE_FORMAT_VERSION } from '../../../src/config/runtime';
 
 type Colony = {
   days?: number;
@@ -15,7 +15,9 @@ type Colony = {
 };
 
 export function saveSnapshot(states: Record<string, object>) {
-  const records = Object.entries(states).map(([key, state]) => [key, JSON.stringify({ state, version: 0 })]);
+  const records = Object.entries(states).map(([key, state]) => [
+    key, JSON.stringify({ state, version: key === 'project-storage' ? PROJECT_SAVE_VERSION : 0 }),
+  ]);
   return JSON.stringify({ version: SAVE_FORMAT_VERSION, records: Object.fromEntries(records) });
 }
 

@@ -7,6 +7,7 @@ import {
   SAWMILL_LEVELS, WORKSHOP_COST,
 } from '@/config/game';
 import { saveStorage } from '@/saves/saveStorage';
+import { PROJECT_SAVE_VERSION } from '@/config/runtime';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
 import { logActivity } from './logStore';
@@ -15,7 +16,7 @@ import { constructionTicks, projectConstruction, type Construction } from '@/uti
 
 type ProjectConstruction = Construction<(typeof projectConstruction)[number]>;
 const initial: ProjectProgress & { construction: ProjectConstruction } = {
-  workshop: false, sawmill: 0, protectedBushes: 0, survey: null,
+  workshop: false, sawmill: 0, protectedBushes: 0, survey: null, surveyFailed: false,
   science: 0, irrigation: false, irrigatedBushes: 0,
   construction: {},
 };
@@ -45,7 +46,7 @@ export const useProjectStore = create<ProjectState>()(persist(
       if (!get().workshop || get().survey !== null || wood.wood < SURVEY_WOOD || mud.mud < SURVEY_MUD) return;
       wood.adjustBalance(-SURVEY_WOOD);
       mud.adjustBalance(-SURVEY_MUD);
-      set({ survey: 0 });
+      set({ survey: 0, surveyFailed: false });
       logActivity({ kind: 'purchase', item: 'survey', count: 1 });
     },
     upgradeSawmill: () => {
@@ -75,6 +76,6 @@ export const useProjectStore = create<ProjectState>()(persist(
     },
     reset: () => set(initial),
   }),
-  { name: 'project-storage', storage: saveStorage<typeof initial>() },
+  { name: 'project-storage', version: PROJECT_SAVE_VERSION, storage: saveStorage<typeof initial>() },
 ));
 

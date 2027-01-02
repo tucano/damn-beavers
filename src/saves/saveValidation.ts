@@ -2,6 +2,7 @@ import { en } from '@/i18n/en';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
 import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
+import { PROJECT_SAVE_VERSION } from '@/config/runtime';
 import type { Beaver } from '@/types/beaver';
 import type { ActivityEvent, LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
@@ -12,12 +13,15 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function legacyFoodAmount(state: Record<string, unknown>, reportDamage: () => void): number {
+// Project records through 0.6.4 used 100 work units for a complete survey.
+const legacySurveyWork = 100;
+
+function legacyFoodAmount(state: Record<string, unknown>, surveyWork: number, reportDamage: () => void): number {
   const { storage, stored = 0 } = state;
   if ((storage !== undefined && typeof storage !== 'boolean')
     || typeof stored !== 'number' || !Number.isFinite(stored) || stored < 0 || stored > 2000
     || ((stored > 0 || storage === true)
-      && (storage !== true || state.workshop !== true || state.survey !== SURVEY_WORK))) {
+      && (storage !== true || state.workshop !== true || state.survey !== surveyWork))) {
     reportDamage();
     return 0;
   }
@@ -28,7 +32,7 @@ export function retireFoodStore(project: unknown, berry: unknown, reportDamage: 
   if (!isRecord(project) || !isRecord(project.state)) return;
   const { storage, stored, ...progress } = project.state;
   if (storage === undefined && stored === undefined) return;
-  const amount = legacyFoodAmount(project.state, reportDamage);
+  const amount = legacyFoodAmount(project.state, project.version === PROJECT_SAVE_VERSION ? SURVEY_WORK : legacySurveyWork, reportDamage);
   const nextProject = { ...project, state: progress };
   if (!amount) return { project: nextProject };
   if (!isRecord(berry) || !isRecord(berry.state) || typeof berry.state.berries !== 'number'
@@ -77,6 +81,9 @@ function isActivityEvent(value: unknown): value is ActivityEvent {
         && isCount(value.population) && value.population > 0;
     case 'starvation': return typeof value.name === 'string' && !!value.name.trim();
     case 'surveyCompleted': return isCount(value.surveyors) && value.surveyors > 0;
+    case 'surveyFailed':
+      return typeof value.name === 'string' && !!value.name.trim()
+        && (value.injury === 0 || isPositiveNumber(value.injury));
     case 'colonyFounded': return true;
     case 'calendarReset': return isCount(value.previousTick);
     case 'speedChanged': return isPositiveNumber(value.previous) && isPositiveNumber(value.current);
@@ -142,11 +149,16 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       return { version, state: { beavers } };
     }
     case 'project-storage': {
-      const { survey } = state;
-      const validSurvey = isCount(survey) && survey <= SURVEY_WORK && state.workshop === true;
+      if (version !== undefined && version !== 0 && version !== PROJECT_SAVE_VERSION) {
+        reportDamage();
+        return null;
+      }
+      const { survey, surveyFailed } = state;
+      const savedWork = version === PROJECT_SAVE_VERSION ? SURVEY_WORK : legacySurveyWork;
+      const validSurvey = isCount(survey) && survey <= savedWork && state.workshop === true;
       const research = { sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0 };
-      legacyFoodAmount(state, reportDamage);
-      if (validSurvey && survey === SURVEY_WORK) {
+      legacyFoodAmount(state, savedWork, reportDamage);
+      if (validSurvey && survey === savedWork) {
         if (state.sawmill !== undefined) {
           if (isCount(state.sawmill) && state.sawmill <= SAWMILL_LEVELS) research.sawmill = state.sawmill;
           else reportDamage();
@@ -162,15 +174,18 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
         else research.science = science;
       }
       if (survey != null && !validSurvey) reportDamage();
+      if (surveyFailed !== undefined && (typeof surveyFailed !== 'boolean'
+        || (surveyFailed && (!validSurvey || survey !== 0)))) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();
       if (state.protectedBushes !== undefined && !isCount(state.protectedBushes)) reportDamage();
       const progress: ProjectProgress = {
         ...research,
-        survey: validSurvey ? survey : null,
+        survey: validSurvey ? Math.floor(survey * SURVEY_WORK / savedWork) : null,
+        surveyFailed: validSurvey && survey === 0 && surveyFailed === true,
         workshop: state.workshop === true,
         protectedBushes: state.workshop === true && isCount(state.protectedBushes) ? state.protectedBushes : 0,
       };
-      return { version, state: { ...progress, construction: readConstruction(state.construction, projectConstruction, reportDamage) } };
+      return { version: PROJECT_SAVE_VERSION, state: { ...progress, construction: readConstruction(state.construction, projectConstruction, reportDamage) } };
     }
     case 'log-storage': {
       const logs = Array.isArray(state.logs) ? state.logs.filter(isLog) : [];

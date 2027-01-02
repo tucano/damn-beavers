@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SURVEY_WORK, TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
-import { SAVE_FORMAT_VERSION } from '@/config/runtime';
+import { PROJECT_SAVE_VERSION, SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
 import { exportGameSave, importGameSave, SaveImportError } from '@/saves/saveTransfer';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -103,14 +103,25 @@ it('reports a future format version explicitly', () => {
 it('returns Food Store deposits to the berry balance when importing an older export', () => {
   const save = JSON.parse(exportGameSave());
   save.records['berry-storage'].state.berries = 950;
+  save.records['project-storage'].version = 0;
   Object.assign(save.records['project-storage'].state, {
-    workshop: true, survey: SURVEY_WORK, storage: true, stored: 200,
+    workshop: true, survey: 100, storage: true, stored: 200,
   });
   importGameSave(JSON.stringify(save));
   expect(useBerryStore.getState().berries).toBe(1150);
   const records = JSON.parse(exportGameSave()).records;
+  expect(records['project-storage']).toMatchObject({ version: PROJECT_SAVE_VERSION, state: { survey: SURVEY_WORK } });
   expect(records['project-storage'].state).not.toHaveProperty('storage');
   expect(records['project-storage'].state).not.toHaveProperty('stored');
+});
+
+it('round-trips an unsuccessful survey as a funded retry', async () => {
+  useProjectStore.setState({ workshop: true, survey: 0, surveyFailed: true });
+  const save = exportGameSave();
+  useProjectStore.getState().reset();
+  importGameSave(save);
+  await useProjectStore.persist.rehydrate();
+  expect(useProjectStore.getState()).toMatchObject({ workshop: true, survey: 0, surveyFailed: true });
 });
 
 it('preserves the current colony and its pending changes if writing the import fails', () => {

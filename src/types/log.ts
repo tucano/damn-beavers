@@ -10,6 +10,7 @@ export type ActivityEvent =
     | { kind: 'arrival'; name: string; population: number }
     | { kind: 'starvation'; name: string }
     | { kind: 'surveyCompleted'; surveyors: number }
+    | { kind: 'surveyFailed'; name: string; injury: number }
     | { kind: 'colonyFounded' }
     | { kind: 'calendarReset'; previousTick: number }
     | { kind: 'speedChanged'; previous: number; current: number };

@@ -4,11 +4,7 @@
 
 [Playable features](README.md) · [Changelog](docs/CHANGELOG.md)
 
-## Gameplay priorities
-
-- **Make exploration longer and riskier.** Explorations take longer and can fail. The exploring beaver returns injured after a failed expedition.
-
-## Balance and playtests after the gameplay changes
+## Balance and playtests
 
 - **Review the opening.** Playtest the first-lodge previews and the spring yield introduced in 0.6.2. Record planting and conversion decisions, losses to full storage, time to the first lodge and time from first arrival to assignment. If players understand the options and still spend much of the opening waiting, compare a 40-wood first lodge with the current 50-wood lodge while keeping later lodge prices and the calendar fixed. [Spring yield trial](docs/balance.md#lower-spring-yield-trial) · [Playtest setup](docs/development.md#playtests)
 - **Compare housing, protection and research.** Follow players from their first Workshop through their first earthen bank or Riverbank Survey. Compare a second lodge, bush protection and investment in Irrigation or the River Sawmill. Preview costs and benefits where players make each choice. Measure time to the next lodge, worker-days diverted from wood and the colony's food balance. [Opening strategies](docs/balance.md#opening-strategies)

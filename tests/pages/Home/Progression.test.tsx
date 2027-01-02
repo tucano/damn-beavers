@@ -1,6 +1,6 @@
 import { useProgressionStore } from '@/store/progressionStore';
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryBushStore } from '@/store/berryBushStore';
@@ -10,6 +10,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
 import { constructionTicks } from '@/utils/construction';
 import Home from '@/pages/Home/Home';
+import { DEFAULT_GAME_CONFIG } from '@/config/game';
 
 vi.mock('@/features/colony/components/ColonyView/RiverEffects', () => ({ RiverEffects: () => null }));
 
@@ -23,6 +24,7 @@ beforeEach(() => {
 });
 
 beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0.5);
   useTimeStore.getState().reset();
   useBeaverStore.getState().reset();
   useBerryStore.getState().reset();
@@ -30,6 +32,8 @@ beforeEach(() => {
   useProjectStore.getState().reset();
   useBerryBushStore.setState({ berryBushes: 1 });
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 it.each([true, false])('waits for the return decision, advance = %s', advance => {
   useTimeStore.setState({ offlineDays: advance ? 400 : 12 });
@@ -80,8 +84,9 @@ it('takes a colony from survey funding to irrigation and a higher berry harvest'
   click(/Survey Riverbank/);
   expect(screen.getByText(/Assign a Surveyor/)).toBeVisible();
   click(/^Assign all Surveyors$/);
-  expect(screen.getByText(/5 days remaining/)).toBeVisible();
-  act(() => useTimeStore.getState().advanceDays(5));
+  const surveyDays = DEFAULT_GAME_CONFIG.SURVEY_DAYS / 2;
+  expect(screen.getByText(/10 days remaining/)).toBeVisible();
+  act(() => useTimeStore.getState().advanceDays(surveyDays));
   click(/^Assign all Researchers$/);
   expect(screen.getByRole('button', { name: /Research Irrigation/ })).toBeDisabled();
   act(() => useTimeStore.getState().advanceDays(8));
@@ -96,5 +101,5 @@ it('takes a colony from survey funding to irrigation and a higher berry harvest'
   expect(screen.getByText('Bushes equipped for irrigation · 1 / 1')).toBeVisible();
   expect(useWoodStore.getState().wood).toBe(18);
   expect(useMudStore.getState().mud).toBe(0);
-  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 15.85 - 12.7 - 0.315);
+  expect(useBerryStore.getState().berries).toBeCloseTo(500 - (surveyDays + 8) * 15.85 - 12.7 - 0.315);
 });

@@ -107,8 +107,10 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | --- | ---: |
 | `SURVEY_WOOD` | 15 |
 | `SURVEY_MUD` | 5 |
-| `SURVEY_DAYS` | 10 |
-| `SURVEY_WORK` | 100 |
+| `SURVEY_DAYS` | 20 |
+| `SURVEY_WORK` | 200 |
+| `SURVEY_FAILURE_CHANCE` | 0.2 |
+| `SURVEY_INJURY_HEALTH` | 25 |
 
 ## Research and food storage
 

@@ -1,4 +1,4 @@
-import { environments, MAX_LOG_ENTRIES, SAVE_DELAY_MS, SAVE_FORMAT_VERSION } from '@/config/runtime';
+import { environments, MAX_LOG_ENTRIES, PROJECT_SAVE_VERSION, SAVE_DELAY_MS, SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { flushSaves, recoveredSaves, SAVE_KEY, saveStorage, useSaveError } from '@/saves/saveStorage';
 import { useBerryBushStore } from '@/store/berryBushStore';
@@ -37,13 +37,14 @@ it('moves old Food Store deposits into the berry balance once, even above capaci
   seed({
     'berry-storage': JSON.stringify({ version: 0, state: { berries: 950 } }),
     'project-storage': JSON.stringify({ version: 0, state: {
-      workshop: true, survey: SURVEY_WORK, irrigation: true, storage: true, stored: 200,
+      workshop: true, survey: 100, irrigation: true, storage: true, stored: 200,
     } }),
   });
   await useBerryStore.persist.rehydrate();
   await useProjectStore.persist.rehydrate();
   expect(useBerryStore.getState().berries).toBe(1150);
   expect(useProjectStore.getState().irrigation).toBe(true);
+  expect(useProjectStore.getState().survey).toBe(SURVEY_WORK);
   useBerryStore.getState().adjustBalance(-10);
   flushSaves();
   await useBerryStore.persist.rehydrate();
@@ -182,7 +183,7 @@ it('round-trips housing, bush protection and worker records', async () => {
   flushSaves();
   const saved = snapshot();
   for (const [key, state] of Object.entries(records)) {
-    expect(JSON.parse(saved[key])).toMatchObject({ state, version: 0 });
+    expect(JSON.parse(saved[key])).toMatchObject({ state, version: key === 'project-storage' ? PROJECT_SAVE_VERSION : 0 });
   }
 });
 
