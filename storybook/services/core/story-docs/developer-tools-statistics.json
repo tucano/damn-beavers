@@ -1,0 +1,47 @@
+{
+  "components": {
+    "developer-tools-statistics": {
+      "id": "developer-tools-statistics",
+      "name": "Statistics",
+      "path": "./src/features/dev-tools/components/Statistics/Statistics.stories.tsx",
+      "import": "import { Statistics } from './Statistics';",
+      "stories": {
+        "developer-tools-statistics--new-colony": {
+          "id": "developer-tools-statistics--new-colony",
+          "name": "New Colony",
+          "snippet": "const NewColony = () => <Statistics />;",
+          "template": [
+            "const NewColony = () => <Statistics",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "developer-tools-statistics--second-winter": {
+          "id": "developer-tools-statistics--second-winter",
+          "name": "Second Winter",
+          "snippet": "const SecondWinter = () => <Statistics />;",
+          "template": [
+            "const SecondWinter = () => <Statistics",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

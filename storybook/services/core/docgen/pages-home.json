@@ -1,0 +1,17 @@
+{
+  "components": {
+    "pages-home": {
+      "id": "pages-home",
+      "path": "./src/pages/Home/Home.stories.tsx",
+      "name": "Home",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Home",
+        "exportName": "default",
+        "filePath": "src/pages/Home/Home.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

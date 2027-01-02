@@ -1,0 +1,47 @@
+{
+  "components": {
+    "village-villageactions": {
+      "id": "village-villageactions",
+      "name": "VillageActions",
+      "path": "./src/features/village/components/VillageActions/VillageActions.stories.tsx",
+      "import": "import { VillageActions } from './VillageActions';",
+      "stories": {
+        "village-villageactions--new-colony": {
+          "id": "village-villageactions--new-colony",
+          "name": "New Colony",
+          "snippet": "const NewColony = () => <VillageActions />;",
+          "template": [
+            "const NewColony = () => <VillageActions",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "village-villageactions--second-winter": {
+          "id": "village-villageactions--second-winter",
+          "name": "Second Winter",
+          "snippet": "const SecondWinter = () => <VillageActions />;",
+          "template": [
+            "const SecondWinter = () => <VillageActions",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

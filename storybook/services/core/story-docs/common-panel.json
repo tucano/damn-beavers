@@ -1,0 +1,107 @@
+{
+  "components": {
+    "common-panel": {
+      "id": "common-panel",
+      "name": "Panel",
+      "path": "./src/components/common/Panel/Panel.stories.tsx",
+      "import": "import { Panel } from './Panel';\nimport { Home } from 'lucide-react';",
+      "stories": {
+        "common-panel--expanded": {
+          "id": "common-panel--expanded",
+          "name": "Expanded",
+          "snippet": "const Expanded = () => <div className=\"max-w-md\"><Panel\n  panelId=\"example-panel\"\n  title=\"Colony\"\n  icon={Home}\n>\n  Two beavers have settled on the riverbank.\n</Panel></div>;",
+          "template": [
+            "const Expanded = () => <div className=\"max-w-md\"><Panel",
+            {
+              "kind": "attr",
+              "arg": "panelId",
+              "text": "\n  panelId=\"example-panel\"",
+              "space": "\n  "
+            },
+            {
+              "kind": "attr",
+              "arg": "title",
+              "text": "\n  title=\"Colony\"",
+              "space": "\n  "
+            },
+            {
+              "kind": "attr",
+              "arg": "icon",
+              "text": "\n  icon={Home}",
+              "space": "\n  "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "panelId",
+                "title",
+                "icon",
+                "children"
+              ],
+              "separator": "\n  ",
+              "text": "",
+              "space": "\n  "
+            },
+            "\n>",
+            {
+              "kind": "text",
+              "arg": "children",
+              "text": "\n  Two beavers have settled on the riverbank.",
+              "space": "\n  "
+            },
+            "\n</Panel></div>;"
+          ]
+        },
+        "common-panel--collapsed": {
+          "id": "common-panel--collapsed",
+          "name": "Collapsed",
+          "snippet": "const Collapsed = () => <div className=\"max-w-md\"><Panel\n  panelId=\"example-panel\"\n  title=\"Colony\"\n  icon={Home}\n>\n  Two beavers have settled on the riverbank.\n</Panel></div>;",
+          "template": [
+            "const Collapsed = () => <div className=\"max-w-md\"><Panel",
+            {
+              "kind": "attr",
+              "arg": "panelId",
+              "text": "\n  panelId=\"example-panel\"",
+              "space": "\n  "
+            },
+            {
+              "kind": "attr",
+              "arg": "title",
+              "text": "\n  title=\"Colony\"",
+              "space": "\n  "
+            },
+            {
+              "kind": "attr",
+              "arg": "icon",
+              "text": "\n  icon={Home}",
+              "space": "\n  "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "panelId",
+                "title",
+                "icon",
+                "children"
+              ],
+              "separator": "\n  ",
+              "text": "",
+              "space": "\n  "
+            },
+            "\n>",
+            {
+              "kind": "text",
+              "arg": "children",
+              "text": "\n  Two beavers have settled on the riverbank.",
+              "space": "\n  "
+            },
+            "\n</Panel></div>;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,64 @@
+{
+  "components": {
+    "saves-savewarning": {
+      "id": "saves-savewarning",
+      "name": "SaveWarning",
+      "path": "./src/features/saves/components/SaveWarning/SaveWarning.stories.tsx",
+      "import": "import { SaveWarning } from './SaveWarning';",
+      "stories": {
+        "saves-savewarning--quota-exceeded": {
+          "id": "saves-savewarning--quota-exceeded",
+          "name": "Quota Exceeded",
+          "snippet": "const QuotaExceeded = () => <SaveWarning />;",
+          "template": [
+            "const QuotaExceeded = () => <SaveWarning",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-savewarning--access-denied": {
+          "id": "saves-savewarning--access-denied",
+          "name": "Access Denied",
+          "snippet": "const AccessDenied = () => <SaveWarning />;",
+          "template": [
+            "const AccessDenied = () => <SaveWarning",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-savewarning--write-failed": {
+          "id": "saves-savewarning--write-failed",
+          "name": "Write Failed",
+          "snippet": "const WriteFailed = () => <SaveWarning />;",
+          "template": [
+            "const WriteFailed = () => <SaveWarning",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

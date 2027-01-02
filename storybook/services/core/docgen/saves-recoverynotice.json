@@ -1,0 +1,17 @@
+{
+  "components": {
+    "saves-recoverynotice": {
+      "id": "saves-recoverynotice",
+      "path": "./src/features/saves/components/RecoveryNotice.stories.tsx",
+      "name": "RecoveryNotice",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "RecoveryNotice",
+        "exportName": "RecoveryNotice",
+        "filePath": "src/features/saves/components/StartupMessages.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

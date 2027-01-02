@@ -1,0 +1,17 @@
+{
+  "components": {
+    "village-villageactions": {
+      "id": "village-villageactions",
+      "path": "./src/features/village/components/VillageActions/VillageActions.stories.tsx",
+      "name": "VillageActions",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "VillageActions",
+        "exportName": "VillageActions",
+        "filePath": "src/features/village/components/VillageActions/VillageActions.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

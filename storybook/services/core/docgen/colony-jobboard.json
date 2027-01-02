@@ -1,0 +1,17 @@
+{
+  "components": {
+    "colony-jobboard": {
+      "id": "colony-jobboard",
+      "path": "./src/features/colony/components/JobBoard/JobBoard.stories.tsx",
+      "name": "JobBoard",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "JobBoard",
+        "exportName": "JobBoard",
+        "filePath": "src/features/colony/components/JobBoard/JobBoard.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

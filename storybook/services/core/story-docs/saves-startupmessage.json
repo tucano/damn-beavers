@@ -1,0 +1,113 @@
+{
+  "components": {
+    "saves-startupmessage": {
+      "id": "saves-startupmessage",
+      "name": "StartupMessage",
+      "path": "./src/features/saves/components/StartupMessage.stories.tsx",
+      "import": "import { StartupMessage } from './StartupMessages';",
+      "stories": {
+        "saves-startupmessage--colony-open-in-another-tab": {
+          "id": "saves-startupmessage--colony-open-in-another-tab",
+          "name": "Colony Open In Another Tab",
+          "snippet": "const ColonyOpenInAnotherTab = () => <StartupMessage reason=\"busy\" />;",
+          "template": [
+            "const ColonyOpenInAnotherTab = () => <StartupMessage",
+            {
+              "kind": "attr",
+              "arg": "reason",
+              "text": " reason=\"busy\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "reason"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-startupmessage--locks-unavailable": {
+          "id": "saves-startupmessage--locks-unavailable",
+          "name": "Locks Unavailable",
+          "snippet": "const LocksUnavailable = () => <StartupMessage reason=\"locks\" />;",
+          "template": [
+            "const LocksUnavailable = () => <StartupMessage",
+            {
+              "kind": "attr",
+              "arg": "reason",
+              "text": " reason=\"locks\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "reason"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-startupmessage--read-failed": {
+          "id": "saves-startupmessage--read-failed",
+          "name": "Read Failed",
+          "snippet": "const ReadFailed = () => <StartupMessage reason=\"read\" />;",
+          "template": [
+            "const ReadFailed = () => <StartupMessage",
+            {
+              "kind": "attr",
+              "arg": "reason",
+              "text": " reason=\"read\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "reason"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-startupmessage--open-failed": {
+          "id": "saves-startupmessage--open-failed",
+          "name": "Open Failed",
+          "snippet": "const OpenFailed = () => <StartupMessage reason=\"openError\" />;",
+          "template": [
+            "const OpenFailed = () => <StartupMessage",
+            {
+              "kind": "attr",
+              "arg": "reason",
+              "text": " reason=\"openError\"",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "reason"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "layout-footer": {
+      "id": "layout-footer",
+      "path": "./src/components/layout/Footer/Footer.stories.tsx",
+      "name": "Footer",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Footer",
+        "exportName": "Footer",
+        "filePath": "src/components/layout/Footer/Footer.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

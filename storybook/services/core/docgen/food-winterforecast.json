@@ -1,0 +1,108 @@
+{
+  "components": {
+    "food-winterforecast": {
+      "id": "food-winterforecast",
+      "path": "./src/features/food/components/WinterForecast/WinterForecast.stories.tsx",
+      "name": "WinterForecast",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "WinterForecast",
+        "exportName": "WinterForecast",
+        "filePath": "src/features/food/components/WinterForecast/WinterForecast.tsx",
+        "props": {
+          "population": {
+            "name": "population",
+            "required": true,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/food/components/WinterForecast/WinterForecast.tsx"
+              }
+            ]
+          },
+          "preview": {
+            "name": "preview",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "false"
+            },
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/food/components/WinterForecast/WinterForecast.tsx"
+              }
+            ]
+          },
+          "spending": {
+            "name": "spending",
+            "required": false,
+            "type": {
+              "name": "number"
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/food/components/WinterForecast/WinterForecast.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "population": {
+          "name": "population",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        },
+        "preview": {
+          "name": "preview",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            }
+          }
+        },
+        "spending": {
+          "name": "spending",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

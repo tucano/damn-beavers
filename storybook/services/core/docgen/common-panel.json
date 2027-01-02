@@ -1,0 +1,200 @@
+{
+  "components": {
+    "common-panel": {
+      "id": "common-panel",
+      "path": "./src/components/common/Panel/Panel.stories.tsx",
+      "name": "Panel",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Panel",
+        "exportName": "Panel",
+        "filePath": "src/components/common/Panel/Panel.tsx",
+        "props": {
+          "panelId": {
+            "name": "panelId",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/common/Panel/Panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/common/Panel/Panel.tsx"
+              }
+            ]
+          },
+          "title": {
+            "name": "title",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/common/Panel/Panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/common/Panel/Panel.tsx"
+              }
+            ]
+          },
+          "icon": {
+            "name": "icon",
+            "required": true,
+            "type": {
+              "name": "LucideIcon"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/common/Panel/Panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/common/Panel/Panel.tsx"
+              }
+            ]
+          },
+          "heading": {
+            "name": "heading",
+            "required": false,
+            "type": {
+              "name": "enum",
+              "raw": "\"h1\" | \"h2\"",
+              "value": [
+                {
+                  "value": "\"h1\""
+                },
+                {
+                  "value": "\"h2\""
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "'h2'"
+            },
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/common/Panel/Panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/common/Panel/Panel.tsx"
+              }
+            ]
+          },
+          "children": {
+            "name": "children",
+            "required": true,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "PanelProps",
+              "fileName": "src/components/common/Panel/Panel.tsx"
+            },
+            "declarations": [
+              {
+                "name": "PanelProps",
+                "fileName": "src/components/common/Panel/Panel.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "panelId": {
+          "name": "panelId",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "title": {
+          "name": "title",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "LucideIcon"
+          },
+          "table": {
+            "type": {
+              "summary": "LucideIcon"
+            }
+          }
+        },
+        "heading": {
+          "name": "heading",
+          "description": "",
+          "type": {
+            "required": false,
+            "raw": "\"h1\" | \"h2\"",
+            "name": "enum",
+            "value": [
+              "h1",
+              "h2"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "\"h1\" | \"h2\""
+            },
+            "defaultValue": {
+              "summary": "'h2'"
+            }
+          }
+        },
+        "children": {
+          "name": "children",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        }
+      }
+    }
+  }
+}

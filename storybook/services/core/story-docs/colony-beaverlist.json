@@ -1,0 +1,47 @@
+{
+  "components": {
+    "colony-beaverlist": {
+      "id": "colony-beaverlist",
+      "name": "BeaverList",
+      "path": "./src/features/colony/components/BeaverList/BeaverList.stories.tsx",
+      "import": "import { BeaverList } from './BeaverList';",
+      "stories": {
+        "colony-beaverlist--empty": {
+          "id": "colony-beaverlist--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <BeaverList />;",
+          "template": [
+            "const Empty = () => <BeaverList",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "colony-beaverlist--with-residents": {
+          "id": "colony-beaverlist--with-residents",
+          "name": "With Residents",
+          "snippet": "const WithResidents = () => <BeaverList />;",
+          "template": [
+            "const WithResidents = () => <BeaverList",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

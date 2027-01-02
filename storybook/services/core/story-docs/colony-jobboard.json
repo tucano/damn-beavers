@@ -1,0 +1,64 @@
+{
+  "components": {
+    "colony-jobboard": {
+      "id": "colony-jobboard",
+      "name": "JobBoard",
+      "path": "./src/features/colony/components/JobBoard/JobBoard.stories.tsx",
+      "import": "import { JobBoard } from './JobBoard';",
+      "stories": {
+        "colony-jobboard--unemployed-beaver": {
+          "id": "colony-jobboard--unemployed-beaver",
+          "name": "Unemployed Beaver",
+          "snippet": "const UnemployedBeaver = () => <JobBoard />;",
+          "template": [
+            "const UnemployedBeaver = () => <JobBoard",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "colony-jobboard--everyone-assigned": {
+          "id": "colony-jobboard--everyone-assigned",
+          "name": "Everyone Assigned",
+          "snippet": "const EveryoneAssigned = () => <JobBoard />;",
+          "template": [
+            "const EveryoneAssigned = () => <JobBoard",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "colony-jobboard--research-unlocked": {
+          "id": "colony-jobboard--research-unlocked",
+          "name": "Research Unlocked",
+          "snippet": "const ResearchUnlocked = () => <JobBoard />;",
+          "template": [
+            "const ResearchUnlocked = () => <JobBoard",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

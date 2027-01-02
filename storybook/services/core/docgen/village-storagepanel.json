@@ -1,0 +1,17 @@
+{
+  "components": {
+    "village-storagepanel": {
+      "id": "village-storagepanel",
+      "path": "./src/features/village/components/StoragePanel/StoragePanel.stories.tsx",
+      "name": "StoragePanel",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "StoragePanel",
+        "exportName": "StoragePanel",
+        "filePath": "src/features/village/components/StoragePanel/StoragePanel.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

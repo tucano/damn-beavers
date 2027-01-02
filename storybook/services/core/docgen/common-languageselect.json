@@ -1,0 +1,17 @@
+{
+  "components": {
+    "common-languageselect": {
+      "id": "common-languageselect",
+      "path": "./src/components/common/LanguageSelect/LanguageSelect.stories.tsx",
+      "name": "LanguageSelect",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "LanguageSelect",
+        "exportName": "LanguageSelect",
+        "filePath": "src/components/common/LanguageSelect/LanguageSelect.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

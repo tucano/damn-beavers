@@ -1,0 +1,64 @@
+{
+  "components": {
+    "layout-appbar": {
+      "id": "layout-appbar",
+      "name": "AppBar",
+      "path": "./src/components/layout/AppBar/AppBar.stories.tsx",
+      "import": "import { AppBar } from './AppBar';",
+      "stories": {
+        "layout-appbar--new-colony": {
+          "id": "layout-appbar--new-colony",
+          "name": "New Colony",
+          "snippet": "const NewColony = () => <AppBar />;",
+          "template": [
+            "const NewColony = () => <AppBar",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "layout-appbar--established-colony": {
+          "id": "layout-appbar--established-colony",
+          "name": "Established Colony",
+          "snippet": "const EstablishedColony = () => <AppBar />;",
+          "template": [
+            "const EstablishedColony = () => <AppBar",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "layout-appbar--unsaved-changes": {
+          "id": "layout-appbar--unsaved-changes",
+          "name": "Unsaved Changes",
+          "snippet": "const UnsavedChanges = () => <AppBar />;",
+          "template": [
+            "const UnsavedChanges = () => <AppBar",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

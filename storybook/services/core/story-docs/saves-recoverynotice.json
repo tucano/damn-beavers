@@ -1,0 +1,30 @@
+{
+  "components": {
+    "saves-recoverynotice": {
+      "id": "saves-recoverynotice",
+      "name": "RecoveryNotice",
+      "path": "./src/features/saves/components/RecoveryNotice.stories.tsx",
+      "import": "import { RecoveryNotice } from './StartupMessages';",
+      "stories": {
+        "saves-recoverynotice--damaged-record": {
+          "id": "saves-recoverynotice--damaged-record",
+          "name": "Damaged Record",
+          "snippet": "const DamagedRecord = () => <RecoveryNotice />;",
+          "template": [
+            "const DamagedRecord = () => <RecoveryNotice",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

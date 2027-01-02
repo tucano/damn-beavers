@@ -1,0 +1,47 @@
+{
+  "components": {
+    "river-projects-research": {
+      "id": "river-projects-research",
+      "name": "Research",
+      "path": "./src/features/river-projects/components/Research/Research.stories.tsx",
+      "import": "import { Research } from './Research';",
+      "stories": {
+        "river-projects-research--available": {
+          "id": "river-projects-research--available",
+          "name": "Available",
+          "snippet": "const Available = () => <Research />;",
+          "template": [
+            "const Available = () => <Research",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "river-projects-research--food-store-built": {
+          "id": "river-projects-research--food-store-built",
+          "name": "Food Store Built",
+          "snippet": "const FoodStoreBuilt = () => <Research />;",
+          "template": [
+            "const FoodStoreBuilt = () => <Research",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

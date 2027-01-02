@@ -1,0 +1,30 @@
+{
+  "components": {
+    "developer-tools-debugpanel": {
+      "id": "developer-tools-debugpanel",
+      "name": "DebugPanel",
+      "path": "./src/features/dev-tools/components/DebugPanel/DebugPanel.stories.tsx",
+      "import": "import { DebugPanel } from './DebugPanel';",
+      "stories": {
+        "developer-tools-debugpanel--established-colony": {
+          "id": "developer-tools-debugpanel--established-colony",
+          "name": "Established Colony",
+          "snippet": "const EstablishedColony = () => <DebugPanel />;",
+          "template": [
+            "const EstablishedColony = () => <DebugPanel",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

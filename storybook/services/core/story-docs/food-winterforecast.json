@@ -1,0 +1,70 @@
+{
+  "components": {
+    "food-winterforecast": {
+      "id": "food-winterforecast",
+      "name": "WinterForecast",
+      "path": "./src/features/food/components/WinterForecast/WinterForecast.stories.tsx",
+      "import": "import { WinterForecast } from './WinterForecast';",
+      "stories": {
+        "food-winterforecast--shortfall": {
+          "id": "food-winterforecast--shortfall",
+          "name": "Shortfall",
+          "snippet": "const Shortfall = () => <WinterForecast population={4} />;",
+          "template": [
+            "const Shortfall = () => <WinterForecast",
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": " population={4}",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "population"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "food-winterforecast--full-housing-preview": {
+          "id": "food-winterforecast--full-housing-preview",
+          "name": "Full Housing Preview",
+          "snippet": "const FullHousingPreview = () => <WinterForecast population={2} preview />;",
+          "template": [
+            "const FullHousingPreview = () => <WinterForecast",
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": " population={2}",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "preview",
+              "text": " preview",
+              "space": " "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "population",
+                "preview"
+              ],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

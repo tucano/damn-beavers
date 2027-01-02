@@ -1,0 +1,17 @@
+{
+  "components": {
+    "developer-tools-debugpanel": {
+      "id": "developer-tools-debugpanel",
+      "path": "./src/features/dev-tools/components/DebugPanel/DebugPanel.stories.tsx",
+      "name": "DebugPanel",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "DebugPanel",
+        "exportName": "DebugPanel",
+        "filePath": "src/features/dev-tools/components/DebugPanel/DebugPanel.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

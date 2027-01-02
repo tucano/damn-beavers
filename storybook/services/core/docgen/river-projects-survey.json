@@ -1,0 +1,17 @@
+{
+  "components": {
+    "river-projects-survey": {
+      "id": "river-projects-survey",
+      "path": "./src/features/river-projects/components/Survey/Survey.stories.tsx",
+      "name": "Survey",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Survey",
+        "exportName": "Survey",
+        "filePath": "src/features/river-projects/components/Survey/Survey.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

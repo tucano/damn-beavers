@@ -1,0 +1,47 @@
+{
+  "components": {
+    "village-storagepanel": {
+      "id": "village-storagepanel",
+      "name": "StoragePanel",
+      "path": "./src/features/village/components/StoragePanel/StoragePanel.stories.tsx",
+      "import": "import { StoragePanel } from './StoragePanel';",
+      "stories": {
+        "village-storagepanel--first-lodge": {
+          "id": "village-storagepanel--first-lodge",
+          "name": "First Lodge",
+          "snippet": "const FirstLodge = () => <StoragePanel />;",
+          "template": [
+            "const FirstLodge = () => <StoragePanel",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "village-storagepanel--full-stores": {
+          "id": "village-storagepanel--full-stores",
+          "name": "Full Stores",
+          "snippet": "const FullStores = () => <StoragePanel />;",
+          "template": [
+            "const FullStores = () => <StoragePanel",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

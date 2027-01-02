@@ -1,0 +1,47 @@
+{
+  "components": {
+    "colony-activitylog": {
+      "id": "colony-activitylog",
+      "name": "ActivityLog",
+      "path": "./src/features/colony/components/ActivityLog/ActivityLog.stories.tsx",
+      "import": "import { ActivityLog } from './ActivityLog';",
+      "stories": {
+        "colony-activitylog--empty": {
+          "id": "colony-activitylog--empty",
+          "name": "Empty",
+          "snippet": "const Empty = () => <ActivityLog />;",
+          "template": [
+            "const Empty = () => <ActivityLog",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "colony-activitylog--with-entries": {
+          "id": "colony-activitylog--with-entries",
+          "name": "With Entries",
+          "snippet": "const WithEntries = () => <ActivityLog />;",
+          "template": [
+            "const WithEntries = () => <ActivityLog",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

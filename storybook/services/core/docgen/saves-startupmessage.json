@@ -1,0 +1,73 @@
+{
+  "components": {
+    "saves-startupmessage": {
+      "id": "saves-startupmessage",
+      "path": "./src/features/saves/components/StartupMessage.stories.tsx",
+      "name": "StartupMessage",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "StartupMessage",
+        "exportName": "StartupMessage",
+        "filePath": "src/features/saves/components/StartupMessages.tsx",
+        "props": {
+          "reason": {
+            "name": "reason",
+            "required": true,
+            "type": {
+              "name": "enum",
+              "raw": "\"busy\" | \"locks\" | \"read\" | \"version\" | \"openError\"",
+              "value": [
+                {
+                  "value": "\"busy\""
+                },
+                {
+                  "value": "\"locks\""
+                },
+                {
+                  "value": "\"read\""
+                },
+                {
+                  "value": "\"version\""
+                },
+                {
+                  "value": "\"openError\""
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": null,
+            "declarations": [
+              {
+                "name": "TypeLiteral",
+                "fileName": "src/features/saves/components/StartupMessages.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "reason": {
+          "name": "reason",
+          "description": "",
+          "type": {
+            "required": true,
+            "raw": "\"busy\" | \"locks\" | \"read\" | \"version\" | \"openError\"",
+            "name": "enum",
+            "value": [
+              "busy",
+              "locks",
+              "read",
+              "version",
+              "openError"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "\"busy\" | \"locks\" | \"read\" | \"version\" | \"openError\""
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "saves-offlinereturn": {
+      "id": "saves-offlinereturn",
+      "path": "./src/features/saves/components/OfflineReturn/OfflineReturn.stories.tsx",
+      "name": "OfflineReturn",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "OfflineReturn",
+        "exportName": "OfflineReturn",
+        "filePath": "src/features/saves/components/OfflineReturn/OfflineReturn.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

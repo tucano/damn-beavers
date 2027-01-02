@@ -1,0 +1,338 @@
+{
+  "components": {
+    "common-villageactionbutton": {
+      "id": "common-villageactionbutton",
+      "path": "./src/components/common/VillageActionButton/VillageActionButton.stories.tsx",
+      "name": "VillageActionButton",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "VillageActionButton",
+        "exportName": "VillageActionButton",
+        "filePath": "src/components/common/VillageActionButton/VillageActionButton.tsx",
+        "props": {
+          "onClick": {
+            "name": "onClick",
+            "required": true,
+            "type": {
+              "name": "() => void"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "disabled": {
+            "name": "disabled",
+            "required": false,
+            "type": {
+              "name": "boolean"
+            },
+            "description": "",
+            "defaultValue": {
+              "value": "false"
+            },
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "label": {
+            "name": "label",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "subLabel": {
+            "name": "subLabel",
+            "required": true,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "benefit": {
+            "name": "benefit",
+            "required": false,
+            "type": {
+              "name": "string"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "tooltip": {
+            "name": "tooltip",
+            "required": false,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "children": {
+            "name": "children",
+            "required": false,
+            "type": {
+              "name": "ReactNode"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "icon": {
+            "name": "icon",
+            "required": true,
+            "type": {
+              "name": "LucideIcon"
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          },
+          "variant": {
+            "name": "variant",
+            "required": true,
+            "type": {
+              "name": "enum",
+              "raw": "\"berries\" | \"wood\" | \"field\" | \"lodge\"",
+              "value": [
+                {
+                  "value": "\"berries\""
+                },
+                {
+                  "value": "\"wood\""
+                },
+                {
+                  "value": "\"field\""
+                },
+                {
+                  "value": "\"lodge\""
+                }
+              ]
+            },
+            "description": "",
+            "defaultValue": null,
+            "parent": {
+              "name": "VillageActionButtonProps",
+              "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+            },
+            "declarations": [
+              {
+                "name": "VillageActionButtonProps",
+                "fileName": "src/components/common/VillageActionButton/VillageActionButton.tsx"
+              }
+            ]
+          }
+        }
+      },
+      "argTypes": {
+        "onClick": {
+          "name": "onClick",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "function",
+            "value": "() => void"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            }
+          }
+        },
+        "disabled": {
+          "name": "disabled",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            }
+          }
+        },
+        "label": {
+          "name": "label",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "subLabel": {
+          "name": "subLabel",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "benefit": {
+          "name": "benefit",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            }
+          }
+        },
+        "tooltip": {
+          "name": "tooltip",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        },
+        "children": {
+          "name": "children",
+          "description": "",
+          "type": {
+            "required": false,
+            "name": "other",
+            "value": "ReactNode"
+          },
+          "table": {
+            "type": {
+              "summary": "ReactNode"
+            }
+          }
+        },
+        "icon": {
+          "name": "icon",
+          "description": "",
+          "type": {
+            "required": true,
+            "name": "other",
+            "value": "LucideIcon"
+          },
+          "table": {
+            "type": {
+              "summary": "LucideIcon"
+            }
+          }
+        },
+        "variant": {
+          "name": "variant",
+          "description": "",
+          "type": {
+            "required": true,
+            "raw": "\"berries\" | \"wood\" | \"field\" | \"lodge\"",
+            "name": "enum",
+            "value": [
+              "berries",
+              "wood",
+              "field",
+              "lodge"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "\"berries\" | \"wood\" | \"field\" | \"lodge\""
+            }
+          }
+        }
+      }
+    }
+  }
+}

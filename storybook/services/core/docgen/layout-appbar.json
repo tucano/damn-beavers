@@ -1,0 +1,17 @@
+{
+  "components": {
+    "layout-appbar": {
+      "id": "layout-appbar",
+      "path": "./src/components/layout/AppBar/AppBar.stories.tsx",
+      "name": "AppBar",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "AppBar",
+        "exportName": "AppBar",
+        "filePath": "src/components/layout/AppBar/AppBar.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

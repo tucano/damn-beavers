@@ -1,0 +1,98 @@
+{
+  "components": {
+    "pages-home": {
+      "id": "pages-home",
+      "name": "Home",
+      "path": "./src/pages/Home/Home.stories.tsx",
+      "import": "import Home from './Home';",
+      "stories": {
+        "pages-home--new-colony": {
+          "id": "pages-home--new-colony",
+          "name": "New Colony",
+          "snippet": "const NewColony = () => <Home />;",
+          "template": [
+            "const NewColony = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "pages-home--established-colony": {
+          "id": "pages-home--established-colony",
+          "name": "Established Colony",
+          "snippet": "const EstablishedColony = () => <Home />;",
+          "template": [
+            "const EstablishedColony = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "pages-home--second-winter": {
+          "id": "pages-home--second-winter",
+          "name": "Second Winter",
+          "snippet": "const SecondWinter = () => <Home />;",
+          "template": [
+            "const SecondWinter = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "pages-home--mobile": {
+          "id": "pages-home--mobile",
+          "name": "Mobile",
+          "snippet": "const Mobile = () => <Home />;",
+          "template": [
+            "const Mobile = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "pages-home--return-after-absence": {
+          "id": "pages-home--return-after-absence",
+          "name": "Return After Absence",
+          "snippet": "const ReturnAfterAbsence = () => <Home />;",
+          "template": [
+            "const ReturnAfterAbsence = () => <Home",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

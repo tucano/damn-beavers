@@ -1,0 +1,64 @@
+{
+  "components": {
+    "river-projects-survey": {
+      "id": "river-projects-survey",
+      "name": "Survey",
+      "path": "./src/features/river-projects/components/Survey/Survey.stories.tsx",
+      "import": "import { Survey } from './Survey';",
+      "stories": {
+        "river-projects-survey--available": {
+          "id": "river-projects-survey--available",
+          "name": "Available",
+          "snippet": "const Available = () => <Survey />;",
+          "template": [
+            "const Available = () => <Survey",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "river-projects-survey--in-progress": {
+          "id": "river-projects-survey--in-progress",
+          "name": "In Progress",
+          "snippet": "const InProgress = () => <Survey />;",
+          "template": [
+            "const InProgress = () => <Survey",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "river-projects-survey--completed": {
+          "id": "river-projects-survey--completed",
+          "name": "Completed",
+          "snippet": "const Completed = () => <Survey />;",
+          "template": [
+            "const Completed = () => <Survey",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

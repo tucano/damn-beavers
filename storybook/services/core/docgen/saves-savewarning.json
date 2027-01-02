@@ -1,0 +1,17 @@
+{
+  "components": {
+    "saves-savewarning": {
+      "id": "saves-savewarning",
+      "path": "./src/features/saves/components/SaveWarning/SaveWarning.stories.tsx",
+      "name": "SaveWarning",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "SaveWarning",
+        "exportName": "SaveWarning",
+        "filePath": "src/features/saves/components/SaveWarning/SaveWarning.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

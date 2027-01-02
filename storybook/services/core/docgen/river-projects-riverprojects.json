@@ -1,0 +1,17 @@
+{
+  "components": {
+    "river-projects-riverprojects": {
+      "id": "river-projects-riverprojects",
+      "path": "./src/features/river-projects/components/RiverProjects/RiverProjects.stories.tsx",
+      "name": "RiverProjects",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "RiverProjects",
+        "exportName": "RiverProjects",
+        "filePath": "src/features/river-projects/components/RiverProjects/RiverProjects.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

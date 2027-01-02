@@ -1,0 +1,253 @@
+{
+  "components": {
+    "colony-visuals": {
+      "id": "colony-visuals",
+      "name": "ColonyPreview",
+      "path": "./src/features/colony/components/ColonyView/ColonyView.stories.tsx",
+      "import": "import { ColonyView } from './ColonyView';",
+      "stories": {
+        "colony-visuals--full-scene": {
+          "id": "colony-visuals--full-scene",
+          "name": "Full Scene",
+          "snippet": "const FullScene = () => (\n  <ColonyPreview\n    season=\"Spring\"\n    population={6}\n    paused={false}\n    showBackdrop\n    showRiver\n    showBeavers\n  />\n);",
+          "template": [
+            "const FullScene = () => (\n  <ColonyPreview",
+            {
+              "kind": "attr",
+              "arg": "season",
+              "text": "\n    season=\"Spring\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": "\n    population={6}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "paused",
+              "text": "\n    paused={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBackdrop",
+              "text": "\n    showBackdrop",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showRiver",
+              "text": "\n    showRiver",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBeavers",
+              "text": "\n    showBeavers",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "season",
+                "population",
+                "paused",
+                "showBackdrop",
+                "showRiver",
+                "showBeavers"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ]
+        },
+        "colony-visuals--beaver-sprites": {
+          "id": "colony-visuals--beaver-sprites",
+          "name": "Beaver Sprites",
+          "snippet": "const BeaverSprites = () => (\n  <ColonyPreview\n    season=\"Spring\"\n    population={6}\n    paused={false}\n    showBackdrop={false}\n    showRiver={false}\n    showBeavers\n  />\n);",
+          "template": [
+            "const BeaverSprites = () => (\n  <ColonyPreview",
+            {
+              "kind": "attr",
+              "arg": "season",
+              "text": "\n    season=\"Spring\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": "\n    population={6}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "paused",
+              "text": "\n    paused={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBackdrop",
+              "text": "\n    showBackdrop={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showRiver",
+              "text": "\n    showRiver={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBeavers",
+              "text": "\n    showBeavers",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "season",
+                "population",
+                "paused",
+                "showBackdrop",
+                "showRiver",
+                "showBeavers"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ]
+        },
+        "colony-visuals--seasonal-backdrops": {
+          "id": "colony-visuals--seasonal-backdrops",
+          "name": "Seasonal Backdrops",
+          "snippet": "const SeasonalBackdrops = () => (\n  <ColonyPreview\n    season=\"Spring\"\n    population={6}\n    paused={false}\n    showBackdrop\n    showRiver={false}\n    showBeavers={false}\n  />\n);",
+          "template": [
+            "const SeasonalBackdrops = () => (\n  <ColonyPreview",
+            {
+              "kind": "attr",
+              "arg": "season",
+              "text": "\n    season=\"Spring\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": "\n    population={6}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "paused",
+              "text": "\n    paused={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBackdrop",
+              "text": "\n    showBackdrop",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showRiver",
+              "text": "\n    showRiver={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBeavers",
+              "text": "\n    showBeavers={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "season",
+                "population",
+                "paused",
+                "showBackdrop",
+                "showRiver",
+                "showBeavers"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ]
+        },
+        "colony-visuals--river-effects": {
+          "id": "colony-visuals--river-effects",
+          "name": "River Effects",
+          "snippet": "const RiverEffects = () => (\n  <ColonyPreview\n    season=\"Spring\"\n    population={6}\n    paused={false}\n    showBackdrop={false}\n    showRiver\n    showBeavers={false}\n  />\n);",
+          "template": [
+            "const RiverEffects = () => (\n  <ColonyPreview",
+            {
+              "kind": "attr",
+              "arg": "season",
+              "text": "\n    season=\"Spring\"",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "population",
+              "text": "\n    population={6}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "paused",
+              "text": "\n    paused={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBackdrop",
+              "text": "\n    showBackdrop={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showRiver",
+              "text": "\n    showRiver",
+              "space": "\n    "
+            },
+            {
+              "kind": "attr",
+              "arg": "showBeavers",
+              "text": "\n    showBeavers={false}",
+              "space": "\n    "
+            },
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [
+                "season",
+                "population",
+                "paused",
+                "showBackdrop",
+                "showRiver",
+                "showBeavers"
+              ],
+              "separator": "\n    ",
+              "text": "",
+              "space": "\n    "
+            },
+            "\n  />\n);"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

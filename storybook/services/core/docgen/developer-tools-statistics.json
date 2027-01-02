@@ -1,0 +1,17 @@
+{
+  "components": {
+    "developer-tools-statistics": {
+      "id": "developer-tools-statistics",
+      "path": "./src/features/dev-tools/components/Statistics/Statistics.stories.tsx",
+      "name": "Statistics",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Statistics",
+        "exportName": "Statistics",
+        "filePath": "src/features/dev-tools/components/Statistics/Statistics.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

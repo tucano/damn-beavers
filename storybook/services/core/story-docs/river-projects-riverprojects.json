@@ -1,0 +1,64 @@
+{
+  "components": {
+    "river-projects-riverprojects": {
+      "id": "river-projects-riverprojects",
+      "name": "RiverProjects",
+      "path": "./src/features/river-projects/components/RiverProjects/RiverProjects.stories.tsx",
+      "import": "import { RiverProjects } from './RiverProjects';",
+      "stories": {
+        "river-projects-riverprojects--workshop-available": {
+          "id": "river-projects-riverprojects--workshop-available",
+          "name": "Workshop Available",
+          "snippet": "const WorkshopAvailable = () => <RiverProjects />;",
+          "template": [
+            "const WorkshopAvailable = () => <RiverProjects",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "river-projects-riverprojects--workshop-built": {
+          "id": "river-projects-riverprojects--workshop-built",
+          "name": "Workshop Built",
+          "snippet": "const WorkshopBuilt = () => <RiverProjects />;",
+          "template": [
+            "const WorkshopBuilt = () => <RiverProjects",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "river-projects-riverprojects--research-unlocked": {
+          "id": "river-projects-riverprojects--research-unlocked",
+          "name": "Research Unlocked",
+          "snippet": "const ResearchUnlocked = () => <RiverProjects />;",
+          "template": [
+            "const ResearchUnlocked = () => <RiverProjects",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

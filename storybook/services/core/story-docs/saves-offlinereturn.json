@@ -1,0 +1,47 @@
+{
+  "components": {
+    "saves-offlinereturn": {
+      "id": "saves-offlinereturn",
+      "name": "OfflineReturn",
+      "path": "./src/features/saves/components/OfflineReturn/OfflineReturn.stories.tsx",
+      "import": "import { OfflineReturn } from './OfflineReturn';",
+      "stories": {
+        "saves-offlinereturn--short-absence": {
+          "id": "saves-offlinereturn--short-absence",
+          "name": "Short Absence",
+          "snippet": "const ShortAbsence = () => <OfflineReturn />;",
+          "template": [
+            "const ShortAbsence = () => <OfflineReturn",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        },
+        "saves-offlinereturn--maximum-catch-up": {
+          "id": "saves-offlinereturn--maximum-catch-up",
+          "name": "Maximum Catch Up",
+          "snippet": "const MaximumCatchUp = () => <OfflineReturn />;",
+          "template": [
+            "const MaximumCatchUp = () => <OfflineReturn",
+            {
+              "kind": "attrs",
+              "spread": true,
+              "except": [],
+              "separator": " ",
+              "text": "",
+              "space": " "
+            },
+            " />;"
+          ]
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

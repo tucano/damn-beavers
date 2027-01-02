@@ -1,0 +1,17 @@
+{
+  "components": {
+    "river-projects-research": {
+      "id": "river-projects-research",
+      "path": "./src/features/river-projects/components/Research/Research.stories.tsx",
+      "name": "Research",
+      "jsDocTags": {},
+      "reactComponentMeta": {
+        "displayName": "Research",
+        "exportName": "Research",
+        "filePath": "src/features/river-projects/components/Research/Research.tsx",
+        "props": {}
+      },
+      "argTypes": {}
+    }
+  }
+}

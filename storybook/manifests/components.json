@@ -1,0 +1,229 @@
+{
+  "v": 1,
+  "components": {
+    "common-languageselect": {
+      "id": "common-languageselect",
+      "name": "LanguageSelect",
+      "docgen": {
+        "$ref": "../services/core/docgen/common-languageselect.json#/components/common-languageselect"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/common-languageselect.json#/components/common-languageselect"
+      }
+    },
+    "common-panel": {
+      "id": "common-panel",
+      "name": "Panel",
+      "docgen": {
+        "$ref": "../services/core/docgen/common-panel.json#/components/common-panel"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/common-panel.json#/components/common-panel"
+      }
+    },
+    "common-villageactionbutton": {
+      "id": "common-villageactionbutton",
+      "name": "VillageActionButton",
+      "docgen": {
+        "$ref": "../services/core/docgen/common-villageactionbutton.json#/components/common-villageactionbutton"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/common-villageactionbutton.json#/components/common-villageactionbutton"
+      }
+    },
+    "layout-appbar": {
+      "id": "layout-appbar",
+      "name": "AppBar",
+      "docgen": {
+        "$ref": "../services/core/docgen/layout-appbar.json#/components/layout-appbar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/layout-appbar.json#/components/layout-appbar"
+      }
+    },
+    "layout-footer": {
+      "id": "layout-footer",
+      "name": "Footer",
+      "docgen": {
+        "$ref": "../services/core/docgen/layout-footer.json#/components/layout-footer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/layout-footer.json#/components/layout-footer"
+      }
+    },
+    "colony-activitylog": {
+      "id": "colony-activitylog",
+      "name": "ActivityLog",
+      "docgen": {
+        "$ref": "../services/core/docgen/colony-activitylog.json#/components/colony-activitylog"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/colony-activitylog.json#/components/colony-activitylog"
+      }
+    },
+    "colony-beaverlist": {
+      "id": "colony-beaverlist",
+      "name": "BeaverList",
+      "docgen": {
+        "$ref": "../services/core/docgen/colony-beaverlist.json#/components/colony-beaverlist"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/colony-beaverlist.json#/components/colony-beaverlist"
+      }
+    },
+    "colony-visuals": {
+      "id": "colony-visuals",
+      "name": "ColonyPreview",
+      "docgen": {
+        "$ref": "../services/core/docgen/colony-visuals.json#/components/colony-visuals"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/colony-visuals.json#/components/colony-visuals"
+      }
+    },
+    "colony-jobboard": {
+      "id": "colony-jobboard",
+      "name": "JobBoard",
+      "docgen": {
+        "$ref": "../services/core/docgen/colony-jobboard.json#/components/colony-jobboard"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/colony-jobboard.json#/components/colony-jobboard"
+      }
+    },
+    "developer-tools-debugpanel": {
+      "id": "developer-tools-debugpanel",
+      "name": "DebugPanel",
+      "docgen": {
+        "$ref": "../services/core/docgen/developer-tools-debugpanel.json#/components/developer-tools-debugpanel"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/developer-tools-debugpanel.json#/components/developer-tools-debugpanel"
+      }
+    },
+    "developer-tools-statistics": {
+      "id": "developer-tools-statistics",
+      "name": "Statistics",
+      "docgen": {
+        "$ref": "../services/core/docgen/developer-tools-statistics.json#/components/developer-tools-statistics"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/developer-tools-statistics.json#/components/developer-tools-statistics"
+      }
+    },
+    "food-winterforecast": {
+      "id": "food-winterforecast",
+      "name": "WinterForecast",
+      "docgen": {
+        "$ref": "../services/core/docgen/food-winterforecast.json#/components/food-winterforecast"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/food-winterforecast.json#/components/food-winterforecast"
+      }
+    },
+    "river-projects-research": {
+      "id": "river-projects-research",
+      "name": "Research",
+      "docgen": {
+        "$ref": "../services/core/docgen/river-projects-research.json#/components/river-projects-research"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/river-projects-research.json#/components/river-projects-research"
+      }
+    },
+    "river-projects-riverprojects": {
+      "id": "river-projects-riverprojects",
+      "name": "RiverProjects",
+      "docgen": {
+        "$ref": "../services/core/docgen/river-projects-riverprojects.json#/components/river-projects-riverprojects"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/river-projects-riverprojects.json#/components/river-projects-riverprojects"
+      }
+    },
+    "river-projects-survey": {
+      "id": "river-projects-survey",
+      "name": "Survey",
+      "docgen": {
+        "$ref": "../services/core/docgen/river-projects-survey.json#/components/river-projects-survey"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/river-projects-survey.json#/components/river-projects-survey"
+      }
+    },
+    "saves-offlinereturn": {
+      "id": "saves-offlinereturn",
+      "name": "OfflineReturn",
+      "docgen": {
+        "$ref": "../services/core/docgen/saves-offlinereturn.json#/components/saves-offlinereturn"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/saves-offlinereturn.json#/components/saves-offlinereturn"
+      }
+    },
+    "saves-recoverynotice": {
+      "id": "saves-recoverynotice",
+      "name": "RecoveryNotice",
+      "docgen": {
+        "$ref": "../services/core/docgen/saves-recoverynotice.json#/components/saves-recoverynotice"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/saves-recoverynotice.json#/components/saves-recoverynotice"
+      }
+    },
+    "saves-savewarning": {
+      "id": "saves-savewarning",
+      "name": "SaveWarning",
+      "docgen": {
+        "$ref": "../services/core/docgen/saves-savewarning.json#/components/saves-savewarning"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/saves-savewarning.json#/components/saves-savewarning"
+      }
+    },
+    "saves-startupmessage": {
+      "id": "saves-startupmessage",
+      "name": "StartupMessage",
+      "docgen": {
+        "$ref": "../services/core/docgen/saves-startupmessage.json#/components/saves-startupmessage"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/saves-startupmessage.json#/components/saves-startupmessage"
+      }
+    },
+    "village-storagepanel": {
+      "id": "village-storagepanel",
+      "name": "StoragePanel",
+      "docgen": {
+        "$ref": "../services/core/docgen/village-storagepanel.json#/components/village-storagepanel"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/village-storagepanel.json#/components/village-storagepanel"
+      }
+    },
+    "village-villageactions": {
+      "id": "village-villageactions",
+      "name": "VillageActions",
+      "docgen": {
+        "$ref": "../services/core/docgen/village-villageactions.json#/components/village-villageactions"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/village-villageactions.json#/components/village-villageactions"
+      }
+    },
+    "pages-home": {
+      "id": "pages-home",
+      "name": "Home",
+      "docgen": {
+        "$ref": "../services/core/docgen/pages-home.json#/components/pages-home"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/pages-home.json#/components/pages-home"
+      }
+    }
+  },
+  "meta": {
+    "docgen": "react-component-meta",
+    "durationMs": 0
+  }
+}
