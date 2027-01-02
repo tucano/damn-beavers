@@ -4,6 +4,7 @@
 
 | Version | Changes |
 | --- | --- |
+| 0.5.1 | Added JSON save import and export, grouped game controls in a menu, and added a localized About dialog. Expanded browser coverage for language switching and keyboard focus. |
 | 0.5.0 | Starts a new colony on upgrade. Colony saves now use an explicit format version, and saves from earlier releases stay in their original browser storage. |
 | 0.4.7 | Added a staging deployment and isolated local saves. Shared game configuration across the browser and simulations, added paired simulation reports, and simplified the stores and game utilities. |
 | 0.4.6 | Consolidated the guides, generated documentation from game constants and added a CI check. Moved test suites under `tests/` and expanded browser coverage for player journeys and the colony view. |
