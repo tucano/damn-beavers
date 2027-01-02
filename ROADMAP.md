@@ -19,6 +19,7 @@
 ## Proposed gameplay changes
 
 - **Stagger starvation deaths.** During a food shortage, beavers die one at a time.
+- **Slow health recovery.** Beavers recover health more slowly and cannot work while their health is below 50%.
 - **Add resource costs to jobs.** Mud Diggers consume a small amount of wood while digging. Irrigators spend wood and mud to build irrigation works.
 - **Add construction time.** Buildings take time to complete and provide their benefits once construction finishes.
 - **Make exploration longer and riskier.** Explorations take longer and can fail. The exploring beaver returns injured after a failed expedition.
