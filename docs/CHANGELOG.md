@@ -2,9 +2,16 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
+## Unreleased
+
+- The first Lodge action shows wood progress as soon as the player makes their first wood. Convert surplus shows how many berries the batch leaves and how much one more bush would produce per day that season.
+- Compared both interfaces in fresh Chrome saves. Each scripted opening reached the first lodge in about 119 seconds with seven conversion clicks. [Browser comparison](balance.md#first-lodge-preview-comparison)
+
+## Released versions
+
 | Version | Changes |
 | --- | --- |
-| 0.6.1 | Raised daily berry consumption from 8.5 to 9.5 per beaver. The conversion reserve for one full lodge is now 190 berries. Retired the Food Store and returned existing deposits to the berry balance. Added game dates and local timestamps to colony activity and preserved purchase records in saves. |
+| 0.6.1 | Raised daily berry consumption from 8.5 to 9.5 per beaver. The conversion reserve for one full lodge is now 190 berries. In the controlled trial, the first lodge took the same amount of time, while a second full lodge needed more food through winter. Retired the Food Store and returned existing deposits to the berry balance. Added game dates and local timestamps to colony activity and preserved purchase records in saves. [Consumption trial](balance.md#higher-berry-consumption-trial) |
 | 0.6.0 | Renamed Berry Fields to Berry Bushes. This version starts a new colony and keeps older saves in their original browser storage. |
 | 0.5.1 | Added JSON save import and export, grouped game controls in a menu, and added a localized About dialog. Expanded browser coverage for language switching and keyboard focus. |
 | 0.5.0 | Starts a new colony on upgrade. Colony saves now use an explicit format version, and saves from earlier releases stay in their original browser storage. |
