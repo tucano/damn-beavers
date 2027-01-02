@@ -24,7 +24,7 @@
 | `HEALTH_RECOVERY_PER_TICK` | 0.05 |
 | `FIRST_WINTER_YIELD` | 0.5 |
 | `WINTER_YIELD` | 0.25 |
-| `SPRING_YIELD` | 1.5 |
+| `SPRING_YIELD` | 1 |
 
 ## Seasons
 

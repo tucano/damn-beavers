@@ -2,16 +2,11 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
-## Unreleased
-
-- The first Lodge action shows wood progress as soon as the player makes their first wood. Convert surplus shows how many berries the batch leaves and how much one more bush would produce per day that season.
-- Compared both interfaces in fresh Chrome saves. Each scripted opening reached the first lodge in about 119 seconds with seven conversion clicks. [Browser comparison](balance.md#first-lodge-preview-comparison)
-- Tested removing the spring berry bonus in the shared colony model. With costs and winter yields fixed, the first lodge took 4 to 31 seconds longer across the three openings. [Spring yield trial](balance.md#lower-spring-yield-trial)
-
 ## Released versions
 
 | Version | Changes |
 | --- | --- |
+| 0.6.2 | Removed the spring berry bonus. Ordinary bushes now produce 6.30 berries per day in spring, matching summer and autumn. Costs and winter yields stay the same. The first Lodge action shows wood progress, and Convert surplus previews the berries left and the current-season yield of one more bush. [Spring yield trial](balance.md#lower-spring-yield-trial) · [Browser comparison](balance.md#first-lodge-preview-comparison) |
 | 0.6.1 | Raised daily berry consumption from 8.5 to 9.5 per beaver. The conversion reserve for one full lodge is now 190 berries. In the controlled trial, the first lodge took the same amount of time, while a second full lodge needed more food through winter. Retired the Food Store and returned existing deposits to the berry balance. Added game dates and local timestamps to colony activity and preserved purchase records in saves. [Consumption trial](balance.md#higher-berry-consumption-trial) |
 | 0.6.0 | Renamed Berry Fields to Berry Bushes. This version starts a new colony and keeps older saves in their original browser storage. |
 | 0.5.1 | Added JSON save import and export, grouped game controls in a menu, and added a localized About dialog. Expanded browser coverage for language switching and keyboard focus. |

@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
-import { AUTUMN_DAYS, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, WINTER_DAYS } from '../../../src/config/game';
+import {
+  AUTUMN_DAYS, BERRY_BUSH_PRODUCTION_PER_TICK, GAME_TICK_TIME, SPRING_DAYS, SUMMER_DAYS, TICKS_PER_DAY, WINTER_DAYS,
+} from '../../../src/config/game';
 
 test.use({ viewport: { width: 390, height: 800 }, colony: { mud: 37 } });
 
@@ -73,8 +75,9 @@ test('grows a colony and preserves jobs and mud on reload', async ({ game, page,
   await expect(batch).toContainText('+7 Wood');
   await batch.click();
   await resume.click();
+  const refillDays = Math.ceil(800 / (6 * BERRY_BUSH_PRODUCTION_PER_TICK * TICKS_PER_DAY));
   for (let i = 0; i < 6; i++) {
-    await game.advanceDays(15);
+    await game.advanceDays(refillDays);
     await batch.click();
   }
   await pause.click();

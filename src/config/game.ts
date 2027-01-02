@@ -15,7 +15,7 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   HEALTH_RECOVERY_PER_DAY: 0.5,
   FIRST_WINTER_YIELD: 0.5,
   WINTER_YIELD: 0.25,
-  SPRING_YIELD: 1.5,
+  SPRING_YIELD: 1,
 
   // Season lengths
   WINTER_DAYS: 100,

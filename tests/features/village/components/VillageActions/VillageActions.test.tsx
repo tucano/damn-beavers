@@ -180,7 +180,7 @@ it('rejects fractional balances below the price even when they round up', () => 
     expect(useWoodStore.getState().wood).toBe(49.999);
 });
 
-it.each([[WINTER_DAYS - 1, '3.15'], [WINTER_DAYS, '9.45'], [200, '6.30'], [DAYS_IN_YEAR, '1.575']])('previews benefits before buying on day %i', (days, yieldText) => {
+it.each([[WINTER_DAYS - 1, '3.15'], [WINTER_DAYS, '6.30'], [200, '6.30'], [DAYS_IN_YEAR, '1.575']])('previews benefits before buying on day %i', (days, yieldText) => {
     useTimeStore.setState({ days, ticks: days * TICKS_PER_DAY });
     useBerryStore.setState({ berries: 290 });
     useWoodStore.setState({ wood: 1 });

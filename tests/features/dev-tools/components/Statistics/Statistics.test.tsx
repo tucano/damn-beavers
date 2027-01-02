@@ -93,7 +93,7 @@ it('uses berry stocks and the next season when forecasting arrivals', () => {
     const springStart = WINTER_DAYS * TICKS_PER_DAY;
     useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: springStart - 2 });
     useBerryBushStore.setState({ berryBushes: 1 });
-    useBerryStore.setState({ berries: 1.65 });
+    useBerryStore.setState({ berries: 2.05 });
     useLodgeStore.setState({ lodges: 1 });
     useBeaverStore.getState().setBeavers([{ name: 'Ash', age: 0, health: 100, birthday: 0 }]);
 

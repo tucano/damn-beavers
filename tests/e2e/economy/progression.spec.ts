@@ -9,6 +9,8 @@ import {
   SURVEY_WOOD, TICKS_PER_DAY, WINTER_DAYS, WOOD_CAPACITY, WORKSHOP_COST,
 } from '../../../src/config/game';
 
+const firstLodgeWithTwentyBushes = 113;
+
 async function start(game: Game, page: Page, target: number, first: number) {
   const bush = game.button(/Berry Bush/);
   const batch = game.button(/Convert surplus/);
@@ -31,7 +33,7 @@ async function start(game: Game, page: Page, target: number, first: number) {
   if (await batch.isEnabled()) await batch.click();
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
-  expect(await game.balance('wood')).toBe(target === 20 ? 1 : 0);
+  expect(await game.balance('wood')).toBe(0);
 
   await fillLodge(game, page, true);
 }
@@ -64,8 +66,8 @@ async function fillLodge(game: Game, page: Page, convert = false) {
 }
 
 test('first year with twenty bushes and capped production', async ({ game, page }) => {
-  await start(game, page, 20, 109);
-  await game.advanceDays(DAYS_IN_YEAR - 121);
+  await start(game, page, 20, firstLodgeWithTwentyBushes);
+  await game.advanceDays(DAYS_IN_YEAR - firstLodgeWithTwentyBushes - 12);
   await expect(game.stat('berry')).toHaveText(BERRY_CAPACITY.toFixed(2));
   await expect(game.stat('wood')).toHaveText(WOOD_CAPACITY.toFixed(2));
   for (const i of [0, 1]) await expect(page.getByTestId('beaver-item-' + i)).toContainText('100%');
@@ -76,7 +78,7 @@ test('first year with twenty bushes and capped production', async ({ game, page 
   await expect(game.stat('wood')).toHaveText(WOOD_CAPACITY.toFixed(2));
 });
 
-for (const [bushes, first, second] of [[6, 162, 311], [12, 120, 188], [20, 109, 152]]) {
+for (const [bushes, first, second] of [[6, 193, 355], [12, 129, 225], [20, firstLodgeWithTwentyBushes, 175]]) {
   test('second lodge and next winter with ' + bushes + ' bushes', async ({ game, page }) => {
     await start(game, page, bushes, first);
     await collect(game, second - first - 12 - 1, bushes);
@@ -106,7 +108,7 @@ async function availableWood(game: Game) {
 }
 
 for (const [bushes, first, workshop, second] of [
-  [6, 162, 199, 295], [12, 120, 141, 193], [20, 109, 122, 158],
+  [6, 193, 242, 338], [12, 129, 158, 226], [20, firstLodgeWithTwentyBushes, 132, 181],
 ]) {
   for (const strategy of ['plant', 'protect']) {
     test(strategy + ' after the Workshop with ' + bushes + ' bushes', async ({ game, page }) => {
@@ -170,8 +172,8 @@ for (const [bushes, first, workshop, second] of [
 
 for (const mills of [false, true]) {
   test('four lodges with twenty bushes ' + (mills ? 'with sawmills' : 'without sawmills'), async ({ game, page }) => {
-    await start(game, page, 20, 109);
-    let day = 121;
+    await start(game, page, 20, firstLodgeWithTwentyBushes);
+    let day = firstLodgeWithTwentyBushes + 12;
     const batch = game.button(/Convert surplus/);
     async function fund(cost: number) {
       while (await game.balance('wood') < cost && day < DAYS_IN_YEAR - 1) {

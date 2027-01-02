@@ -18,8 +18,8 @@ In a fresh Kittens Game save on version `1.6.1.12.r184`, ten Gather catnip click
 Reference rules beyond the playthrough come from the Kittens Game wiki. [Bonfire buildings](https://wiki.kittensgame.com/en/game-tabs/bonfire) · [Outpost jobs](https://wiki.kittensgame.com/en/game-tabs/outpost) · [Seasons and clock](https://wiki.kittensgame.com/en/general-information/game-mechanics)
 
 - **Funding housing takes more conversions in Damn Beavers.** The conversion rate is identical, so the first hut costs 500 catnip in conversions and the first lodge costs 5,000 berries, before planting costs or food reserves. The first hut fits within one full catnip stockpile. The first lodge takes at least five full berry stockpiles' worth of harvest, even before retaining food. Damn Beavers shows the housing goal at the first positive wood balance, and workers arrive after the lodge is built.
-- **Spring changes the pace in opposite ways.** Kittens Game uses 2 seconds per day and starts in spring. Its 12 fields produce enough for two kittens in spring, then fall from 11.25 to 7.5 catnip per second in summer against a base demand of 8.5. Damn Beavers uses 1 second per day and starts in winter. All three openings below reach their first lodge in the following spring, after the 100-day opening winter. The next winter cuts ordinary bush output to a quarter of base yield, so the full-lodge winter forecast gives a different answer from the 10-day conversion reserve. [Kittens' base food demand](https://wiki.kittensgame.com/en/general-information/resources/kittens)
-- **Playtest the gap before housing.** Check whether new players reinvest in bushes or wait for the lodge, and how often they convert food along the way. One candidate is to show progress toward the lodge and the benefit of planting another bush where players already convert berries. After settlement, observe when players choose to keep making wood, protect bushes or start the survey.
+- **Spring changes the pace.** Kittens Game uses 2 seconds per day and starts in spring. Its 12 fields produce enough for two kittens in spring, then fall from 11.25 to 7.5 catnip per second in summer against a base demand of 8.5. Damn Beavers uses 1 second per day and starts in winter. All three openings below reach their first lodge in spring. Since 0.6.2, ordinary bushes produce the same daily harvest in spring, summer and autumn. [Kittens' base food demand](https://wiki.kittensgame.com/en/general-information/resources/kittens)
+- **Playtest the gap before housing.** Check whether the first-lodge progress and bush yield previews change when new players reinvest in bushes or convert food. After settlement, observe when players choose to keep making wood, protect bushes or start the survey.
 
 ### Observed browser playthroughs
 
@@ -35,7 +35,7 @@ One fresh save per game at normal speed, using the visible game controls. Times 
 
 Damn Beavers reached first wood earlier, then spent about 91 seconds funding the lodge, compared with about 39 seconds from first wood to the hut. Housing came later in Damn Beavers, on spring day 22, and the shorter wait for an arrival let it assign a worker about eight seconds earlier in this pair of runs. The observed waits from housing to assignment were about 6 seconds in Damn Beavers and 20 in Kittens Game. Beaver arrivals are random, so this single pair cannot establish which game typically gets to the first worker sooner.
 
-For 12 fields, the existing Kittens Game estimate below puts the hut at 100 seconds. The observed hut took 115 seconds. That estimate covers housing only. With 12 bushes, the controlled Damn Beavers browser test reaches the first lodge at 120 seconds and forces the first arrival and assignment six game days later, equivalent to 126 seconds at default speed. The live run reached those milestones at 121 and 127 seconds.
+For 12 fields, the existing Kittens Game estimate puts the hut at 100 seconds. The observed hut took 115 seconds. The estimate covers housing. With 12 bushes and the former spring bonus, the controlled Damn Beavers browser test reached the first lodge at 120 seconds and forced the first arrival and assignment six game days later, equivalent to 126 seconds at default speed. The live run reached those milestones at 121 and 127 seconds.
 
 ### First-lodge preview comparison
 
@@ -56,9 +56,9 @@ Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/eco
 
 | Bushes | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 6 | 122 | 162 | 199 | 311 | 295 |
-| 12 | 100 | 120 | 141 | 188 | 193 |
-| 20 | 114 | 109 | 122 | 152 | 158 |
+| 6 | 122 | 193 | 242 | 355 | 338 |
+| 12 | 100 | 129 | 158 | 225 | 226 |
+| 20 | 114 | 113 | 132 | 175 | 181 |
 
 The gap to first housing narrows as the Damn Beavers opening plants more bushes. At 20 bushes the tested lodge time is close to the estimated 20-field hut time, even though housing takes more conversions. The Workshop speeds up the second lodge only in the six-bush opening. With 11 Wood Piles, capacity is 1,200 wood. Compare that with the next pile (1,298 wood) and the seventh lodge (1,436 wood) to check whether expansion is possible.
 
@@ -74,9 +74,9 @@ Each run started with one bush planted using ten hand-gathered berries. At the e
 | 12 | 120 s (spring day 21) | 129 s (spring day 30) | 9 s | 48 → 50 |
 | 20 | 109 s (spring day 10) | 113 s (spring day 14) | 4 s | 43 → 47 |
 
-All three colonies reached their bush targets during winter. Removing the spring bonus widened the gap between the six- and twenty-bush openings from 53 to 80 seconds. Both variants lost zero berries to full storage before the lodge under daily conversion. A player-paced trial can measure storage losses with less frequent conversions and follow food stocks into the first occupied winter.
+All three colonies reached their bush targets during winter. Removing the spring bonus widened the gap between the six- and twenty-bush openings from 53 to 80 seconds. Both variants lost zero berries to full storage before the lodge under daily conversion. Version 0.6.2 adopts the lower yield.
 
-## Winter risk
+## Historical winter benchmarks
 
 ### Higher berry consumption trial
 
@@ -87,7 +87,7 @@ This controlled run compared the 0.6.0 rate of 8.5 with the 0.6.1 rate of 9.5 be
 | 12 | 120 s (spring day 21) | 120 s (spring day 21) | 0 s |
 | 20 | 109 s (spring day 10) | 109 s (spring day 10) | 0 s |
 
-The two baseline timings match the controlled browser benchmarks above. The higher rate raised the pre-lodge conversion reserve from 170 to 190 berries. Both openings still crossed the wood threshold at the same daily check.
+With the former spring bonus, both openings crossed the wood threshold at the same daily check. The higher rate raised the pre-lodge conversion reserve from 170 to 190 berries.
 
 For winter, separate colonies started on year 2, winter day 1, the first winter after settlement in these openings. Each had 1,000 loose berries and either one or two full lodges. There were no protected bushes, irrigators or extra stores. Each colony either kept all its berries or used Convert surplus once before the first winter tick. The batch left 200 berries with one lodge and 400 with two at both rates. Replacement arrivals were disabled. Results are measured at the end of the 100-day winter, before spring harvest.
 

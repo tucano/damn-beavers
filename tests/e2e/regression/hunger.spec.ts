@@ -46,5 +46,5 @@ test('winter shortages and fractional spring recovery survive reload', async ({ 
   if (test.info().project.name === 'development') await expect(recovery).toBeVisible();
   await advance(14, '100%');
   await expect(recovery).toHaveCount(0);
-  await expect(page.getByTestId('berry-count-header')).toHaveText('50.85');
+  await expect(page.getByTestId('berry-count-header')).toHaveText('22.50');
 });

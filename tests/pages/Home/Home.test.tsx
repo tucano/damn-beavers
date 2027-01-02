@@ -81,10 +81,10 @@ describe('Home Component', () => {
             expect(bush).toHaveAccessibleDescription(/3.15 berries\/day/);
             advanceTicks(1);
             expect(screen.getByText('Year 1 - Spring - Day 1')).toBeVisible();
-            expect(bush).toHaveAccessibleDescription(/9.45 berries\/day/);
+            expect(bush).toHaveAccessibleDescription(/6\.30 berries\/day/);
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^20\.63$/);
             advanceTicks(1);
-            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^22\.52$/);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^21\.89$/);
         });
 
         it('logs an arrival and starts wood production after assignment', () => {

@@ -298,7 +298,7 @@ it('waits through incomplete meals and welcomes a resident on spring recovery', 
   function run(jump: boolean) {
     useTimeStore.setState(lastWinterDay);
     useLodgeStore.setState({ lodges: 1 });
-    useBerryBushStore.setState({ berryBushes: 2 });
+    useBerryBushStore.setState({ berryBushes: 3 });
     useBerryStore.setState({ berries: 0 });
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(1);
