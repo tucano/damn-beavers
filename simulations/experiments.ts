@@ -5,6 +5,7 @@ import { berryHarvestPerTick } from '../src/utils/food.ts';
 import { housingCapacity, woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
 import { countWorkers, staminaFor } from '../src/utils/beaverHealth.ts';
+import { irrigationCapacity } from '../src/utils/jobResources.ts';
 
 export const openings = [
   { strategy: 'farm', bushes: 28, stores: 0, mills: 0, workshopAfter: 1 },
@@ -120,6 +121,7 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   c.protectedBushes = sample(3, plan.banks);
   const irrigators = sample(4, plan.irrigators);
   c.irrigation = true;
+  c.irrigatedBushes = irrigationCapacity(c.berryBushes, irrigators, config);
   c.workshop = true;
   c.survey = config.SURVEY_WORK;
   c.beavers = Array.from({ length: housingCapacity(c.lodges, config) }, (_, index) => ({

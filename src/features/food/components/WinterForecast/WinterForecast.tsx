@@ -2,7 +2,7 @@ import { useMessages } from '@/i18n';
 import { TICKS_PER_DAY } from '@/config/game';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore } from '@/store/resourceStore';
-import { useIrrigators } from '@/features/food/hooks/useIrrigators';
+import { useIrrigationCoverage } from '@/features/food/hooks/useIrrigationCoverage';
 import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
 import { winterForecast } from '@/utils/food';
@@ -10,11 +10,11 @@ import { winterForecast } from '@/utils/food';
 export function WinterForecast({ population, preview = false, spending }: { population: number; preview?: boolean; spending?: number }) {
   const t = useMessages();
   const berryBushes = useBerryBushStore(state => state.berryBushes);
-  const irrigators = useIrrigators();
+  const irrigatedBushes = useIrrigationCoverage();
   const protectedBushes = useProjectStore(state => state.protectedBushes);
   const ticks = useTimeStore(state => state.ticks);
   const berries = useBerryStore(state => preview ? 0 : state.berries);
-  const { current, days, balance, harvestPerTick, demandPerTick } = winterForecast(ticks, population, { berryBushes, protectedBushes }, irrigators);
+  const { current, days, balance, harvestPerTick, demandPerTick } = winterForecast(ticks, population, { berryBushes, protectedBushes }, irrigatedBushes);
   const harvest = harvestPerTick * TICKS_PER_DAY;
   if (preview) {
     const demand = demandPerTick * TICKS_PER_DAY;

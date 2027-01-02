@@ -9,7 +9,7 @@ import { useLodgeStore } from '@/store/lodgeStore';
 import type { Beaver } from '@/types/beaver';
 import {
   BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, DAYS_IN_YEAR, HEALTH_RECOVERY_PER_TICK, MAX_BEAVER_HEALTH,
-  MUD_CAPACITY, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_CAPACITY, SPRING_DAYS, STARVATION_DAMAGE_PER_TICK,
+  DEFAULT_GAME_CONFIG, MUD_CAPACITY, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_CAPACITY, SPRING_DAYS, STARVATION_DAMAGE_PER_TICK,
   SUMMER_DAYS, SURVEY_WORK, TICKS_PER_DAY, WINTER_DAYS, WOOD_CAPACITY,
 } from '@/config/game';
 import { berryHarvestPerTick } from '@/utils/food';
@@ -245,7 +245,7 @@ it('pauses every job below half health and resumes the same assignments after re
   useBerryStore.setState({ berries: 100 });
   useWoodStore.setState({ wood: 0 });
   useMudStore.setState({ mud: 0 });
-  useProjectStore.setState({ workshop: true, survey: SURVEY_WORK, science: 0, irrigation: true });
+  useProjectStore.setState({ workshop: true, survey: SURVEY_WORK, science: 0, irrigation: true, irrigatedBushes: 3 });
   const jobs = ['woodGnawer', 'mudDigger', 'researcher', 'irrigator'] as const;
   useBeaverStore.getState().setBeavers(jobs.map(job => ({
     name: job, age: 0, birthday: start, health: 50 - 2 * HEALTH_RECOVERY_PER_TICK, job,
@@ -264,11 +264,11 @@ it('pauses every job below half health and resumes the same assignments after re
 
   clock.tick();
   expect(useBeaverStore.getState().beavers.every(beaver => beaver.health >= 50)).toBe(true);
-  expect(useWoodStore.getState().wood).toBeCloseTo(woodPerTick({ workshop: true, sawmill: 0 }));
+  expect(useWoodStore.getState().wood).toBeCloseTo(woodPerTick({ workshop: true, sawmill: 0 }) - DEFAULT_GAME_CONFIG.MUD_DIGGER_WOOD_PER_TICK);
   expect(useMudStore.getState().mud).toBe(MUD_PER_TICK);
   expect(useProjectStore.getState().science).toBeGreaterThan(0);
   clock.tick();
-  expect(useBerryStore.getState().berries).toBeCloseTo(100 + 2 * harvest + berryHarvestPerTick(bushes, start, 1) - 3 * consumption);
+  expect(useBerryStore.getState().berries).toBeCloseTo(100 + 2 * harvest + berryHarvestPerTick(bushes, start, 3) - 3 * consumption);
 
   useProjectStore.setState({ survey: 0 });
   useBeaverStore.getState().setBeavers([{ name: 'Surveyor', age: 0, birthday: start, health: 49, job: 'surveyor' }]);
@@ -344,7 +344,7 @@ it.each(boundaries)('matches protected crops and jobs across day %i', boundary =
   }
   const result = run(true);
   expect(result).toEqual(run(false));
-  expect(result[1]).toBeCloseTo(2 * TICKS_PER_DAY * woodPerTick({ workshop: true, sawmill: 0 }));
+  expect(result[1]).toBeCloseTo(2 * TICKS_PER_DAY * (woodPerTick({ workshop: true, sawmill: 0 }) - DEFAULT_GAME_CONFIG.MUD_DIGGER_WOOD_PER_TICK));
   expect(result[2]).toBeCloseTo(2 * TICKS_PER_DAY * MUD_PER_TICK);
   if (boundary === WINTER_DAYS) expect(result[0]).toBeCloseTo((berryHarvestPerTick({ berryBushes: 6, protectedBushes: 1 }, 0) + berryHarvestPerTick({ berryBushes: 6, protectedBushes: 0 }, boundary) - 2 * meal) * TICKS_PER_DAY);
   useProjectStore.getState().reset();

@@ -67,7 +67,7 @@ it('takes a colony from survey funding to irrigation and a higher berry harvest'
   useLodgeStore.setState({ lodges: 1 });
   useProjectStore.setState({ workshop: true });
   useWoodStore.setState({ wood: 35 });
-  useMudStore.setState({ mud: 5 });
+  useMudStore.setState({ mud: 6 });
   useBerryStore.setState({ berries: 500 });
   useBeaverStore.getState().addBeavers(2);
   render(<Home />);
@@ -83,8 +83,13 @@ it('takes a colony from survey funding to irrigation and a higher berry harvest'
   click(/^Unassign all Researchers$/);
   click(/Research Irrigation/);
   click(/^Assign 1 Irrigator$/);
-  expect(screen.getByText('+6.30 − 19.00')).toBeVisible();
+  expect(screen.getByText('+3.15 − 19.00')).toBeVisible();
+  expect(screen.getByText('Installations to build · 1')).toBeVisible();
   expect(screen.queryByRole('button', { name: /Build Food Store/ })).not.toBeInTheDocument();
   act(() => useTimeStore.getState().advanceDays(1));
-  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 15.85 - 12.7);
+  expect(screen.getByText('+6.30 − 19.00')).toBeVisible();
+  expect(screen.getByText('Bushes equipped for irrigation · 1 / 1')).toBeVisible();
+  expect(useWoodStore.getState().wood).toBe(18);
+  expect(useMudStore.getState().mud).toBe(0);
+  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 15.85 - 12.7 - 0.315);
 });

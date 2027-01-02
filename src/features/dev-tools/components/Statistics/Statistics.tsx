@@ -1,6 +1,6 @@
 import { useMessages } from '@/i18n';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
-import { useIrrigators } from '@/features/food/hooks/useIrrigators';
+import { useIrrigationCoverage } from '@/features/food/hooks/useIrrigationCoverage';
 import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -24,12 +24,12 @@ export function Statistics() {
 
     const day = useTimeStore(state => state.days);
     const followingDay = useTimeStore(state => dayAtTick(state.ticks + 1));
-    const irrigators = useIrrigators();
+    const irrigatedBushes = useIrrigationCoverage();
     const protectedBushes = useProjectStore(state => state.protectedBushes);
     const totalCapacity = housingCapacity(lodges);
     const { harvest, demand, net, meal, recovering, arrivalsPaused } = foodStatus({
         beavers, capacity: totalCapacity, bushes: { berryBushes, protectedBushes },
-        irrigators, berries, day, followingDay,
+        irrigatedBushes, berries, day, followingDay,
     });
     let damageRange = '';
     if (meal.damage > 0) {

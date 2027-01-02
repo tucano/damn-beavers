@@ -2,15 +2,11 @@
 
 [Player guide](../README.md) · [Roadmap](../ROADMAP.md)
 
-## Unreleased
-
-- Full meals restore 0.25 health per day. Beavers below 50% health rest and resume their assignments once they recover.
-- Stamina varies by beaver and determines how quickly they lose health when food runs short. Starvation claims at most one beaver per tick. Existing residents gain stamina when their saves load.
-
 ## Released versions
 
 | Version | Changes |
 | --- | --- |
+| 0.6.3 | Full meals restore 0.25 health per day. Beavers below 50% health rest and resume their assignments when they recover. Stamina varies by beaver and affects hunger damage. Starvation claims at most one beaver per tick. Mud Diggers use wood when they collect mud. Irrigators spend 2 wood and 1 mud per bush to build permanent installations. Existing residents gain stamina on load. Earlier saves keep their irrigation research and assignments. |
 | 0.6.2 | Removed the spring berry bonus. Ordinary bushes now produce 6.30 berries per day in spring, matching summer and autumn. Costs and winter yields stay the same. The first Lodge action shows wood progress, and Convert surplus previews the berries left and the current-season yield of one more bush. [Spring yield trial](balance.md#lower-spring-yield-trial) · [Browser comparison](balance.md#first-lodge-preview-comparison) |
 | 0.6.1 | Raised daily berry consumption from 8.5 to 9.5 per beaver. The conversion reserve for one full lodge is now 190 berries. In the controlled trial, the first lodge took the same amount of time, while a second full lodge needed more food through winter. Retired the Food Store and returned existing deposits to the berry balance. Added game dates and local timestamps to colony activity and preserved purchase records in saves. [Consumption trial](balance.md#higher-berry-consumption-trial) |
 | 0.6.0 | Renamed Berry Fields to Berry Bushes. This version starts a new colony and keeps older saves in their original browser storage. |

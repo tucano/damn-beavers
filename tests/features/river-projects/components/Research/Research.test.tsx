@@ -11,6 +11,6 @@ it('offers irrigation when science is sufficient but wood is scarce', () => {
   render(<Research />);
   expect(screen.queryByRole('button', { name: /Build Food Store/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Research Irrigation/ }));
-  expect(screen.getByText(/Irrigation ready/)).toBeVisible();
+  expect(screen.getByText(/Assign Irrigators on the Job Board/)).toBeVisible();
   expect(useProjectStore.getState().science).toBe(0);
 });

@@ -80,6 +80,8 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | --- | ---: |
 | `MUD_PER_DAY` | 1.25 |
 | `MUD_PER_TICK` | 0.125 |
+| `MUD_DIGGER_WOOD_PER_DAY` | 0.1 |
+| `MUD_DIGGER_WOOD_PER_TICK` | 0.01 |
 | `BUSH_PROTECTION_BASE_DAYS` | 6 |
 | `BUSH_PROTECTION_PRICE_RATIO` | 1.15 |
 | `SAWMILL_LEVELS` | 3 |
@@ -110,6 +112,8 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | `IRRIGATOR_BUSHES` | 3 |
 | `IRRIGATION_PER_BUSH_PER_DAY` | 3.15 |
 | `IRRIGATION_PER_BUSH` | 0.315 |
+| `IRRIGATION_WOOD_PER_BUSH` | 2 |
+| `IRRIGATION_MUD_PER_BUSH` | 1 |
 
 ## Storage buildings
 

@@ -44,6 +44,7 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   WOOD_GNAWER_PRODUCTION_PER_DAY: 0.18,
 
   MUD_PER_DAY: 1.25,
+  MUD_DIGGER_WOOD_PER_DAY: 0.1,
   BUSH_PROTECTION_BASE_DAYS: 6,
   BUSH_PROTECTION_PRICE_RATIO: 1.15,
   SAWMILL_LEVELS: 3,
@@ -63,6 +64,8 @@ export const DEFAULT_GAME_SETTINGS = Object.freeze({
   RESEARCH_COST: 10,
   IRRIGATOR_BUSHES: 3,
   IRRIGATION_PER_BUSH_PER_DAY: 3.15,
+  IRRIGATION_WOOD_PER_BUSH: 2,
+  IRRIGATION_MUD_PER_BUSH: 1,
 
   // Each building adds one initial capacity of its resource.
   BERRY_CAPACITY: 1000,
@@ -108,6 +111,7 @@ export function createGameConfig(overrides: Partial<GameSettings> = {}) {
     BERRY_BUSH_PRODUCTION_PER_TICK: settings.BERRY_BUSH_PRODUCTION_PER_DAY / ticksPerDay,
     WOOD_GNAWER_PRODUCTION_PER_TICK: settings.WOOD_GNAWER_PRODUCTION_PER_DAY / ticksPerDay,
     MUD_PER_TICK: settings.MUD_PER_DAY / ticksPerDay,
+    MUD_DIGGER_WOOD_PER_TICK: settings.MUD_DIGGER_WOOD_PER_DAY / ticksPerDay,
     SCIENCE_PER_TICK: settings.SCIENCE_PER_DAY / ticksPerDay,
     IRRIGATION_PER_BUSH: settings.IRRIGATION_PER_BUSH_PER_DAY / ticksPerDay,
     BEAVER_ARRIVAL_CHANCE_PER_TICK: arrivalChancePerTick,

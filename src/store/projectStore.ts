@@ -14,7 +14,7 @@ import type { ProjectProgress } from '@/types/project';
 
 const initial: ProjectProgress = {
   workshop: false, sawmill: 0, protectedBushes: 0, survey: null,
-  science: 0, irrigation: false,
+  science: 0, irrigation: false, irrigatedBushes: 0,
 };
 
 interface ProjectState extends ProjectProgress {

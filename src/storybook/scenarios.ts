@@ -79,6 +79,7 @@ export function seedPreview({
     workshop, survey, science: surveyed ? 25 : 0,
     protectedBushes: stage === 'research' ? 2 : 0,
     irrigation: stage === 'research',
+    irrigatedBushes: 0,
   });
   useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   const timestamp = Date.UTC(2026, 0, 1, 12);

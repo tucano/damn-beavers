@@ -37,7 +37,7 @@ it('round-trips the live colony through a versioned file and persists the import
   useLogStore.getState().addLog('First lodge', 'success');
   useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   useProjectStore.setState({
-    workshop: true, survey: SURVEY_WORK, irrigation: true, protectedBushes: 1, sawmill: 1, science: 12,
+    workshop: true, survey: SURVEY_WORK, irrigation: true, irrigatedBushes: 2, protectedBushes: 1, sawmill: 1, science: 12,
   });
   useBerryStore.setState({ berries: 43.5 });
   useCapacityStore.setState({ buildings: { berries: 2, wood: 1, mud: 1, science: 1 } });

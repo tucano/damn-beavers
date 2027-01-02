@@ -1,5 +1,5 @@
 import {
-  BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, MUD_PER_TICK, SAWMILL_LEVELS, SCIENCE_PER_TICK,
+  BERRY_CONSUMPTION_PER_TICK, MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SCIENCE_PER_TICK,
   SURVEY_WORK, TICKS_PER_DAY, WOOD_CAPACITY, createGameConfig,
 } from '../../src/config/game.ts';
 import { berryHarvestPerTick } from '../../src/utils/food.ts';
@@ -50,7 +50,7 @@ it('limits production after meals, charges upgrades and preserves food when wood
   run.advance(0);
   expect(run.metrics().lostBerries).toBeCloseTo((berryHarvestPerTick(run.state, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
   expect(run.metrics().lostScience).toBeCloseTo(SCIENCE_PER_TICK * TICKS_PER_DAY);
-  expect(run.metrics().lostMud).toBeCloseTo(MUD_PER_TICK * TICKS_PER_DAY);
+  expect(run.metrics().lostMud).toBe(0);
   expect(run.metrics().lostWood).toBeCloseTo(woodPerTick(run.state) * TICKS_PER_DAY);
   let wood = run.state.wood;
   for (const key of resources) {

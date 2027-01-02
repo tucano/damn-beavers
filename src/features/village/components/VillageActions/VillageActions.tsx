@@ -4,7 +4,6 @@ import { useMessages } from '@/i18n';
 import { useProgressionStore } from '@/store/progressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
-import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -13,7 +12,7 @@ import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversio
 import { foodReserve, housingCapacity, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
 
-import { berryHarvestPerTick, irrigationBonusPerTick } from '@/utils/food';
+import { berryHarvestPerTick } from '@/utils/food';
 import { useTimeStore } from '@/store/timeStore';
 import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { berryBushCost, lodgeCost } from '@/utils/buildingCosts';
@@ -21,14 +20,10 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 export function VillageActions() {
     const t = useMessages();
-    const ordinaryBushYield = useTimeStore(state => berryHarvestPerTick({ berryBushes: 1, protectedBushes: 0 }, state.days));
+    const nextBushYield = useTimeStore(state => berryHarvestPerTick({ berryBushes: 1, protectedBushes: 0 }, state.days) * TICKS_PER_DAY);
     const adjustBerries = useBerryStore((state) => state.adjustBalance);
     const berryBushes = useBerryBushStore((state) => state.berryBushes);
     const plantBerryBush = useBerryBushStore((state) => state.plantBerryBush);
-    const irrigators = useIrrigators();
-    const nextBushYield = (ordinaryBushYield
-        + irrigationBonusPerTick(berryBushes + 1, irrigators)
-        - irrigationBonusPerTick(berryBushes, irrigators)) * TICKS_PER_DAY;
     const lodges = useLodgeStore((state) => state.lodges);
     const buildLodge = useLodgeStore((state) => state.buildLodge);
 

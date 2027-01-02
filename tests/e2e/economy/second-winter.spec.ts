@@ -30,13 +30,14 @@ for (const strategy of ['save', 'convert']) {
 }
 
 test.describe('autumn preparations', () => {
-  test.use({ colony: { days: 389, buildings: { berries: 6, mud: 4 }, bushes: 20, berries: 6000, lodges: 4, residents, surveyed: true } });
+  test.use({ colony: { days: 389, buildings: { berries: 6, mud: 4 }, bushes: 20, berries: 6000, wood: 10, lodges: 4, residents, surveyed: true } });
 
   test('eight banks and remaining stock cover winter meals after conversion', async ({ game, page }) => {
     await expect(page.getByText(/Next winter/)).toContainText('100 days');
     await game.button(/^Assign all Mud Diggers$/).click();
     await game.advanceDays(11);
     await game.button(/^Unassign all Mud Diggers$/).click();
+    expect(await game.balance('wood')).toBeCloseTo(1.2);
     const protect = game.button(/Protect Bush/);
     await expect(protect).toContainText('+4.725');
     for (let i = 0; i < 8; i++) await protect.click();

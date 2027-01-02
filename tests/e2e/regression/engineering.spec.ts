@@ -1,8 +1,8 @@
 import { test, expect, type Game } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, berries: 4190, bushes: 6, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { lodges: 1, berries: 4290, bushes: 6, residents: ['Ash', 'Fir'] } });
 
-async function fundSurvey(game: Game, remainingWood = '0.00') {
+async function fundSurvey(game: Game, remainingWood = '0.60') {
   await game.button(/Convert surplus/).click();
   await game.button(/Build Workshop/).click();
   const survey = game.button(/Survey Riverbank/);
@@ -11,8 +11,7 @@ async function fundSurvey(game: Game, remainingWood = '0.00') {
   await game.advanceDays(2);
   await game.button(/^Unassign all Mud Diggers$/).click();
   await survey.click();
-  if (remainingWood === '0.00') await expect(game.stat('wood')).toHaveCount(0);
-  else await expect(game.stat('wood')).toHaveText(remainingWood);
+  await expect(game.stat('wood')).toHaveText(remainingWood);
   await game.button(/^Assign all Surveyors$/).click();
 }
 
@@ -32,24 +31,33 @@ test('survey work survives pause and reload and releases both workers', async ({
 });
 
 test.describe('irrigation after surveying', () => {
-  test.use({ colony: { lodges: 1, berries: 6190, bushes: 6, residents: ['Ash', 'Fir'] } });
+  test.use({ colony: { lodges: 1, berries: 6290, bushes: 6, residents: ['Ash', 'Fir'] } });
 
   test('research irrigation and keep irrigators assigned on reload', async ({ game, page }) => {
-    await fundSurvey(game, '20.00');
+    await fundSurvey(game, '20.60');
     await game.advanceDays(5);
     await game.button(/^Assign all Researchers$/).click();
     await game.advanceDays(8);
     await game.button(/^Unassign all Researchers$/).click();
     await expect(page.getByText('20.00 Science', { exact: true })).toBeVisible();
     await game.button(/Research Irrigation/).click();
+    await game.button(/^Assign all Mud Diggers$/).click();
+    await game.advanceDays(3);
+    await game.button(/^Unassign all Mud Diggers$/).click();
     await game.button(/^Assign all Irrigators$/).click();
     await page.reload();
-    await expect(game.stat('berry')).toHaveText('188.50');
+    await expect(game.stat('berry')).toHaveText('188.20');
     await expect(game.button(/^Unassign all Irrigators$/)).toBeEnabled();
+    await expect(page.getByText('Bushes equipped for irrigation · 0 / 6')).toBeVisible();
+    await game.advanceDays(1);
+    await expect(page.getByText('Bushes equipped for irrigation · 6 / 6')).toBeVisible();
+    expect(await game.balance('wood')).toBeCloseTo(8);
+    expect(await game.balance('mud')).toBeCloseTo(1.5);
+    await page.reload();
+    await expect(page.getByText('Bushes equipped for irrigation · 6 / 6')).toBeVisible();
     if (test.info().project.name === 'development') {
       await expect(page.getByText('+37.80 − 19.00')).toBeVisible();
     }
-    await game.advanceDays(1);
-    await expect(game.stat('berry')).toHaveText('207.30');
+    await expect(game.stat('berry')).toHaveText('205.11');
   });
 });

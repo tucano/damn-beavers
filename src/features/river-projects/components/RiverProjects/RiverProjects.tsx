@@ -7,7 +7,7 @@ import { Hammer, Shield } from 'lucide-react';
 import { useTimeStore } from '@/store/timeStore';
 import { berryBushCost, protectionCost } from '@/utils/buildingCosts';
 import { berryHarvestPerTick, winterWindow } from '@/utils/food';
-import { MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSHOP_MULTIPLIER } from '@/config/game';
+import { DEFAULT_GAME_CONFIG, MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSHOP_MULTIPLIER } from '@/config/game';
 import { useProjectStore } from '@/store/projectStore';
 import { woodPerTick } from '@/utils/economy';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
@@ -44,7 +44,8 @@ export function RiverProjects() {
             <div className="space-y-1 rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
               <p>{t.plant(berryBushCost(bushes), t.formatRate(winterBushYield))}</p>
               <p>{cost > mudLimit && mud < cost ? t.expandStorage(t.storageNames.mud) : digging > 0
-                ? t.digTime(digging / TICKS_PER_DAY, (digging * rate).toFixed(2))
+                ? t.digTime(digging / TICKS_PER_DAY, (digging * rate).toFixed(2),
+                  t.formatRate(Math.max(0, cost - mud) / MUD_PER_TICK * DEFAULT_GAME_CONFIG.MUD_DIGGER_WOOD_PER_TICK))
                 : t.enoughMud}</p>
             </div>
           )}

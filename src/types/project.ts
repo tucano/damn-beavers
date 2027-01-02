@@ -6,4 +6,5 @@ export interface ProjectProgress extends Pick<BerryBushCounts, 'protectedBushes'
   sawmill: number;
   science: number;
   irrigation: boolean;
+  irrigatedBushes: number;
 }

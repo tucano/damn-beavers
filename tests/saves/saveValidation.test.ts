@@ -10,7 +10,9 @@ it.each([
 ] as const)('restores project data safely from %j', (state, workshop, protectedBushes, damaged) => {
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
-  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false });
+  expect(readSave('project-storage', raw, report)?.state).toEqual({
+    workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0,
+  });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 

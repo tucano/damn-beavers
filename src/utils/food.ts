@@ -2,17 +2,17 @@ import { DEFAULT_GAME_CONFIG, DAYS_IN_YEAR, TICKS_PER_DAY, WINTER_DAYS } from '.
 import type { BerryBushCounts } from '../types/berryBush.ts';
 import { dayAtTick, getSeason } from './gameTime.ts';
 
-export function irrigationBonusPerTick(bushes: number, workers: number, config = DEFAULT_GAME_CONFIG) {
-  return Math.min(bushes, config.IRRIGATOR_BUSHES * workers) * config.IRRIGATION_PER_BUSH;
+export function irrigationBonusPerTick(bushes: number, coverage: number, config = DEFAULT_GAME_CONFIG) {
+  return Math.min(bushes, coverage) * config.IRRIGATION_PER_BUSH;
 }
 
-export function berryHarvestPerTick({ berryBushes, protectedBushes }: BerryBushCounts, day: number, irrigators = 0, config = DEFAULT_GAME_CONFIG) {
+export function berryHarvestPerTick({ berryBushes, protectedBushes }: BerryBushCounts, day: number, irrigatedBushes = 0, config = DEFAULT_GAME_CONFIG) {
   const season = getSeason(day, config);
   const winter = day < config.DAYS_IN_YEAR ? config.FIRST_WINTER_YIELD : config.WINTER_YIELD;
   const modifier = season === 'Winter' ? winter : season === 'Spring' ? config.SPRING_YIELD : 1;
   const sheltered = season === 'Winter' ? Math.min(berryBushes, protectedBushes) : 0;
   return (berryBushes - sheltered) * config.BERRY_BUSH_PRODUCTION_PER_TICK * modifier
-    + sheltered * config.BERRY_BUSH_PRODUCTION_PER_TICK + irrigationBonusPerTick(berryBushes, irrigators, config);
+    + sheltered * config.BERRY_BUSH_PRODUCTION_PER_TICK + irrigationBonusPerTick(berryBushes, irrigatedBushes, config);
 }
 
 export function berryDemandPerTick(population: number, config = DEFAULT_GAME_CONFIG) {
@@ -53,9 +53,9 @@ export function winterWindow(ticks: number) {
   };
 }
 
-export function winterForecast(ticks: number, population: number, bushes: BerryBushCounts, irrigators = 0) {
+export function winterForecast(ticks: number, population: number, bushes: BerryBushCounts, irrigatedBushes = 0) {
   const { current, startDay, remainingTicks } = winterWindow(ticks);
-  const harvestPerTick = berryHarvestPerTick(bushes, startDay, irrigators);
+  const harvestPerTick = berryHarvestPerTick(bushes, startDay, irrigatedBushes);
   const demandPerTick = berryDemandPerTick(population);
   return {
     current,

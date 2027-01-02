@@ -132,7 +132,7 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
     case 'project-storage': {
       const { survey } = state;
       const validSurvey = isCount(survey) && survey <= SURVEY_WORK && state.workshop === true;
-      const research = { sawmill: 0, science: 0, irrigation: false };
+      const research = { sawmill: 0, science: 0, irrigation: false, irrigatedBushes: 0 };
       legacyFoodAmount(state, reportDamage);
       if (validSurvey && survey === SURVEY_WORK) {
         if (state.sawmill !== undefined) {
@@ -141,6 +141,10 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
         }
         if (state.irrigation !== undefined && typeof state.irrigation !== 'boolean') reportDamage();
         research.irrigation = state.irrigation === true;
+        if (state.irrigatedBushes !== undefined) {
+          if (research.irrigation && isCount(state.irrigatedBushes)) research.irrigatedBushes = state.irrigatedBushes;
+          else if (state.irrigatedBushes !== 0) reportDamage();
+        }
         const science = state.science ?? 0;
         if (typeof science !== 'number' || !Number.isFinite(science) || science < 0) reportDamage();
         else research.science = science;

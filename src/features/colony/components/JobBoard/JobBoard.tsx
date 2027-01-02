@@ -7,8 +7,12 @@ import { useBeaverStore } from '@/store/beaverStore';
 import { jobIds, type JobId } from '@/types/beaver';
 import { irrigationBonusPerTick } from '@/utils/food';
 import { useBerryBushStore } from '@/store/berryBushStore';
-import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
+import { DEFAULT_GAME_CONFIG, SCIENCE_PER_TICK, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 import { canWork } from '@/utils/beaverHealth';
+import { useCapacity, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { irrigationCapacity, irrigationConstruction, mudDigging } from '@/utils/jobResources';
+
+const { MUD_DIGGER_WOOD_PER_DAY, IRRIGATION_WOOD_PER_BUSH, IRRIGATION_MUD_PER_BUSH } = DEFAULT_GAME_CONFIG;
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     variant: 'assign' | 'unassign';
@@ -36,7 +40,11 @@ export function JobBoard() {
     const surveying = useProjectStore(state => state.survey !== null && state.survey < SURVEY_WORK);
     const surveyed = useProjectStore(state => state.survey === SURVEY_WORK);
     const irrigation = useProjectStore(state => state.irrigation);
+    const installed = useProjectStore(state => state.irrigatedBushes);
     const bushes = useBerryBushStore(state => state.berryBushes);
+    const wood = useWoodStore(state => state.wood);
+    const mud = useMudStore(state => state.mud);
+    const mudSpace = useCapacity('mud') - mud;
     const assignedByJob: Record<JobId, number> = {
         woodGnawer: 0, mudDigger: 0, surveyor: 0, researcher: 0, irrigator: 0,
     };
@@ -51,9 +59,14 @@ export function JobBoard() {
         else availableBeavers++;
     }
 
+    const availableWood = wood + workingByJob.woodGnawer * rate;
+    const digging = mudDigging(workshop ? workingByJob.mudDigger : 0, availableWood, mudSpace);
+    const irrigationTarget = irrigationCapacity(bushes, workingByJob.irrigator);
+    const pending = Math.max(0, irrigationTarget - installed);
+    const canBuild = irrigationConstruction(pending, availableWood - digging.wood, mud + digging.mud);
     const jobs = {
         woodGnawer: { resource: t.wood, production: rate, locked: false },
-        mudDigger: { resource: t.mud, production: MUD_PER_TICK, locked: !workshop },
+        mudDigger: { resource: t.mud, production: 0, locked: !workshop },
         surveyor: { resource: t.surveyPercent, production: 100 / SURVEY_WORK, locked: !surveying },
         researcher: { resource: t.science, production: SCIENCE_PER_TICK, locked: !surveyed },
         irrigator: { resource: t.berries, production: 0, locked: !irrigation },
@@ -74,7 +87,9 @@ export function JobBoard() {
                     const workers = workingByJob[id];
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
                     if (locked && !assigned) return null;
-                    const output = id === 'irrigator' ? irrigationBonusPerTick(bushes, workers) : workers * production;
+                    const output = id === 'irrigator'
+                        ? irrigationBonusPerTick(bushes, Math.min(installed, irrigationTarget))
+                        : id === 'mudDigger' ? digging.mud : workers * production;
                     return (
                         <div key={id} role="group" aria-label={label} className="bg-raised rounded-lg p-4 border border-line">
                             <div className="flex justify-between items-center mb-2">
@@ -86,6 +101,21 @@ export function JobBoard() {
                                 </div>
                                 <span className="text-xl tabular-nums text-ink">{assigned}</span>
                             </div>
+                            {id === 'mudDigger' && !locked && (
+                                <div className="text-xs text-muted">
+                                    <p>{t.diggingCost(t.formatRate(MUD_DIGGER_WOOD_PER_DAY))}</p>
+                                    {workers > 0 && digging.mud === 0 && (
+                                        <p>{mudSpace <= 0 ? t.fullStorage : t.diggingNeedsWood}</p>
+                                    )}
+                                </div>
+                            )}
+                            {id === 'irrigator' && !locked && (
+                                <div className="text-xs text-muted">
+                                    <p>{t.irrigationInstalled(Math.min(installed, bushes), bushes)}</p>
+                                    <p>{t.irrigationBuildCost(IRRIGATION_WOOD_PER_BUSH, IRRIGATION_MUD_PER_BUSH)}</p>
+                                    {pending > 0 && <p>{canBuild ? t.irrigationBuilding(pending) : t.irrigationNeedsMaterials}</p>}
+                                </div>
+                            )}
                             <div className="flex flex-wrap gap-2 mt-3">
                                 {(['unassign', 'assign'] as const).map(variant => {
                                     const adding = variant === 'assign';

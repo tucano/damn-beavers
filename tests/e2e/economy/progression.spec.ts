@@ -5,7 +5,7 @@ import { berryBushCost, lodgeCost, protectionCost, sawmillCost } from '../../../
 import { storageCapacity, storageCost } from '../../../src/utils/storage';
 import { woodPerTick } from '../../../src/utils/economy';
 import {
-  BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, BERRY_BUSH_BASE_COST, MUD_PER_TICK, SPRING_DAYS, SURVEY_MUD, SURVEY_WORK, DAYS_IN_YEAR, GAME_TICK_TIME, SAWMILL_LEVELS, SCIENCE_PER_TICK,
+  BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, BERRY_BUSH_BASE_COST, DEFAULT_GAME_CONFIG, MUD_PER_TICK, SPRING_DAYS, SURVEY_MUD, SURVEY_WORK, DAYS_IN_YEAR, GAME_TICK_TIME, SAWMILL_LEVELS, SCIENCE_PER_TICK,
   SURVEY_WOOD, TICKS_PER_DAY, WINTER_DAYS, WOOD_CAPACITY, WORKSHOP_COST,
 } from '../../../src/config/game';
 
@@ -168,7 +168,8 @@ for (const [bushes, first, workshop, second] of [
       expect(await balance('berry')).toBeCloseTo(Math.min(cap, Math.max(0, stock + winter * WINTER_DAYS)));
       const workerDays = 4 * (autumnDays + WINTER_DAYS) - (planting ? 0 : autumnDays);
       const output = woodPerTick({ workshop: true, sawmill: 0 }) * TICKS_PER_DAY;
-      expect(await balance('wood')).toBeCloseTo(Math.min(WOOD_CAPACITY, wood + workerDays * output));
+      const diggingWood = planting ? 0 : autumnDays * DEFAULT_GAME_CONFIG.MUD_DIGGER_WOOD_PER_DAY;
+      expect(await balance('wood')).toBeCloseTo(Math.min(WOOD_CAPACITY, wood + workerDays * output - diggingWood));
     });
   }
 }
