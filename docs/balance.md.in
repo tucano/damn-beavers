@@ -60,6 +60,20 @@ Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/eco
 
 The gap to first housing narrows as the Damn Beavers opening plants more bushes. At 20 bushes the tested lodge time is close to the estimated 20-field hut time, even though housing takes more conversions. The Workshop speeds up the second lodge only in the six-bush opening. With 11 Wood Piles, capacity is {{ ELEVEN_PILES_CAPACITY }} wood. Compare that with the next pile ({{ TWELFTH_PILE_COST }} wood) and the seventh lodge ({{ SEVENTH_LODGE_COST }} wood) to check whether expansion is possible.
 
+### Lower spring yield trial
+
+The [shared colony model](../simulations/model.ts) compared a spring multiplier of 1.5 with 1.0, reducing each ordinary bush's spring harvest from 9.45 to 6.30 berries per day. The first lodge cost {{ LODGE_BASE_COST_WOOD }} wood in both runs. Bush prices, conversion rules, starting storage, season lengths and both winter yields stayed fixed.
+
+Each run started with one bush planted using ten hand-gathered berries. At the end of each day the colony planted at most one bush until it reached its target. After that it used Convert surplus whenever available at the daily check and built the lodge as soon as it could afford it. Times are elapsed game days, equivalent to seconds at default speed. The baseline matches the controlled browser benchmarks above.
+
+| Ordinary bushes | First lodge at 9.45 berries/day | First lodge at 6.30 berries/day | Delay | Conversion batches, baseline → lower yield |
+| ---: | ---: | ---: | ---: | ---: |
+| 6 | 162 s (spring day 63) | 193 s (spring day 94) | 31 s | 50 → 50 |
+| 12 | 120 s (spring day 21) | 129 s (spring day 30) | 9 s | 48 → 50 |
+| 20 | 109 s (spring day 10) | 113 s (spring day 14) | 4 s | 43 → 47 |
+
+All three colonies reached their bush targets during winter. Removing the spring bonus widened the gap between the six- and twenty-bush openings from 53 to 80 seconds. Both variants lost zero berries to full storage before the lodge under daily conversion. A player-paced trial can measure storage losses with less frequent conversions and follow food stocks into the first occupied winter.
+
 ## Winter risk
 
 ### Higher berry consumption trial

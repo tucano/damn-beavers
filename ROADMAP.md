@@ -7,7 +7,7 @@
 ## Opening balance
 
 - **Playtest the first-lodge previews.** Compare the old interface and the previews with new players starting fresh saves. Ask players to predict what conversion leaves and watch when they choose to plant. Record conversion clicks, time to the first lodge and time from first arrival to job assignment. If players understand the options and still spend much of the opening waiting, compare a 40-wood first lodge with the current 50-wood lodge while keeping later lodge prices and the calendar fixed. [Browser comparison](docs/balance.md#first-lodge-preview-comparison) · [Playtest setup](docs/development.md#playtests)
-- **Test a lower spring berry yield.** Keep lodge prices and winter yields fixed. Measure berries lost to full storage, when players plant or convert, time to the first lodge and food stocks at the start of the first occupied winter. [Game constants](docs/constants.md)
+- **Playtest a lower spring berry yield.** Compare current and lower yields with players choosing when to plant and convert. Keep lodge prices and winter yields fixed. Record berries lost to full storage, planting and conversion decisions, time to the first lodge and food stocks at the start of the first occupied winter. [Controlled comparison](docs/balance.md#lower-spring-yield-trial)
 
 ## Winter survival
 

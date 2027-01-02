@@ -6,6 +6,7 @@
 
 - The first Lodge action shows wood progress as soon as the player makes their first wood. Convert surplus shows how many berries the batch leaves and how much one more bush would produce per day that season.
 - Compared both interfaces in fresh Chrome saves. Each scripted opening reached the first lodge in about 119 seconds with seven conversion clicks. [Browser comparison](balance.md#first-lodge-preview-comparison)
+- Tested removing the spring berry bonus in the shared colony model. With costs and winter yields fixed, the first lodge took 4 to 31 seconds longer across the three openings. [Spring yield trial](balance.md#lower-spring-yield-trial)
 
 ## Released versions
 
