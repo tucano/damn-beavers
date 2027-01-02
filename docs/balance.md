@@ -43,8 +43,8 @@ Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/eco
 
 | Bushes | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 6 | 122 | 162 | 198 | 307 | 292 |
-| 12 | 100 | 120 | 141 | 187 | 192 |
+| 6 | 122 | 162 | 199 | 311 | 295 |
+| 12 | 100 | 120 | 141 | 188 | 193 |
 | 20 | 114 | 109 | 122 | 152 | 158 |
 
 The gap to first housing narrows as the Damn Beavers opening plants more bushes. At 20 bushes the tested lodge time is close to the estimated 20-field hut time, even though housing takes more conversions. The Workshop speeds up the second lodge only in the six-bush opening. With 11 Wood Piles, capacity is 1,200 wood. Compare that with the next pile (1,298 wood) and the seventh lodge (1,436 wood) to check whether expansion is possible.
@@ -53,7 +53,7 @@ The gap to first housing narrows as the Damn Beavers opening plants more bushes.
 
 ### Higher berry consumption trial
 
-This controlled run compared 8.5 and 9.5 berries per beaver per game day using the [shared colony model](../simulations/model.ts). Timings are elapsed game days, equivalent to seconds at default speed. Each opening started by spending ten manually gathered berries on one bush. It then bought at most one bush per day until the target, used Convert surplus at daily checks and built the first lodge as soon as it could afford it. Starting storage limits applied throughout.
+This controlled run compared the 0.6.0 rate of 8.5 with the 0.6.1 rate of 9.5 berries per beaver per game day using the [shared colony model](../simulations/model.ts). Timings are elapsed game days, equivalent to seconds at default speed. Each opening started by spending ten manually gathered berries on one bush. It then bought at most one bush per day until the target, used Convert surplus at daily checks and built the first lodge as soon as it could afford it. Starting storage limits applied throughout.
 
 | Ordinary bushes | First lodge at 8.5 | First lodge at 9.5 | Difference |
 | ---: | --- | --- | ---: |
@@ -79,16 +79,15 @@ With one lodge and 12 bushes, the winter harvest balance falls from a 190-berry 
 
 ### Eight-resident winter tests
 
-In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat 68 berries daily. Twenty ordinary bushes yield 31.5 per day, leaving a 3,650-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
+In the [second-winter tests](../tests/e2e/economy/second-winter.spec.ts), eight healthy residents eat 76 berries daily. Twenty ordinary bushes yield 31.5 per day, leaving a 4,450-berry shortfall over 100 days. Tests start with 6,000 berries and prevent replacement arrivals.
 
 | Strategy | Edible stock after spending | Outcome |
 | --- | ---: | --- |
 | Keep food | 6,000 | All eight stayed healthy |
-| Convert surplus | 700 | All eight died on winter day 57 |
-| Deposit 2,000 then convert | 2,700 | All eight reached spring at 30.15% health |
-| Protect eight bushes then convert | 738 | All eight stayed healthy with 868 berries left |
+| Convert surplus | 800 | All eight died on winter day 53 |
+| Protect eight bushes then convert | 850 | All eight stayed healthy with 180 berries left |
 
-The protected colony started 11 days earlier to gather mud and gained 638 extra berries in autumn.
+The protected colony started 11 days earlier to gather mud and gained 550 extra berries in autumn. Protected harvest left a 670-berry winter shortfall, covered by the stock that remained after conversion.
 
 ## Simulations
 
@@ -117,7 +116,7 @@ Omit `--scenario` to run `baseline` with the playable defaults. Repeat `--scenar
 
 Open `simulation-results/report.html` in a browser to see the summaries and expand the paired comparisons. `simulation-results/comparison.csv` contains the same comparisons against baseline. Delta is the mean of the per-seed differences. Milestone days use only pairs that reached the milestone in both scenarios. The corresponding `Reached` metrics compare the fraction reaching the milestone across all pairs.
 
-Each scenario has a directory under `simulation-results/` containing `config.json`, raw CSV, summary CSV and experiment JSON. The experiment JSON records its exact configuration, seed, run count and Git commit when available. `config.json` reflects the latest invocation for that scenario. Each invocation replaces the combined HTML and comparison CSV and updates the experiment files it runs. The tables below record earlier baseline runs.
+Each scenario has a directory under `simulation-results/` containing `config.json`, raw CSV, summary CSV and experiment JSON. The experiment JSON records its exact configuration, seed, run count and Git commit when available. `config.json` reflects the latest invocation for that scenario. Each invocation replaces the combined HTML and comparison CSV and updates the experiment files it runs. The historical tables below use 8.5 berries per beaver per day.
 
 ### Scenario comparison
 
@@ -149,7 +148,7 @@ Median day reached across 2,000 pairs per strategy. Zero dates in the CSV mean u
 
 ### Baseline survival over five winters
 
-Each strategy uses 2,500 pairs starting with 12–28 bushes and 3–5 full lodges. Balanced and Prepared deposit up to 2,000 berries before conversion.
+Each strategy uses 2,500 pairs starting with 12–28 bushes and 3–5 full lodges. The historical Balanced and Prepared strategies deposited up to 2,000 berries in the former Food Store before conversion.
 
 | Strategy | Banks / irrigators | Extra berry stores | Attempted share of surplus converted each winter | Year 2 without deaths, uncapped → capped | Ever empty, uncapped → capped |
 | --- | --- | ---: | ---: | --- | --- |

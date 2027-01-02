@@ -103,10 +103,10 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
 export const survivalYears = 5;
 
 export const preparations = [
-  { strategy: 'unprepared', banks: 0, irrigators: 0, stores: 0, deposit: false, convert: 1 },
-  { strategy: 'expansion', banks: 2, irrigators: 0, stores: 0, deposit: false, convert: 0.8 },
-  { strategy: 'balanced', banks: 4, irrigators: 1, stores: 1, deposit: true, convert: 0.5 },
-  { strategy: 'prepared', banks: 8, irrigators: 3, stores: 3, deposit: true, convert: 0 },
+  { strategy: 'unprepared', banks: 0, irrigators: 0, stores: 0, convert: 1 },
+  { strategy: 'expansion', banks: 2, irrigators: 0, stores: 0, convert: 0.8 },
+  { strategy: 'balanced', banks: 4, irrigators: 1, stores: 1, convert: 0.5 },
+  { strategy: 'prepared', banks: 8, irrigators: 3, stores: 3, convert: 0 },
 ];
 
 export function survival(seed: number, limited: boolean, plan: typeof preparations[number], config = DEFAULT_GAME_CONFIG) {
@@ -134,15 +134,10 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   let survivors: typeof c.beavers = [];
   for (let day = config.WINTER_DAYS; day < config.WINTER_DAYS + survivalYears * config.DAYS_IN_YEAR; day++) {
     if (day % config.DAYS_IN_YEAR === 0) {
-      if (plan.deposit) {
-        const amount = Math.min(config.STORE_CAPACITY - c.stored, c.berries);
-        c.stored += amount;
-        c.berries -= amount;
-      }
       run.convert(plan.convert);
       before = run.metrics().deaths;
       if (day === config.DAYS_IN_YEAR) {
-        winterStock = c.berries + c.stored;
+        winterStock = c.berries;
         original = [...c.beavers];
       }
     }

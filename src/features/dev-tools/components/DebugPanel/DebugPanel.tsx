@@ -4,7 +4,7 @@ import { Panel } from '@/components/common/Panel/Panel';
 import { DEFAULT_GAME_CONFIG, SAWMILL_LEVELS } from '@/config/game';
 import { DEBUG_BERRIES, DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
 import {
-    addDebugBerryBush, addDebugFoodStore, addDebugLodge, addDebugSawmillLevel, addDebugStorage,
+    addDebugBerryBush, addDebugLodge, addDebugSawmillLevel, addDebugStorage,
     addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugBush, resetCalendar, toggleDebugSpeed,
 } from '@/features/dev-tools/debugCommands';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
@@ -31,7 +31,7 @@ export function DebugPanel() {
     const adjustWood = useWoodStore(state => state.adjustBalance);
     const timeMultiplier = useTimeStore(state => state.timeMultiplier);
     const bushes = useBerryBushStore(state => state.berryBushes);
-    const { workshop, sawmill, storage, protectedBushes } = useProjectStore();
+    const { workshop, sawmill, protectedBushes } = useProjectStore();
     const dialog = useRef<HTMLDialogElement>(null);
     const housingHintId = useId();
     const buildingHintId = useId();
@@ -42,7 +42,6 @@ export function DebugPanel() {
         { label: t.workshop, action: addDebugWorkshop, disabled: workshop },
         { label: t.protect, action: protectDebugBush, disabled: protectedBushes >= bushes },
         { label: sawmill ? t.upgrade : t.sawmill, action: addDebugSawmillLevel, disabled: sawmill >= SAWMILL_LEVELS },
-        { label: t.buildStore, action: addDebugFoodStore, disabled: storage },
         ...resources.map(resource => ({ label: '+ ' + t.storageNames[resource], action: () => addDebugStorage(resource) })),
     ];
 

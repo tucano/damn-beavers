@@ -36,7 +36,7 @@ function loadSnapshot(states: Record<string, object>) {
 it('discovers available actions when a current save has no progression record yet', async () => {
     loadSnapshot({
         'time-storage': { ticks: 7 * TICKS_PER_DAY, isPaused: true },
-        'berry-storage': { berries: 270 },
+        'berry-storage': { berries: 290 },
         'wood-storage': { wood: 1 },
     });
     await useTimeStore.persist.rehydrate();
@@ -49,7 +49,7 @@ it('discovers available actions when a current save has no progression record ye
     expect(useProgressionStore.getState()).toMatchObject({
         berryBush: true, gnawWood: true, batchWood: true, lodge: true,
     });
-    useBerryStore.getState().adjustBalance(-270);
+    useBerryStore.getState().adjustBalance(-290);
     await Promise.resolve();
     flushSaves();
     await useProgressionStore.persist.rehydrate();
@@ -64,7 +64,7 @@ it.each([true, false])('waits for the offline decision and uses its final state,
             ticks: days * TICKS_PER_DAY, isPaused: false,
             savedAt: Date.now() - offlineDays * DEFAULT_GAME_SETTINGS.GAME_DAY_MS,
         },
-        'berry-storage': { berries: 269 },
+        'berry-storage': { berries: 289 },
         'berry-bush-storage': { berryBushes: 1 },
     });
     await useTimeStore.persist.rehydrate();
@@ -87,20 +87,20 @@ it('does not discover conversion from a balance spent feeding the colony during 
     useTimeStore.setState({ offlineDays: 12 });
     useLodgeStore.setState({ lodges: 1 });
     useBeaverStore.getState().addBeavers(2);
-    useBerryStore.setState({ berries: 270 });
+    useBerryStore.setState({ berries: 290 });
 
     stopProgression = trackVillageProgression();
     expect(useProgressionStore.getState()).toMatchObject(locked);
     useTimeStore.getState().resolveAbsence(true);
     await Promise.resolve();
 
-    expect(useBerryStore.getState().berries).toBeCloseTo(66);
+    expect(useBerryStore.getState().berries).toBeCloseTo(62);
     expect(useProgressionStore.getState()).toMatchObject({ ...locked, berryBush: true, gnawWood: true, lodge: true });
 });
 
 it('records live discoveries without a panel and clears them on a full reset', async () => {
     stopProgression = trackVillageProgression();
-    useBerryStore.getState().adjustBalance(270);
+    useBerryStore.getState().adjustBalance(290);
     await Promise.resolve();
     expect(useProgressionStore.getState()).toMatchObject({ ...locked, berryBush: true, gnawWood: true, batchWood: true });
 

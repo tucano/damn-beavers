@@ -33,11 +33,11 @@ export function simulateTicks(start: number, end: number) {
     mud: getCapacity('mud'), science: getCapacity('science'),
   };
   for (let tick = start + 1; tick <= end; tick++) colonyTick(DEFAULT_GAME_CONFIG, state, tick, events, caps, colony.beavers);
-  const { berries, wood, mud, beavers, survey, science, stored } = state;
+  const { berries, wood, mud, beavers, survey, science } = state;
 
   if (berries !== useBerryStore.getState().berries) useBerryStore.setState({ berries });
-  if (survey !== projects.survey || stored !== projects.stored || science !== projects.science) {
-    useProjectStore.setState({ survey, stored, science });
+  if (survey !== projects.survey || science !== projects.science) {
+    useProjectStore.setState({ survey, science });
   }
   if (mud !== useMudStore.getState().mud) useMudStore.setState({ mud });
   if (wood !== useWoodStore.getState().wood) useWoodStore.setState({ wood });

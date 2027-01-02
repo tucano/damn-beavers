@@ -9,7 +9,7 @@ it('offers irrigation when science is sufficient but wood is scarce', () => {
   useProjectStore.setState({ survey: SURVEY_WORK, science: RESEARCH_COST });
   useWoodStore.setState({ wood: 0 });
   render(<Research />);
-  expect(screen.getByRole('button', { name: /Build Food Store/ })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /Build Food Store/ })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Research Irrigation/ }));
   expect(screen.getByText(/Irrigation ready/)).toBeVisible();
   expect(useProjectStore.getState().science).toBe(0);

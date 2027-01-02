@@ -223,7 +223,7 @@ it('applies the same lethal half-ration to all workers before production', () =>
   expect(useBerryStore.getState().berries).toBe(0);
 });
 
-it('heals gradually from stored meals, stops on a short ration and resumes without extra food', () => {
+it('heals gradually on full meals, stops on a short ration and resumes without extra food', () => {
   useTimeStore.getState().reset();
   useLodgeStore.getState().reset();
   useBerryBushStore.getState().reset();
@@ -396,7 +396,7 @@ it('limits each tick before a harsh winter and preserves a legacy surplus withou
     useBerryStore.setState({ berries: BERRY_CAPACITY - 1 });
     useWoodStore.setState({ wood: WOOD_CAPACITY + 20 });
     useMudStore.setState({ mud: MUD_CAPACITY - 0.1 });
-    useBerryBushStore.setState({ berryBushes: 6 });
+    useBerryBushStore.setState({ berryBushes: 7 });
     const jobs = ['researcher', 'woodGnawer', 'mudDigger', 'woodGnawer'] as const;
     useBeaverStore.getState().setBeavers(jobs.map(job =>
       ({ name: job, age: 0, birthday: start, health: MAX_BEAVER_HEALTH, job })));
@@ -411,5 +411,5 @@ it('limits each tick before a harsh winter and preserves a legacy surplus withou
   const result = run(true);
   expect(result).toEqual(run(false));
   expect(result).toMatchObject({ wood: WOOD_CAPACITY + 20, mud: MUD_CAPACITY, science: SCIENCE_CAPACITY });
-  expect(result.berries).toBeCloseTo(BERRY_CAPACITY + (berryHarvestPerTick({ berryBushes: 6, protectedBushes: 0 }, DAYS_IN_YEAR) - 2 * meal) * TICKS_PER_DAY);
+  expect(result.berries).toBeCloseTo(BERRY_CAPACITY + (berryHarvestPerTick({ berryBushes: 7, protectedBushes: 0 }, DAYS_IN_YEAR) - 2 * meal) * TICKS_PER_DAY);
 });

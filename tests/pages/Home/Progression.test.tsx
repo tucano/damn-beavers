@@ -56,13 +56,13 @@ it('unlocks digging, updates the winter balance and stops at the last bush', () 
   expect(screen.getByText(/Enough mud to protect/)).toBeVisible();
   expect(protect).toHaveTextContent('+3.15 berries per winter day');
   fireEvent.click(protect);
-  expect(screen.getByText('+6.30 − 8.50')).toBeVisible();
+  expect(screen.getByText('+6.30 − 9.50')).toBeVisible();
   expect(screen.getByText('Mud 2.50')).toBeVisible();
   expect(protect).toBeDisabled();
   expect(screen.getByText(/Plant another bush/)).toBeVisible();
 });
 
-it('takes a colony from survey funding to both research branches and protected meals', () => {
+it('takes a colony from survey funding to irrigation and a higher berry harvest', () => {
   useTimeStore.getState().setPaused(true);
   useLodgeStore.setState({ lodges: 1 });
   useProjectStore.setState({ workshop: true });
@@ -83,12 +83,8 @@ it('takes a colony from survey funding to both research branches and protected m
   click(/^Unassign all Researchers$/);
   click(/Research Irrigation/);
   click(/^Assign 1 Irrigator$/);
-  expect(screen.getByText('+6.30 − 17.00')).toBeVisible();
-  fireEvent.click(riverbankProjects().getByRole('button', { name: /Build Food Store/ }));
-  click(/Store up to/);
-  expect(screen.getByText('Loose Berries')).toBeVisible();
-  expect(screen.getByRole('button', { name: /Store up to/ })).toBeDisabled();
+  expect(screen.getByText('+6.30 − 19.00')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /Build Food Store/ })).not.toBeInTheDocument();
   act(() => useTimeStore.getState().advanceDays(1));
-  click(/Withdraw all/);
-  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 13.85 - 10.7);
+  expect(useBerryStore.getState().berries).toBeCloseTo(500 - 13 * 15.85 - 12.7);
 });

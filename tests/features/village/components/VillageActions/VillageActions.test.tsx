@@ -76,31 +76,31 @@ describe('VillageActions Component', () => {
     });
 
     it('shows the cost and protected balance, then converts the surplus in one click', async () => {
-        await act(async () => { useBerryStore.setState({ berries: 5170.25 }); });
+        await act(async () => { useBerryStore.setState({ berries: 5190.25 }); });
         render(<VillageActions />);
         const button = screen.getByRole('button', { name: /Convert surplus/ });
         expect(button).toHaveTextContent('+50 Wood');
-        expect(button).toHaveAccessibleDescription(/Spend 5000 berries.*170 berries/);
+        expect(button).toHaveAccessibleDescription(/Spend 5000 berries.*190 berries/);
         fireEvent.click(button);
         expect(useWoodStore.getState().wood).toBe(50);
-        expect(useBerryStore.getState().berries).toBe(170.25);
+        expect(useBerryStore.getState().berries).toBe(190.25);
         expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();
         expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
     });
 
     it('updates the threshold for additional housing and fractional balances', async () => {
-        await act(async () => { useBerryStore.setState({ berries: 439.999 }); });
+        await act(async () => { useBerryStore.setState({ berries: 479.999 }); });
         render(<VillageActions />);
         const button = screen.getByRole('button', { name: /Convert surplus/ });
         expect(button).toHaveTextContent('+2 Wood');
         act(() => { useLodgeStore.setState({ lodges: 2 }); });
         expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();
-        expect(button).toHaveAccessibleDescription(/Requires 440 berries.*340 berries/);
-        act(() => { useBerryStore.setState({ berries: 440 }); });
+        expect(button).toHaveAccessibleDescription(/Requires 480 berries.*380 berries/);
+        act(() => { useBerryStore.setState({ berries: 480 }); });
         const available = screen.getByRole('button', { name: /Convert surplus/ });
-        expect(available).toHaveAccessibleDescription(/Spend 100 berries.*340 berries/);
+        expect(available).toHaveAccessibleDescription(/Spend 100 berries.*380 berries/);
         fireEvent.click(available);
-        expect(useBerryStore.getState().berries).toBe(340);
+        expect(useBerryStore.getState().berries).toBe(380);
     });
 
     it('hides "Berry Bush" when berries are insufficient', () => {
@@ -194,11 +194,11 @@ it('uses exact balances for each conversion threshold', async () => {
     expect(screen.queryByRole('button', { name: /Gnaw Wood/ })).not.toBeInTheDocument();
     act(() => useBerryStore.setState({ berries: 100 }));
     expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
-    act(() => useBerryStore.setState({ berries: 269.999 }));
+    act(() => useBerryStore.setState({ berries: 289.999 }));
     expect(screen.queryByRole('button', { name: /Convert surplus/ })).not.toBeInTheDocument();
-    await act(async () => { useBerryStore.setState({ berries: 270 }); });
+    await act(async () => { useBerryStore.setState({ berries: 290 }); });
     fireEvent.click(screen.getByRole('button', { name: /Convert surplus/ }));
-    expect(useBerryStore.getState().berries).toBe(170);
+    expect(useBerryStore.getState().berries).toBe(190);
     expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: /Gnaw Wood/ }));
     expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeDisabled();

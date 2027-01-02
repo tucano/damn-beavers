@@ -1,7 +1,7 @@
 import { en } from '@/i18n/en';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
-import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
+import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
 import type { ActivityEvent, LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
@@ -9,6 +9,37 @@ import { retainActivity } from '@/utils/activityLog';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function legacyFoodAmount(state: Record<string, unknown>, reportDamage: () => void): number {
+  const { storage, stored = 0 } = state;
+  if ((storage !== undefined && typeof storage !== 'boolean')
+    || typeof stored !== 'number' || !Number.isFinite(stored) || stored < 0 || stored > 2000
+    || ((stored > 0 || storage === true)
+      && (storage !== true || state.workshop !== true || state.survey !== SURVEY_WORK))) {
+    reportDamage();
+    return 0;
+  }
+  return stored;
+}
+
+export function retireFoodStore(project: unknown, berry: unknown, reportDamage: () => void) {
+  if (!isRecord(project) || !isRecord(project.state)) return;
+  const { storage, stored, ...progress } = project.state;
+  if (storage === undefined && stored === undefined) return;
+  const amount = legacyFoodAmount(project.state, reportDamage);
+  const nextProject = { ...project, state: progress };
+  if (!amount) return { project: nextProject };
+  if (!isRecord(berry) || !isRecord(berry.state) || typeof berry.state.berries !== 'number'
+    || berry.state.berries < 0 || !Number.isFinite(berry.state.berries + amount)) {
+    reportDamage();
+    return;
+  }
+  // Old deposits remain spendable even when they lift the balance above the cap.
+  return {
+    project: nextProject,
+    berry: { ...berry, state: { ...berry.state, berries: berry.state.berries + amount } },
+  };
 }
 
 function isCount(value: unknown): value is number {
@@ -97,22 +128,18 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
     case 'project-storage': {
       const { survey } = state;
       const validSurvey = isCount(survey) && survey <= SURVEY_WORK && state.workshop === true;
-      const research = { sawmill: 0, science: 0, stored: 0, storage: false, irrigation: false };
+      const research = { sawmill: 0, science: 0, irrigation: false };
+      legacyFoodAmount(state, reportDamage);
       if (validSurvey && survey === SURVEY_WORK) {
         if (state.sawmill !== undefined) {
           if (isCount(state.sawmill) && state.sawmill <= SAWMILL_LEVELS) research.sawmill = state.sawmill;
           else reportDamage();
         }
-        for (const key of ['storage', 'irrigation'] as const) {
-          if (state[key] !== undefined && typeof state[key] !== 'boolean') reportDamage();
-          research[key] = state[key] === true;
-        }
-        for (const key of ['science', 'stored'] as const) {
-          const value = state[key] ?? 0;
-          if (typeof value !== 'number' || !Number.isFinite(value) || value < 0
-            || (key === 'stored' && value > (research.storage ? STORE_CAPACITY : 0))) reportDamage();
-          else research[key] = value;
-        }
+        if (state.irrigation !== undefined && typeof state.irrigation !== 'boolean') reportDamage();
+        research.irrigation = state.irrigation === true;
+        const science = state.science ?? 0;
+        if (typeof science !== 'number' || !Number.isFinite(science) || science < 0) reportDamage();
+        else research.science = science;
       }
       if (survey != null && !validSurvey) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();

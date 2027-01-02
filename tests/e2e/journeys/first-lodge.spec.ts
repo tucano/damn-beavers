@@ -1,15 +1,15 @@
 import { test, expect } from '../fixtures/game.fixture';
 
 // J02 — Can the player predict how much food will remain after funding a lodge?
-// Even before anyone moves in, conversion reserves 2 × 8.5 × 10 = 170 berries.
+// Even before anyone moves in, conversion reserves 2 × 9.5 × 10 = 190 berries.
 // The remaining 800 buy exactly the 8 wood missing from the first lodge.
-test.use({ colony: { berries: 970, wood: 42, bushes: 6 } });
+test.use({ colony: { berries: 990, wood: 42, bushes: 6 } });
 
 test('J02 @smoke Turn surplus into a first lodge', async ({ game, page }) => {
   const lodge = game.button(/Lodge/);
   await expect(lodge).toBeDisabled();
   await game.button(/Convert surplus/).click();
-  await expect(game.stat('berry')).toHaveText('170.00');
+  await expect(game.stat('berry')).toHaveText('190.00');
   await expect(game.stat('wood')).toHaveText('50.00');
   await expect(lodge).toHaveAccessibleDescription(/Unlocks the Job Board and Workshop/);
   await expect(game.jobs).toHaveCount(0);

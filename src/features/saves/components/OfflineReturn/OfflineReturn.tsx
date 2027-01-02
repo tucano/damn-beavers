@@ -3,7 +3,6 @@ import { Panel } from '@/components/common/Panel/Panel';
 import { Clock } from 'lucide-react';
 import { OFFLINE_MAX_DAYS, DAYS_IN_YEAR, WINTER_YIELD } from '@/config/game';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { formatGameTime } from '@/utils/gameTime';
@@ -12,13 +11,12 @@ export function OfflineReturn() {
   const t = useMessages();
   const { days, offlineDays, resolveAbsence } = useTimeStore();
   const residents = useBeaverStore(state => state.beavers.length);
-  const stored = useProjectStore(state => state.stored);
   const berries = useBerryStore(state => state.berries);
   return (
     <main className="mx-auto max-w-lg px-4 py-10">
       <Panel panelId="welcome-back" title={t.welcome} icon={Clock} heading="h1">
         <div className="space-y-4">
-          <p className="text-sm text-muted">{formatGameTime(days, t)} · {t.offlineFood(residents, t.formatBalance(berries + stored))}</p>
+          <p className="text-sm text-muted">{formatGameTime(days, t)} · {t.offlineFood(residents, t.formatBalance(berries))}</p>
           <p>{t.advanceTo(formatGameTime(days + offlineDays, t))}
             {offlineDays === OFFLINE_MAX_DAYS && t.limit}</p>
           <p className="rounded-lg bg-inset p-3 text-sm text-gold">

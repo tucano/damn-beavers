@@ -9,7 +9,7 @@ import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { replaceSaveSnapshot, type SaveRecords } from './saveStorage';
-import { isRecord, readSave } from './saveValidation';
+import { isRecord, readSave, retireFoodStore } from './saveValidation';
 
 const format = 'damn-beavers';
 
@@ -100,6 +100,13 @@ export function importGameSave(json: string): void {
   if (data.version !== SAVE_FORMAT_VERSION) throw new SaveImportError('version');
 
   const imported = data.records;
+  const retired = retireFoodStore(imported['project-storage'], imported['berry-storage'], () => {
+    throw new SaveImportError('invalid');
+  });
+  if (retired) {
+    imported['project-storage'] = retired.project;
+    if (retired.berry) imported['berry-storage'] = retired.berry;
+  }
   const records: SaveRecords = {};
   const restore = entries.map(entry => {
     const prepared = entry.prepare(imported[entry.key]);

@@ -37,9 +37,9 @@ Hover over an action or focus it for details. Compare the third lodge’s cost (
 
 ## Survive winter
 
-Winter lasts 100 days. A full lodge of 2 beavers consumes 17 berries a day. To feed them from harvest alone, grow **6 ordinary bushes in the first winter, 11 in later winters, or 3 protected bushes in any winter**.
+Winter lasts 100 days. Each beaver eats 9.5 berries a day, so a full lodge of 2 eats 19. To feed a full lodge from harvest alone, grow **7 ordinary bushes in the opening winter, 13 in later winters, or 4 protected bushes in any winter**.
 
-Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing. Berries in the **Food Store** are reserved for meals until withdrawn.
+Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing.
 
 ## Save and return
 
@@ -48,6 +48,8 @@ The game saves locally. Use one tab at a time. **Pause** before leaving to freez
 The **Activity Log** shows the game date and local time of purchases, research and colony events. Purchases stay in the log for the life of the colony and are included in exported saves.
 
 Open the game menu and select **Export Save** to download a versioned JSON backup. To restore it, select **Import Save**, choose the file, and confirm **Replace Colony**. The imported game resumes from the saved time. The same controls are available in the Debug Panel.
+
+When you open or import an older save, berries from its former Food Store return to the main berry balance. Any stock above the storage limit is available to spend or eat.
 
 If saving fails, keep the tab open, restore storage access or free space, then select **Retry save**. For a damaged save, select **Download original records** before leaving.
 

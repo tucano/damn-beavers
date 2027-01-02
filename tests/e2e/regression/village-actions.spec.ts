@@ -38,19 +38,19 @@ test('restore individual panel choices after reload', async ({ game, page }) => 
 });
 
 test.describe('berry conversion availability', () => {
-  test.use({ colony: { berries: 270 } });
+  test.use({ colony: { berries: 290 } });
 
   test('keeps discovered conversions visible across spending and reloads', async ({ game, page }) => {
     await game.button(/^Pause$/).click();
     await game.button(/Convert surplus/).click();
-    await expect(game.stat('berry')).toHaveText('170.00');
+    await expect(game.stat('berry')).toHaveText('190.00');
     await expect(game.button(/Convert surplus/)).toBeDisabled();
     await game.button(/Gnaw Wood/).click();
-    await expect(game.stat('berry')).toHaveText('70.00');
+    await expect(game.stat('berry')).toHaveText('90.00');
     await expect(game.button(/Gnaw Wood/)).toBeDisabled();
     await page.reload();
     await expect(game.button(/Gnaw Wood/)).toBeDisabled();
-    await game.gather(30);
+    await game.gather(10);
     await expect(game.button(/Gnaw Wood/)).toBeEnabled();
     await expect(game.button(/Convert surplus/)).toBeDisabled();
   });
@@ -65,7 +65,7 @@ test.describe('lodge planning', () => {
     await expect(lodge).toHaveAccessibleDescription(/Owned: 0/);
     await expect(lodge).toHaveAccessibleDescription(/Adds 2 housing places.*Total capacity after building: 2/);
     await expect(lodge).toHaveAccessibleDescription(/If all 2 housing places are filled/);
-    await expect(lodge).toHaveAccessibleDescription(/Daily shortfall: 17.00 berries/);
+    await expect(lodge).toHaveAccessibleDescription(/Daily shortfall: 19.00 berries/);
     const tooltip = page.getByRole('group', { name: 'Build Lodge details' }).locator('[role=tooltip]');
     await expect(lodge).not.toContainText('Owned:');
     await page.getByRole('group', { name: 'Build Lodge details' }).focus();
@@ -77,6 +77,6 @@ test.describe('lodge planning', () => {
     await game.gather(1);
     expect(await tooltip.textContent()).toBe(before);
     await game.button(/Berry Bush/).click();
-    await expect(lodge).toHaveAccessibleDescription(/Daily shortfall: 13.85 berries/);
+    await expect(lodge).toHaveAccessibleDescription(/Daily shortfall: 15.85 berries/);
   });
 });

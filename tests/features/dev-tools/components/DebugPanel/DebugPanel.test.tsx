@@ -134,13 +134,12 @@ describe('DebugPanel Component', () => {
         click('Build Sawmill');
         for (let level = 1; level < SAWMILL_LEVELS; level++) click('Upgrade Sawmill');
         expect(buildings.getByRole('button', { name: 'Upgrade Sawmill' })).toBeDisabled();
-        click('Build Food Store');
         for (const storage of ['Berry Store', 'Wood Pile', 'Mud Pit', 'Library']) click('+ ' + storage);
 
         expect(useBerryBushStore.getState().berryBushes).toBe(1);
         expect(useLodgeStore.getState().lodges).toBe(1);
         expect(useProjectStore.getState()).toMatchObject({
-            workshop: true, survey: SURVEY_WORK, protectedBushes: 1, sawmill: SAWMILL_LEVELS, storage: true, science: 0,
+            workshop: true, survey: SURVEY_WORK, protectedBushes: 1, sawmill: SAWMILL_LEVELS, science: 0,
         });
         expect(useCapacityStore.getState().buildings).toEqual({ berries: 1, wood: 1, mud: 1, science: 1 });
         expect(useBerryStore.getState().berries).toBe(0);

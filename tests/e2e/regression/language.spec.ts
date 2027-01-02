@@ -33,7 +33,7 @@ test('Italian browser, live language switch and saved preference', async ({ page
 });
 
 test.describe('established colony', () => {
-  test.use({ colony: { lodges: 1, residents: ['Ash'], foodStore: true, bushes: 4, berries: 300 } });
+  test.use({ colony: { lodges: 1, residents: ['Ash'], surveyed: true, bushes: 4, berries: 300 } });
 
   test('keeps workers assigned across translations', async ({ page }) => {
     await page.goto('./');

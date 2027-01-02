@@ -22,12 +22,11 @@ export function Statistics() {
     const day = useTimeStore(state => state.days);
     const followingDay = useTimeStore(state => dayAtTick(state.ticks + 1));
     const irrigators = useIrrigators();
-    const stored = useProjectStore(state => state.stored);
     const protectedBushes = useProjectStore(state => state.protectedBushes);
     const totalCapacity = housingCapacity(lodges);
     const { harvest, demand, net, meal, recovering, arrivalsPaused } = foodStatus({
         beavers, capacity: totalCapacity, bushes: { berryBushes, protectedBushes },
-        irrigators, berries, stored, day, followingDay,
+        irrigators, berries, day, followingDay,
     });
 
     return (
@@ -47,17 +46,11 @@ export function Statistics() {
                     </span>
                 </div>
                 <div className="stat-row">
-                    <span className="text-muted">{stored > 0 ? t.loose : t.totalBerries}</span>
+                    <span className="text-muted">{t.totalBerries}</span>
                     <span data-testid="berry-count-stats" className="tabular-nums text-ink">
                         {t.formatBalance(berries)}
                     </span>
                 </div>
-                {stored > 0 && (
-                    <div className="stat-row">
-                        <span className="text-muted">{t.foodStore}</span>
-                        <span className="tabular-nums">{t.formatBalance(stored)}</span>
-                    </div>
-                )}
                 <div className="stat-row">
                     <span className="text-muted">{t.bushes}</span>
                     <span data-testid="berry-bush-count-stats" className="tabular-nums text-ink">

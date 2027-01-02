@@ -8,7 +8,7 @@ import { useLogStore } from '@/store/logStore';
 import { useTimeStore } from '@/store/timeStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryStore } from '@/store/resourceStore';
-import { TICKS_PER_DAY } from '@/config/game';
+import { SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -32,6 +32,26 @@ afterEach(() => {
 function seed(records: Record<string, string>) {
   localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_FORMAT_VERSION, records }));
 }
+
+it('moves old Food Store deposits into the berry balance once, even above capacity', async () => {
+  seed({
+    'berry-storage': JSON.stringify({ version: 0, state: { berries: 950 } }),
+    'project-storage': JSON.stringify({ version: 0, state: {
+      workshop: true, survey: SURVEY_WORK, irrigation: true, storage: true, stored: 200,
+    } }),
+  });
+  await useBerryStore.persist.rehydrate();
+  await useProjectStore.persist.rehydrate();
+  expect(useBerryStore.getState().berries).toBe(1150);
+  expect(useProjectStore.getState().irrigation).toBe(true);
+  useBerryStore.getState().adjustBalance(-10);
+  flushSaves();
+  await useBerryStore.persist.rehydrate();
+  expect(useBerryStore.getState().berries).toBe(1140);
+  const project = JSON.parse(snapshot()['project-storage']).state;
+  expect(project).not.toHaveProperty('storage');
+  expect(project).not.toHaveProperty('stored');
+});
 
 it('starts fresh and preserves saves from earlier releases', () => {
   const previous = `${environments.development.storagePrefix}:save:v1`;

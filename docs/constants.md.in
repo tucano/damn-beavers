@@ -105,8 +105,6 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | `IRRIGATOR_BUSHES` | {{ IRRIGATOR_BUSHES }} |
 | `IRRIGATION_PER_BUSH_PER_DAY` | {{ IRRIGATION_PER_BUSH_PER_DAY }} |
 | `IRRIGATION_PER_BUSH` | {{ IRRIGATION_PER_BUSH }} |
-| `STORE_WOOD` | {{ STORE_WOOD }} |
-| `STORE_CAPACITY` | {{ STORE_CAPACITY }} |
 
 ## Storage buildings
 

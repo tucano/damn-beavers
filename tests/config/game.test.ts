@@ -14,7 +14,7 @@ it('keeps the existing numeric exports in sync with the default configuration', 
     OFFLINE_MAX_DAYS: 400,
     GAME_TICK_TIME: 100,
     SURVEY_WORK: 100,
-    BERRY_CONSUMPTION_PER_TICK: 0.85,
+    BERRY_CONSUMPTION_PER_TICK: 0.95,
     BERRY_BUSH_PRODUCTION_PER_TICK: 0.63,
     WOOD_GNAWER_PRODUCTION_PER_TICK: 0.018,
     MUD_PER_TICK: 0.125,
@@ -45,7 +45,7 @@ it('derives calendar, tick duration and survey work from overrides', () => {
     GAME_TICK_TIME: 75,
     SURVEY_WORK: 240,
     WINTER_YIELD: 0.2,
-    BERRY_CONSUMPTION_PER_TICK: 0.425,
+    BERRY_CONSUMPTION_PER_TICK: 0.475,
   });
 });
 
@@ -62,7 +62,7 @@ it('keeps configurations isolated and accepts zero-valued overrides', () => {
 
 it.each([1, 7, 10, 20, 100])('preserves daily rates and arrival probability at %i ticks per day', ticks => {
   const config = game.createGameConfig({ TICKS_PER_DAY: ticks });
-  expect(config.BERRY_CONSUMPTION_PER_TICK * ticks).toBeCloseTo(8.5, 12);
+  expect(config.BERRY_CONSUMPTION_PER_TICK * ticks).toBeCloseTo(9.5, 12);
   expect(config.BERRY_BUSH_PRODUCTION_PER_TICK * ticks).toBeCloseTo(6.3, 12);
   expect(config.WOOD_GNAWER_PRODUCTION_PER_TICK * ticks).toBeCloseTo(0.18, 12);
   expect(config.MUD_PER_TICK * ticks).toBeCloseTo(1.25, 12);

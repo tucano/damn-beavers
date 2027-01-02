@@ -107,7 +107,7 @@ describe('useLogStore', () => {
 
         bush.plantBerryBush();
         lodge.buildLodge();
-        project.research('irrigation');
+        project.researchIrrigation();
         expect(useLogStore.getState().logs).toEqual([]);
 
         useBerryStore.setState({ berries: 100 });
@@ -121,10 +121,9 @@ describe('useLogStore', () => {
         project.startSurvey();
         project.startSurvey();
         useLodgeStore.setState({ lodges: nextSawmill.lodges });
-        useProjectStore.setState({ survey: SURVEY_WORK, science: 2 * RESEARCH_COST + firstSawmill.science + nextSawmill.science });
-        project.research('irrigation');
-        project.research('irrigation');
-        project.research('storage');
+        useProjectStore.setState({ survey: SURVEY_WORK, science: RESEARCH_COST + firstSawmill.science + nextSawmill.science });
+        project.researchIrrigation();
+        project.researchIrrigation();
         project.upgradeSawmill();
         project.upgradeSawmill();
         for (const resource of resources) buildStorage(resource);
@@ -132,8 +131,8 @@ describe('useLogStore', () => {
         const purchases = useLogStore.getState().logs;
         const expected = [
             'berryBush', 'lodge', 'workshop', 'riverbank', 'survey', 'irrigation',
-            'foodStore', 'sawmill', 'sawmill', ...resources,
-        ].map((item, index) => ({ kind: 'purchase', item, count: index === 8 ? 2 : 1 })).reverse();
+            'sawmill', 'sawmill', ...resources,
+        ].map((item, index) => ({ kind: 'purchase', item, count: index === 7 ? 2 : 1 })).reverse();
         expect(purchases.map(entry => entry.event)).toEqual(expected);
         for (const purchase of purchases) {
             expect(purchase.tick).toBe(ticks);

@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 
 test.describe('resource storage', () => {
-  test.use({ colony: { berries: 1000, wood: 99.5, bushes: 6, lodges: 1, foodStore: true } });
+  test.use({ colony: { berries: 1000, wood: 99.5, bushes: 6, lodges: 1, surveyed: true } });
 
   test('buys all four upgrades and retains prices across reload', async ({ game, page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
@@ -22,18 +22,6 @@ test.describe('resource storage', () => {
     await expect(game.button(/^Mud Pit/)).toContainText('15 Wood');
     await expect(game.button(/^Library/)).toContainText('38 Wood');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  });
-
-  test('withdraws only the amount that fits and keeps the remaining deposit', async ({ game, page }) => {
-    await page.evaluate(() => { Math.random = () => 0.5; });
-    await game.button(/Store up to/).click();
-    await game.advanceDays(7);
-    await game.button(/^Withdraw 867[.]70/).click();
-    await expect(game.stat('berry')).toHaveText('1000.00');
-    await expect(page.getByText(/Food Store · 132[.]30/)).toBeVisible();
-    await game.button(/^Berry Store/).click();
-    await game.button(/^Withdraw all/).click();
-    await expect(game.stat('berry')).toHaveText('1132.30');
   });
 });
 

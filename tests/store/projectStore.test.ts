@@ -1,5 +1,5 @@
 import {
-  BERRY_CAPACITY, RESEARCH_COST, SAWMILL_LEVELS, STORE_CAPACITY, STORE_WOOD, SURVEY_MUD,
+  RESEARCH_COST, SAWMILL_LEVELS, SURVEY_MUD,
   SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK, WORKSHOP_COST, WORKSHOP_MULTIPLIER,
 } from '@/config/game';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
@@ -77,37 +77,21 @@ it('charges for survey work once, only after the Workshop and sufficient stocks'
   expect(useProjectStore.getState().survey).toBeNull();
 });
 
-it('requires the survey, science and wood and never charges twice for research', () => {
-  const { reset, research, transfer } = useProjectStore.getState();
+it('requires a completed survey and science for irrigation and charges once', () => {
+  const { reset, researchIrrigation } = useProjectStore.getState();
   reset();
-  useProjectStore.setState({ workshop: true, science: 2 * RESEARCH_COST });
-  research('irrigation');
+  useProjectStore.setState({ workshop: true, science: RESEARCH_COST });
+  researchIrrigation();
   expect(useProjectStore.getState().irrigation).toBe(false);
-  useProjectStore.setState({ survey: SURVEY_WORK });
-  useWoodStore.setState({ wood: STORE_WOOD - 0.01 });
-  research('storage');
-  expect(useProjectStore.getState().science).toBe(2 * RESEARCH_COST);
-  useWoodStore.setState({ wood: 2 * STORE_WOOD });
-  research('irrigation');
-  research('irrigation');
-  research('storage');
-  research('storage');
-  expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: true, irrigation: true });
-  expect(useWoodStore.getState().wood).toBe(STORE_WOOD);
-  useBerryStore.setState({ berries: STORE_CAPACITY + BERRY_CAPACITY + 1 });
-  transfer(true);
-  transfer(true);
-  expect(useProjectStore.getState().stored).toBe(STORE_CAPACITY);
-  expect(useBerryStore.getState().berries).toBe(BERRY_CAPACITY + 1);
-  transfer(false);
-  expect(useBerryStore.getState().berries).toBe(BERRY_CAPACITY + 1);
-  expect(useProjectStore.getState().stored).toBe(STORE_CAPACITY);
-  useBerryStore.setState({ berries: BERRY_CAPACITY - 1 });
-  transfer(false);
-  expect(useBerryStore.getState().berries).toBe(BERRY_CAPACITY);
-  expect(useProjectStore.getState().stored).toBe(STORE_CAPACITY - 1);
+  useProjectStore.setState({ survey: SURVEY_WORK, science: RESEARCH_COST - 0.1 });
+  researchIrrigation();
+  expect(useProjectStore.getState().irrigation).toBe(false);
+  useProjectStore.setState({ science: 2 * RESEARCH_COST });
+  researchIrrigation();
+  researchIrrigation();
+  expect(useProjectStore.getState()).toMatchObject({ science: RESEARCH_COST, irrigation: true });
   reset();
-  expect(useProjectStore.getState()).toMatchObject({ science: 0, storage: false, irrigation: false, stored: 0 });
+  expect(useProjectStore.getState()).toMatchObject({ science: 0, irrigation: false });
 });
 
 it('requires a completed survey, housing and payment for each sawmill level', () => {

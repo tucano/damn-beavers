@@ -1,6 +1,6 @@
 import { test, expect, type Game } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, berries: 4170, bushes: 6, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { lodges: 1, berries: 4190, bushes: 6, residents: ['Ash', 'Fir'] } });
 
 async function fundSurvey(game: Game, remainingWood = '0.00') {
   await game.button(/Convert surplus/).click();
@@ -31,31 +31,25 @@ test('survey work survives pause and reload and releases both workers', async ({
   await expect(game.button(/^Assign all Wood Gnawers$/)).toBeEnabled();
 });
 
-test.describe('research after surveying', () => {
-  test.use({ colony: { lodges: 1, berries: 6170, bushes: 6, residents: ['Ash', 'Fir'] } });
+test.describe('irrigation after surveying', () => {
+  test.use({ colony: { lodges: 1, berries: 6190, bushes: 6, residents: ['Ash', 'Fir'] } });
 
-  test('research both branches, irrigate and safeguard loose berries', async ({ game, page }) => {
+  test('research irrigation and keep irrigators assigned on reload', async ({ game, page }) => {
     await fundSurvey(game, '20.00');
     await game.advanceDays(5);
     await game.button(/^Assign all Researchers$/).click();
-    await expect(game.button(/Build Food Store/)).toBeDisabled();
     await game.advanceDays(8);
     await game.button(/^Unassign all Researchers$/).click();
     await expect(page.getByText('20.00 Science', { exact: true })).toBeVisible();
-    await game.button(/Build Food Store/).click();
     await game.button(/Research Irrigation/).click();
     await game.button(/^Assign all Irrigators$/).click();
-    await game.button(/Store up to/).click();
-    await expect(game.stat('berry')).toHaveText('0.00');
-    await expect(game.button(/Gnaw Wood/)).toBeDisabled();
     await page.reload();
-    await expect(page.getByText(/Food Store · 198.50/)).toBeVisible();
+    await expect(game.stat('berry')).toHaveText('188.50');
+    await expect(game.button(/^Unassign all Irrigators$/)).toBeEnabled();
     if (test.info().project.name === 'development') {
-      await expect(page.getByText('+37.80 − 17.00')).toBeVisible();
+      await expect(page.getByText('+37.80 − 19.00')).toBeVisible();
     }
     await game.advanceDays(1);
-    await expect(game.stat('berry')).toHaveText('20.80');
-    await game.button(/Withdraw all/).click();
-    await expect(game.stat('berry')).toHaveText('219.30');
+    await expect(game.stat('berry')).toHaveText('207.30');
   });
 });

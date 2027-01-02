@@ -3,12 +3,12 @@ import { cappedBalance, type Amounts } from './storage.ts';
 import type { Beaver } from '../types/beaver.ts';
 import type { BerryBushCounts } from '../types/berryBush.ts';
 import type { ProjectProgress } from '../types/project.ts';
-import { berryDemandPerTick, berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
+import { berryHarvestPerTick, canWelcome, shareMeal } from './food.ts';
 import { housingCapacity, woodPerTick } from './economy.ts';
 import { dayAtTick } from './gameTime.ts';
 
 export interface Colony extends BerryBushCounts,
-  Pick<ProjectProgress, 'science' | 'stored' | 'workshop' | 'sawmill' | 'irrigation' | 'survey'> {
+  Pick<ProjectProgress, 'science' | 'workshop' | 'sawmill' | 'irrigation' | 'survey'> {
   berries: number;
   wood: number;
   mud: number;
@@ -28,7 +28,7 @@ const HEALTH_EPSILON = 1e-10;
 
 // Mutate an isolated frame. Live callers pass the published roster for copy-on-write.
 export function colonyTick(config: GameConfig, state: Colony, tick: number, events: Events, caps: Amounts, original?: Beaver[], lost?: Amounts) {
-  let { beavers, berries, stored, survey, science, wood, mud } = state;
+  let { beavers, berries, survey, science, wood, mud } = state;
   const capacity = housingCapacity(state.lodges, config);
   const rate = woodPerTick(state, config);
   let irrigators = 0;
@@ -40,11 +40,8 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   // The boundary tick finishes the old day's harvest before the calendar rolls over.
   berries += berryHarvestPerTick(state, dayAtTick(tick - 1, config), irrigators, config);
 
-  const meal = shareMeal(berries + stored, beavers.length, config);
-  // Only draw the missing ration from protected stocks.
-  const shortfall = berryDemandPerTick(beavers.length, config) - berries;
-  if (shortfall > 0) stored = Math.max(0, stored - shortfall);
-  berries = Math.max(0, -shortfall);
+  const meal = shareMeal(berries, beavers.length, config);
+  berries = meal.remaining;
 
   // Copy the roster only when health, age or membership actually changes.
   let workers = 0;
@@ -97,7 +94,6 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
   // Apply limits after feeding, before the next tick, also during offline advances.
   state.beavers = beavers;
   state.berries = cappedBalance(state.berries, berries, caps.berries);
-  state.stored = stored;
   state.survey = survey;
   state.science = cappedBalance(state.science, science, caps.science);
   state.wood = cappedBalance(state.wood, wood, caps.wood);

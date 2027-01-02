@@ -2,7 +2,7 @@ import { SAVE_DELAY_MS, SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { isStorybook, storagePrefix } from '@/config/environment';
 import { create } from 'zustand';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
-import { isRecord, readSave } from './saveValidation';
+import { isRecord, readSave, retireFoodStore } from './saveValidation';
 
 export const SAVE_KEY = `${storagePrefix}:save:v${SAVE_FORMAT_VERSION}`;
 export type SaveRecords = Record<string, string>;
@@ -25,7 +25,25 @@ function readSnapshot(): SaveRecords {
   if (!isRecord(data.records) || Object.values(data.records).some(value => typeof value !== 'string')) {
     throw new Error('Invalid save records');
   }
-  return data.records as SaveRecords;
+  const records = data.records as SaveRecords;
+  const projectRaw = records['project-storage'];
+  if (projectRaw === undefined) return records;
+  const reportDamage = () => { recoveredSaves['project-storage'] = projectRaw; };
+  try {
+    const project: unknown = JSON.parse(projectRaw);
+    // Most saves have no retired fields. Let individual stores handle damaged records.
+    if (!isRecord(project) || !isRecord(project.state)
+      || (!Object.hasOwn(project.state, 'stored') && !Object.hasOwn(project.state, 'storage'))) return records;
+    const berry: unknown = JSON.parse(records['berry-storage'] ?? '{"version":0,"state":{"berries":0}}');
+    const retired = retireFoodStore(project, berry, reportDamage);
+    if (retired) {
+      records['project-storage'] = JSON.stringify(retired.project);
+      if (retired.berry) records['berry-storage'] = JSON.stringify(retired.berry);
+    }
+  } catch {
+    reportDamage();
+  }
+  return records;
 }
 
 function writeSnapshot(records: SaveRecords) {

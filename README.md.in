@@ -35,9 +35,9 @@ Hover over an action or focus it for details. Compare the third lodge’s cost (
 
 ## Survive winter
 
-Winter lasts {{ WINTER_DAYS }} days. A full lodge of {{ LODGE_CAPACITY }} beavers consumes {{ LODGE_DAILY_FOOD }} berries a day. To feed them from harvest alone, grow **{{ FIRST_WINTER_BUSHES }} ordinary bushes in the first winter, {{ WINTER_BUSHES }} in later winters, or {{ PROTECTED_BUSHES }} protected bushes in any winter**.
+Winter lasts {{ WINTER_DAYS }} days. Each beaver eats {{ BERRY_CONSUMPTION_PER_DAY }} berries a day, so a full lodge of {{ LODGE_CAPACITY }} eats {{ LODGE_DAILY_FOOD }}. To feed a full lodge from harvest alone, grow **{{ FIRST_WINTER_BUSHES }} ordinary bushes in the opening winter, {{ WINTER_BUSHES }} in later winters, or {{ PROTECTED_BUSHES }} protected bushes in any winter**.
 
-Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing. Berries in the **Food Store** are reserved for meals until withdrawn.
+Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing.
 
 ## Save and return
 
@@ -46,6 +46,8 @@ The game saves locally. Use one tab at a time. **Pause** before leaving to freez
 The **Activity Log** shows the game date and local time of purchases, research and colony events. Purchases stay in the log for the life of the colony and are included in exported saves.
 
 Open the game menu and select **Export Save** to download a versioned JSON backup. To restore it, select **Import Save**, choose the file, and confirm **Replace Colony**. The imported game resumes from the saved time. The same controls are available in the Debug Panel.
+
+When you open or import an older save, berries from its former Food Store return to the main berry balance. Any stock above the storage limit is available to spend or eat.
 
 If saving fails, keep the tab open, restore storage access or free space, then select **Retry save**. For a damaged save, select **Download original records** before leaving.
 

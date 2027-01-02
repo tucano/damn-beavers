@@ -47,10 +47,6 @@ export function addDebugSawmillLevel() {
     }));
 }
 
-export function addDebugFoodStore() {
-    useProjectStore.setState({ ...researchReady, storage: true });
-}
-
 export function addDebugStorage(resource: Resource) {
     useCapacityStore.setState(state => {
         const nextCount = state.buildings[resource] + 1;

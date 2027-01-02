@@ -106,7 +106,7 @@ describe('Home Component', () => {
             fireEvent.click(assign);
             advanceTicks(TICKS_PER_DAY);
             expect(screen.getByTestId('wood-count-header')).toHaveTextContent(/^0\.18$/);
-            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^1\.50$/);
+            expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.50$/);
         });
     });
 

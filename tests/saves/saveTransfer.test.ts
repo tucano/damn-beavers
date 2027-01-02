@@ -37,7 +37,7 @@ it('round-trips the live colony through a versioned file and persists the import
   useLogStore.getState().addLog('First lodge', 'success');
   useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   useProjectStore.setState({
-    workshop: true, survey: SURVEY_WORK, irrigation: true, storage: true, stored: 7, protectedBushes: 1, sawmill: 1, science: 12,
+    workshop: true, survey: SURVEY_WORK, irrigation: true, protectedBushes: 1, sawmill: 1, science: 12,
   });
   useBerryStore.setState({ berries: 43.5 });
   useCapacityStore.setState({ buildings: { berries: 2, wood: 1, mud: 1, science: 1 } });
@@ -97,6 +97,19 @@ it('reports a future format version explicitly', () => {
   const save = JSON.parse(exportGameSave());
   save.version = SAVE_FORMAT_VERSION + 1;
   expect(() => importGameSave(JSON.stringify(save))).toThrow(expect.objectContaining({ reason: 'version' }));
+});
+
+it('returns Food Store deposits to the berry balance when importing an older export', () => {
+  const save = JSON.parse(exportGameSave());
+  save.records['berry-storage'].state.berries = 950;
+  Object.assign(save.records['project-storage'].state, {
+    workshop: true, survey: SURVEY_WORK, storage: true, stored: 200,
+  });
+  importGameSave(JSON.stringify(save));
+  expect(useBerryStore.getState().berries).toBe(1150);
+  const records = JSON.parse(exportGameSave()).records;
+  expect(records['project-storage'].state).not.toHaveProperty('storage');
+  expect(records['project-storage'].state).not.toHaveProperty('stored');
 });
 
 it('preserves the current colony and its pending changes if writing the import fails', () => {

@@ -10,7 +10,7 @@ it.each([
 ] as const)('restores project data safely from %j', (state, workshop, protectedBushes, damaged) => {
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
-  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedBushes, survey: null, sawmill: 0, science: 0, stored: 0, irrigation: false, storage: false });
+  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedBushes, survey: null, sawmill: 0, science: 0, irrigation: false });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 
@@ -22,14 +22,14 @@ it('keeps digger assignments when restoring a healthy roster', () => {
 });
 
 it.each([
-  [{ survey: 100, science: 7.5, irrigation: true, storage: true, stored: 1200 }, 7.5, 1200, false],
-  [{ survey: 100, science: -1, irrigation: 'yes', storage: false, stored: 40 }, 0, 0, true],
-  [{ survey: 100, storage: true, stored: 2001 }, 0, 0, true],
-  [{ survey: 101, storage: true, stored: 20 }, 0, 0, true],
-] as const)('checks survey and research data %j', (values, science, stored, damaged) => {
+  [{ survey: 100, science: 7.5, irrigation: true, storage: true, stored: 1200 }, 7.5, false],
+  [{ survey: 100, science: -1, irrigation: 'yes', storage: false, stored: 40 }, 0, true],
+  [{ survey: 100, storage: true, stored: 2001 }, 0, true],
+  [{ survey: 101, storage: true, stored: 20 }, 0, true],
+] as const)('checks survey and research data %j', (values, science, damaged) => {
   const report = vi.fn();
   const raw = JSON.stringify({ state: { workshop: true, ...values } });
-  expect(readSave('project-storage', raw, report)?.state).toMatchObject({ science, stored });
+  expect(readSave('project-storage', raw, report)?.state).toMatchObject({ science });
   expect(report.mock.calls.length > 0).toBe(damaged);
 });
 

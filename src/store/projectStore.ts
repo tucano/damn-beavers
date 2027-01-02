@@ -1,9 +1,9 @@
-import { getCapacity, useBerryStore, useMudStore, useWoodStore } from './resourceStore';
+import { useMudStore, useWoodStore } from './resourceStore';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useBerryBushStore } from './berryBushStore';
 import {
-  RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
+  RESEARCH_COST, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
   SAWMILL_LEVELS, WORKSHOP_COST,
 } from '@/config/game';
 import { saveStorage } from '@/saves/saveStorage';
@@ -14,12 +14,11 @@ import type { ProjectProgress } from '@/types/project';
 
 const initial: ProjectProgress = {
   workshop: false, sawmill: 0, protectedBushes: 0, survey: null,
-  science: 0, irrigation: false, storage: false, stored: 0,
+  science: 0, irrigation: false,
 };
 
 interface ProjectState extends ProjectProgress {
-  research: (branch: 'irrigation' | 'storage') => void;
-  transfer: (deposit: boolean) => void;
+  researchIrrigation: () => void;
   upgradeSawmill: () => void;
   startSurvey: () => void;
   protectBush: () => void;
@@ -30,26 +29,11 @@ interface ProjectState extends ProjectProgress {
 export const useProjectStore = create<ProjectState>()(persist(
   (set, get) => ({
     ...initial,
-    research: branch => {
-      const state = get();
-      const wood = useWoodStore.getState();
-      if (state.survey !== SURVEY_WORK || state[branch] || state.science < RESEARCH_COST) return;
-      if (branch === 'storage') {
-        if (wood.wood < STORE_WOOD) return;
-        wood.adjustBalance(-STORE_WOOD);
-      }
-      set({ [branch]: true, science: state.science - RESEARCH_COST });
-      logActivity({ kind: 'purchase', item: branch === 'storage' ? 'foodStore' : 'irrigation', count: 1 });
-    },
-    transfer: deposit => {
-      const { storage, stored } = get();
-      if (!storage) return;
-      const food = useBerryStore.getState();
-      const amount = deposit ? Math.min(food.berries, STORE_CAPACITY - stored)
-        : -Math.min(stored, Math.max(0, getCapacity('berries') - food.berries));
-      if (!amount || food.berries - amount === food.berries || stored + amount === stored) return;
-      food.adjustBalance(-amount);
-      set({ stored: stored + amount });
+    researchIrrigation: () => {
+      const { survey, irrigation, science } = get();
+      if (survey !== SURVEY_WORK || irrigation || science < RESEARCH_COST) return;
+      set({ irrigation: true, science: science - RESEARCH_COST });
+      logActivity({ kind: 'purchase', item: 'irrigation', count: 1 });
     },
     startSurvey: () => {
       const wood = useWoodStore.getState();

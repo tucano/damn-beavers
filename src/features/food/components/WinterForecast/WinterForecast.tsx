@@ -11,7 +11,6 @@ export function WinterForecast({ population, preview = false, spending }: { popu
   const t = useMessages();
   const berryBushes = useBerryBushStore(state => state.berryBushes);
   const irrigators = useIrrigators();
-  const stored = useProjectStore(state => preview ? 0 : state.stored);
   const protectedBushes = useProjectStore(state => state.protectedBushes);
   const ticks = useTimeStore(state => state.ticks);
   const berries = useBerryStore(state => preview ? 0 : state.berries);
@@ -30,16 +29,16 @@ export function WinterForecast({ population, preview = false, spending }: { popu
       </span>
     );
   }
-  const shortage = -balance - berries - stored;
+  const shortage = -balance - berries;
   if (spending !== undefined) {
     if (balance >= 0) return null;
-    const after = berries + stored - spending;
+    const after = berries - spending;
     const gap = shortage + spending;
     return (
       <div className="rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
         <p>{current ? t.winterLeft : t.nextWinter} · {days} {days === 1 ? t.day : t.days} · {population} {population === 1 ? t.resident : t.residents}</p>
         <p>{t.harvest(t.formatRate(harvest), (-balance).toFixed(2))}</p>
-        {spending > 0 && <p>{t.food((berries + stored).toFixed(2))}</p>}
+        {spending > 0 && <p>{t.food(berries.toFixed(2))}</p>}
         <p className={gap > 1e-9 ? 'text-gold' : 'text-moss'}>
           {spending ? t.converted : t.available}: {t.including(after.toFixed(2))}
           {gap > 1e-9 ? t.gap(gap.toFixed(2)) : t.covered}

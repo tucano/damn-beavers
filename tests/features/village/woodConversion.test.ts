@@ -18,23 +18,23 @@ beforeEach(() => {
 });
 
 it('protects the first lodge, vacant places and beavers added beyond capacity', () => {
-    expect(foodReserve(0, 0)).toBe(170);
-    expect(foodReserve(2, 1)).toBe(340);
-    expect(foodReserve(1, 5)).toBe(425);
+    expect(foodReserve(0, 0)).toBe(190);
+    expect(foodReserve(2, 1)).toBe(380);
+    expect(foodReserve(1, 5)).toBe(475);
 });
 
-it.each([[0, 0], [169, 0], [269.999, 0], [270, 1], [5170, 50]])(
+it.each([[0, 0], [189, 0], [289.999, 0], [290, 1], [5190, 50]])(
     'quotes only affordable whole wood for %s berries', (berries, expected) => {
-        expect(surplusWood(berries, 170)).toBe(expected);
+        expect(surplusWood(berries, 190)).toBe(expected);
     },
 );
 
 it('retains fractional balances and rejects repeated clicks', () => {
-    useBerryStore.setState({ berries: 575.125 });
+    useBerryStore.setState({ berries: 595.125 });
     useWoodStore.setState({ wood: 0.18 });
     convertSurplusToWood(4);
     convertSurplusToWood(4);
-    expect(useBerryStore.getState().berries).toBe(175.125);
+    expect(useBerryStore.getState().berries).toBe(195.125);
     expect(useWoodStore.getState().wood).toBeCloseTo(4.18);
 });
 
@@ -47,12 +47,12 @@ it('rechecks berries on each manual conversion and retains the fractional remain
 });
 
 it('respects both the preview and an increased reserve at click time', () => {
-    useBerryStore.setState({ berries: 770 });
+    useBerryStore.setState({ berries: 790 });
     convertSurplusToWood(2);
-    expect(useBerryStore.getState().berries).toBe(570);
+    expect(useBerryStore.getState().berries).toBe(590);
     useLodgeStore.setState({ lodges: 2 });
     convertSurplusToWood(4);
-    expect(useBerryStore.getState().berries).toBe(370);
+    expect(useBerryStore.getState().berries).toBe(390);
     expect(useWoodStore.getState().wood).toBe(4);
 });
 
@@ -80,16 +80,16 @@ it('matches individual ticks and still damages a beaver for a real food deficit'
         useLodgeStore.setState({ lodges: 2 });
         useBeaverStore.getState().reset();
         useBeaverStore.getState().addBeavers(4);
-        useBerryStore.setState({ berries: 340 });
+        useBerryStore.setState({ berries: 380 });
         const clock = useTimeStore.getState();
         if (jump) clock.advanceDays(WOOD_RESERVE_DAYS);
         else for (let i = 0; i < WOOD_RESERVE_DAYS * TICKS_PER_DAY; i++) clock.tick();
         return useBeaverStore.getState().beavers.map(b => b.health);
     }
     expect(run(true)).toEqual(run(false));
-    useBerryStore.setState({ berries: 3.399 });
+    useBerryStore.setState({ berries: 3.799 });
     useTimeStore.getState().tick();
     for (const beaver of useBeaverStore.getState().beavers) {
-        expect(beaver.health).toBeCloseTo(100 - 0.5 * (0.001 / 3.4), 10);
+        expect(beaver.health).toBeCloseTo(100 - 0.5 * (0.001 / 3.8), 10);
     }
 });

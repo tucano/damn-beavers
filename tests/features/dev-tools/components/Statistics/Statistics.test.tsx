@@ -7,7 +7,6 @@ import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore'
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
-import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
 
 beforeEach(() => {
@@ -57,8 +56,8 @@ it('shows daily production, demand and a warning when bushes cannot feed the col
     useBerryBushStore.setState({ berryBushes: 1 });
     useBeaverStore.setState({ beavers: [{ name: 'Ash', age: 0, health: 100, birthday: 0 }] });
     render(<Statistics />);
-    expect(screen.getByText('+3.15 − 8.50')).toBeInTheDocument();
-    expect(screen.getByText('-5.35')).toBeInTheDocument();
+    expect(screen.getByText('+3.15 − 9.50')).toBeInTheDocument();
+    expect(screen.getByText('-6.35')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');
 });
 
@@ -66,14 +65,14 @@ it('distinguishes reserves from a partial ration after the next harvest', () => 
     useBerryBushStore.setState({ berryBushes: 5 });
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(2);
-    useBerryStore.setState({ berries: 0.13 });
+    useBerryStore.setState({ berries: 0.33 });
     const { unmount } = render(<Statistics />);
     expect(screen.getByRole('status')).toHaveTextContent('Using berry reserves');
     expect(screen.queryByRole('alert')).toBeNull();
     unmount();
-    useBerryStore.setState({ berries: 0.12 });
+    useBerryStore.setState({ berries: 0.32 });
     render(<Statistics />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Each beaver will receive 99.71% of a full ration and lose 0.001 health next tick');
+    expect(screen.getByRole('alert')).toHaveTextContent('Each beaver will receive 99.74% of a full ration and lose 0.001 health next tick');
 });
 
 it('forecasts recovery only for injured beavers with a complete next meal', () => {
@@ -90,21 +89,20 @@ it('forecasts recovery only for injured beavers with a complete next meal', () =
     expect(screen.getByRole('alert')).toHaveTextContent('Food shortage');
 });
 
-it('uses stored food and the next season when forecasting arrivals', () => {
+it('uses berry stocks and the next season when forecasting arrivals', () => {
     const springStart = WINTER_DAYS * TICKS_PER_DAY;
     useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: springStart - 2 });
     useBerryBushStore.setState({ berryBushes: 1 });
-    useBerryStore.setState({ berries: 0 });
+    useBerryStore.setState({ berries: 1.65 });
     useLodgeStore.setState({ lodges: 1 });
-    useProjectStore.setState({ stored: 1.4 });
     useBeaverStore.getState().setBeavers([{ name: 'Ash', age: 0, health: 100, birthday: 0 }]);
 
     render(<Statistics />);
-    expect(screen.getByText('Loose Berries')).toBeVisible();
+    expect(screen.getByText('Total Berries')).toBeVisible();
     expect(screen.getByRole('status')).toHaveTextContent('Using berry reserves');
     expect(screen.getByText(/Arrivals paused/)).toBeVisible();
 
     act(() => useTimeStore.setState({ ticks: springStart - 1 }));
     expect(screen.queryByText(/Arrivals paused/)).not.toBeInTheDocument();
-    expect(screen.getByText('+3.15 − 8.50')).toBeVisible();
+    expect(screen.getByText('+3.15 − 9.50')).toBeVisible();
 });

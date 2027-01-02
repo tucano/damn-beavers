@@ -2,9 +2,9 @@ import { test, expect } from '../fixtures/game.fixture';
 import { GAME_TICK_TIME } from '../../../src/config/game';
 
 // J03 — Can the player tell that a new arrival still needs a job?
-// Six bushes cover a full lodge in the first winter, so food shortages
+// Seven bushes cover a full lodge in the first winter, so food shortages
 // won't block arrivals while we check the transition from idle to working.
-test.use({ colony: { bushes: 6, lodges: 1 } });
+test.use({ colony: { bushes: 7, lodges: 1 } });
 
 test('J03 @smoke Assign the first arrival to produce wood', async ({ game, page }) => {
   const assign = game.button(/^Assign 1 Wood Gnawer$/);

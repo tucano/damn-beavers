@@ -15,8 +15,8 @@
 
 | Constant | Value |
 | --- | ---: |
-| `BERRY_CONSUMPTION_PER_DAY` | 8.5 |
-| `BERRY_CONSUMPTION_PER_TICK` | 0.85 |
+| `BERRY_CONSUMPTION_PER_DAY` | 9.5 |
+| `BERRY_CONSUMPTION_PER_TICK` | 0.95 |
 | `MAX_BEAVER_HEALTH` | 100 |
 | `STARVATION_DAMAGE_PER_DAY` | 5 |
 | `STARVATION_DAMAGE_PER_TICK` | 0.5 |
@@ -107,8 +107,6 @@ Arrival chances are fractions between 0 and 1. `BEAVER_ARRIVAL_RATE` and `BEAVER
 | `IRRIGATOR_BUSHES` | 3 |
 | `IRRIGATION_PER_BUSH_PER_DAY` | 3.15 |
 | `IRRIGATION_PER_BUSH` | 0.315 |
-| `STORE_WOOD` | 20 |
-| `STORE_CAPACITY` | 2,000 |
 
 ## Storage buildings
 

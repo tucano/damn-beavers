@@ -31,7 +31,7 @@ async function start(game: Game, page: Page, target: number, first: number) {
   if (await batch.isEnabled()) await batch.click();
   await game.button(/Lodge/).click();
   await expect(game.jobs).toBeVisible();
-  expect(await game.balance('wood')).toBe(target === 6 ? 0 : 1);
+  expect(await game.balance('wood')).toBe(target === 20 ? 1 : 0);
 
   await fillLodge(game, page, true);
 }
@@ -76,7 +76,7 @@ test('first year with twenty bushes and capped production', async ({ game, page 
   await expect(game.stat('wood')).toHaveText(WOOD_CAPACITY.toFixed(2));
 });
 
-for (const [bushes, first, second] of [[6, 162, 307], [12, 120, 187], [20, 109, 152]]) {
+for (const [bushes, first, second] of [[6, 162, 311], [12, 120, 188], [20, 109, 152]]) {
   test('second lodge and next winter with ' + bushes + ' bushes', async ({ game, page }) => {
     await start(game, page, bushes, first);
     await collect(game, second - first - 12 - 1, bushes);
@@ -92,9 +92,9 @@ for (const [bushes, first, second] of [[6, 162, 307], [12, 120, 187], [20, 109, 
     await expect(game.stat('beaver')).toHaveText('4');
     // No replacement arrivals. Count the original residents who survive winter.
     await game.advanceDays(WINTER_DAYS);
-    await expect(game.stat('beaver')).toHaveText(bushes === 6 ? '0' : '4');
-    if (bushes > 6) {
-      for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText(bushes === 12 ? '25%' : '100%');
+    await expect(game.stat('beaver')).toHaveText(bushes === 20 ? '4' : '0');
+    if (bushes === 20) {
+      for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText('100%');
     }
   });
 }
@@ -106,7 +106,7 @@ async function availableWood(game: Game) {
 }
 
 for (const [bushes, first, workshop, second] of [
-  [6, 162, 198, 292], [12, 120, 141, 192], [20, 109, 122, 158],
+  [6, 162, 199, 295], [12, 120, 141, 193], [20, 109, 122, 158],
 ]) {
   for (const strategy of ['plant', 'protect']) {
     test(strategy + ' after the Workshop with ' + bushes + ' bushes', async ({ game, page }) => {
@@ -134,8 +134,11 @@ for (const [bushes, first, workshop, second] of [
       const balance = (id: string) => game.balance(id);
       const berries = await balance('berry');
       const wood = await balance('wood');
-      if (strategy === 'plant') {
-        for (let i = 0; i < 5; i++) await game.button(/Berry Bush/).click();
+      const planting = strategy === 'plant';
+      // The smallest opening needs seven extra bushes to survive from a full stockpile.
+      const plantCount = bushes === 6 ? 7 : upgrades.length;
+      if (planting) {
+        for (let i = 0; i < plantCount; i++) await game.button(/Berry Bush/).click();
         await game.advanceDays(autumnDays);
       } else {
         await game.button(/^Unassign 1 Wood Gnawer$/).click();
@@ -149,9 +152,9 @@ for (const [bushes, first, workshop, second] of [
       }
       await game.advanceDays(WINTER_DAYS);
       await expect(game.stat('beaver')).toHaveText('4');
-      const planting = strategy === 'plant';
-      const cost = planting ? upgrades.reduce((sum, i) => sum + berryBushCost(bushes + i), 0) : 0;
-      const total = bushes + (planting ? upgrades.length : 0);
+      let cost = 0;
+      for (let i = 0; planting && i < plantCount; i++) cost += berryBushCost(bushes + i);
+      const total = bushes + (planting ? plantCount : 0);
       const demand = 4 * BERRY_CONSUMPTION_PER_TICK;
       const autumn = (berryHarvestPerTick({ berryBushes: total, protectedBushes: 0 }, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
       const winter = (berryHarvestPerTick({ berryBushes: total, protectedBushes: planting ? 0 : upgrades.length }, DAYS_IN_YEAR) - demand) * TICKS_PER_DAY;
