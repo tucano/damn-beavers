@@ -10,6 +10,7 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
 
 ## Table of contents
 
+- [Links](#links)
 - [Start a colony](#start-a-colony)
 - [Survive winter](#survive-winter)
 - [Save and return](#save-and-return)
@@ -18,8 +19,6 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
   - [Development, testing and deployment](docs/development.md)
   - [Balance and simulations](docs/balance.md)
   - [Game constants](docs/constants.md)
-  - [Roadmap](ROADMAP.md)
-  - [Release history](docs/CHANGELOG.md)
 - [License](#license)
 
 ## Start a colony
