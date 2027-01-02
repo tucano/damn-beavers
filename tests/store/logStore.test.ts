@@ -1,4 +1,13 @@
+import { RESEARCH_COST, SURVEY_WORK, TICKS_PER_DAY } from '@/config/game';
 import { MAX_LOG_ENTRIES } from '@/config/runtime';
+import { exportGameSave, importGameSave } from '@/saves/saveTransfer';
+import { useBerryBushStore } from '@/store/berryBushStore';
+import { useLodgeStore } from '@/store/lodgeStore';
+import { useProjectStore } from '@/store/projectStore';
+import { buildStorage, useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
+import { useTimeStore } from '@/store/timeStore';
+import { sawmillCost } from '@/utils/buildingCosts';
+import { resources } from '@/utils/storage';
 import { renderHook, act } from '@testing-library/react';
 import { useLogStore } from '@/store/logStore';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
@@ -83,5 +92,65 @@ describe('useLogStore', () => {
         });
 
         expect(result.current.logs).toHaveLength(0);
+    });
+
+    it('records each successful building and research purchase and keeps them in an exported save', () => {
+        const bush = useBerryBushStore.getState();
+        const lodge = useLodgeStore.getState();
+        const project = useProjectStore.getState();
+        const log = useLogStore.getState();
+        const ticks = 10 * TICKS_PER_DAY;
+        const firstSawmill = sawmillCost(0);
+        const nextSawmill = sawmillCost(1);
+        useTimeStore.setState({ ticks, days: 10, isPaused: true });
+        const earliest = Date.now();
+
+        bush.plantBerryBush();
+        lodge.buildLodge();
+        project.research('irrigation');
+        expect(useLogStore.getState().logs).toEqual([]);
+
+        useBerryStore.setState({ berries: 100 });
+        useWoodStore.setState({ wood: 2000 });
+        useMudStore.setState({ mud: 100 });
+        bush.plantBerryBush();
+        lodge.buildLodge();
+        project.buildWorkshop();
+        project.buildWorkshop();
+        project.protectBush();
+        project.startSurvey();
+        project.startSurvey();
+        useLodgeStore.setState({ lodges: nextSawmill.lodges });
+        useProjectStore.setState({ survey: SURVEY_WORK, science: 2 * RESEARCH_COST + firstSawmill.science + nextSawmill.science });
+        project.research('irrigation');
+        project.research('irrigation');
+        project.research('storage');
+        project.upgradeSawmill();
+        project.upgradeSawmill();
+        for (const resource of resources) buildStorage(resource);
+
+        const purchases = useLogStore.getState().logs;
+        const expected = [
+            'berryBush', 'lodge', 'workshop', 'riverbank', 'survey', 'irrigation',
+            'foodStore', 'sawmill', 'sawmill', ...resources,
+        ].map((item, index) => ({ kind: 'purchase', item, count: index === 8 ? 2 : 1 })).reverse();
+        expect(purchases.map(entry => entry.event)).toEqual(expected);
+        for (const purchase of purchases) {
+            expect(purchase.tick).toBe(ticks);
+            expect(purchase.timestamp).toBeGreaterThanOrEqual(earliest);
+        }
+
+        for (let i = 0; i < MAX_LOG_ENTRIES + 1; i++) log.addLog(`Event ${i}`);
+        expect(useLogStore.getState().logs).toHaveLength(MAX_LOG_ENTRIES + purchases.length);
+        const save = exportGameSave();
+        log.reset();
+        importGameSave(save);
+        expect(useLogStore.getState().logs.slice(MAX_LOG_ENTRIES)).toEqual(purchases);
+
+        bush.reset();
+        lodge.reset();
+        project.reset();
+        useCapacityStore.getState().reset();
+        useTimeStore.getState().reset();
     });
 });

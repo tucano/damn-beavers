@@ -340,7 +340,9 @@ it('completes a survey once across a season change and releases surviving worker
     if (jump) useTimeStore.getState().advanceDays(2);
     else for (let i = 0; i < 2 * TICKS_PER_DAY; i++) useTimeStore.getState().tick();
     expect(useProjectStore.getState().survey).toBe(SURVEY_WORK);
-    expect(useLogStore.getState().logs).toHaveLength(1);
+    expect(useLogStore.getState().logs).toMatchObject([
+      { event: { kind: 'surveyCompleted', surveyors: 2 }, tick: WINTER_DAYS * TICKS_PER_DAY + 1 },
+    ]);
     expect(useBeaverStore.getState().beavers.every(b => !b.job)).toBe(true);
   }
   run(false);

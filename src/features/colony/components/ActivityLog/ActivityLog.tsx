@@ -2,6 +2,8 @@ import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { ScrollText } from 'lucide-react';
 import { useLogStore } from '@/store/logStore';
+import { formatActivity } from '@/utils/activityLog';
+import { dayAtTick, formatGameTime } from '@/utils/gameTime';
 import { getLogTypeColor } from '@/utils/logColors';
 
 export function ActivityLog() {
@@ -16,10 +18,15 @@ export function ActivityLog() {
                 ) : (
                     logs.map((log) => (
                         <p key={log.id} className="grid gap-0.5 border-b border-line/60 pb-2 last:border-0 last:pb-0">
-                            <span className="text-xs text-muted tabular-nums">
-                                [{new Date(log.timestamp).toLocaleTimeString(t.locale)}]
+                            <span className="flex flex-wrap gap-x-2 text-xs text-muted tabular-nums">
+                                {log.tick !== undefined && <span>{formatGameTime(dayAtTick(log.tick), t)}</span>}
+                                <time dateTime={new Date(log.timestamp).toISOString()}>
+                                    {new Date(log.timestamp).toLocaleString(t.locale)}
+                                </time>
                             </span>
-                            <span className={getLogTypeColor(log.type)}>{t.log(log.message)}</span>
+                            <span className={getLogTypeColor(log.type)}>
+                                {log.event ? formatActivity(log.event, t) : t.log(log.message)}
+                            </span>
                         </p>
                     ))
                 )}

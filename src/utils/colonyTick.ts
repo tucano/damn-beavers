@@ -19,9 +19,9 @@ export interface Colony extends BerryBushCounts,
 export interface Events {
   roll: (tick: number) => number;
   name: () => string;
-  death: (beaver: Beaver) => void;
-  surveyed: () => void;
-  arrival: () => void;
+  death: (beaver: Beaver, tick: number) => void;
+  surveyed: (surveyors: number, tick: number) => void;
+  arrival: (name: string, population: number, tick: number) => void;
 }
 
 const HEALTH_EPSILON = 1e-10;
@@ -61,7 +61,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
       }
       if (beavers === original) beavers = [...beavers];
       if (meal.damage > 0 && health <= HEALTH_EPSILON) {
-        events.death(beaver);
+        events.death(beaver, tick);
         if (beaver.job === 'irrigator' && state.irrigation) irrigators--;
         beavers.splice(i--, 1);
         continue;
@@ -81,7 +81,7 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
     survey = Math.min(config.SURVEY_WORK, survey + surveyors);
     if (survey === config.SURVEY_WORK) {
       beavers = beavers.map(b => b.job === 'surveyor' ? { ...b, job: undefined } : b);
-      events.surveyed();
+      events.surveyed(surveyors, tick);
     }
   }
   wood += workers * rate;
@@ -90,8 +90,9 @@ export function colonyTick(config: GameConfig, state: Colony, tick: number, even
     && canWelcome(meal, berryHarvestPerTick(state, day, irrigators, config), beavers.length, config)
     && events.roll(tick) < config.BEAVER_ARRIVAL_CHANCE_PER_TICK) {
     if (beavers === original) beavers = [...beavers];
-    beavers.push({ name: events.name(), age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
-    events.arrival();
+    const name = events.name();
+    beavers.push({ name, age: 0, health: config.MAX_BEAVER_HEALTH, birthday: day });
+    events.arrival(name, beavers.length, tick);
   }
   // Apply limits after feeding, before the next tick, also during offline advances.
   state.beavers = beavers;

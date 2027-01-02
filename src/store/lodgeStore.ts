@@ -2,6 +2,7 @@ import { saveStorage } from '@/saves/saveStorage';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useWoodStore } from './resourceStore';
+import { logActivity } from './logStore';
 import { lodgeCost } from '@/utils/buildingCosts';
 
 interface LodgeState {
@@ -23,6 +24,7 @@ export const useLodgeStore = create<LodgeState>()(
                 if (woodStore.wood >= woodCost) {
                     woodStore.adjustBalance(-woodCost);
                     set({ lodges: lodges + 1 });
+                    logActivity({ kind: 'purchase', item: 'lodge', count: lodges + 1 });
                 }
             },
             reset: () => set({ lodges: 0 }),

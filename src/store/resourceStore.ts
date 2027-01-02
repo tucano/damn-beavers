@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { storageCapacity, cappedBalance, emptyBuildings, storageCost, type Amounts, type Resource } from '@/utils/storage';
 import { saveStorage } from '@/saves/saveStorage';
+import { logActivity } from './logStore';
 
 interface CapacityState {
   buildings: Amounts;
@@ -65,4 +66,5 @@ export function buildStorage(resource: Resource) {
   if (wood.wood < cost || !Number.isSafeInteger(cost)) return;
   wood.adjustBalance(-cost);
   useCapacityStore.setState({ buildings: { ...buildings, [resource]: buildings[resource] + 1 } });
+  logActivity({ kind: 'purchase', item: resource, count: buildings[resource] + 1 });
 }

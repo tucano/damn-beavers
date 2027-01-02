@@ -1,10 +1,11 @@
-import { MAX_LOG_ENTRIES } from '@/config/runtime';
+import { en } from '@/i18n/en';
 import { emptyBuildings, resources, storageCost } from '@/utils/storage';
 import { isJob } from '@/types/beaver';
 import { MAX_BEAVER_HEALTH, SAWMILL_LEVELS, STORE_CAPACITY, SURVEY_WORK } from '@/config/game';
 import type { Beaver } from '@/types/beaver';
-import type { LogEntry } from '@/types/log';
+import type { ActivityEvent, LogEntry } from '@/types/log';
 import type { ProjectProgress } from '@/types/project';
+import { retainActivity } from '@/utils/activityLog';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -14,9 +15,33 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
+function isPositiveNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+function isActivityEvent(value: unknown): value is ActivityEvent {
+  if (!isRecord(value)) return false;
+  switch (value.kind) {
+    case 'purchase':
+      return typeof value.item === 'string' && Object.hasOwn(en.purchases, value.item)
+        && isCount(value.count) && value.count > 0;
+    case 'arrival':
+      return typeof value.name === 'string' && !!value.name.trim()
+        && isCount(value.population) && value.population > 0;
+    case 'starvation': return typeof value.name === 'string' && !!value.name.trim();
+    case 'surveyCompleted': return isCount(value.surveyors) && value.surveyors > 0;
+    case 'colonyFounded': return true;
+    case 'calendarReset': return isCount(value.previousTick);
+    case 'speedChanged': return isPositiveNumber(value.previous) && isPositiveNumber(value.current);
+    default: return false;
+  }
+}
+
 function isLog(value: unknown): value is LogEntry {
   return isRecord(value) && typeof value.id === 'string' && typeof value.message === 'string'
     && typeof value.timestamp === 'number' && Number.isFinite(new Date(value.timestamp).getTime())
+    && (value.tick === undefined || isCount(value.tick))
+    && (value.event === undefined || (isCount(value.tick) && isActivityEvent(value.event)))
     && (value.type === 'info' || value.type === 'warning' || value.type === 'success' || value.type === 'error');
 }
 
@@ -101,9 +126,9 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       return { version, state: progress };
     }
     case 'log-storage': {
-      const logs = Array.isArray(state.logs) ? state.logs.filter(isLog).slice(0, MAX_LOG_ENTRIES) : [];
+      const logs = Array.isArray(state.logs) ? state.logs.filter(isLog) : [];
       if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();
-      return { version, state: { logs } };
+      return { version, state: { logs: retainActivity(logs) } };
     }
     case 'berry-bush-storage':
     case 'lodge-storage': {

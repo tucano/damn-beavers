@@ -2,7 +2,7 @@ import { DEFAULT_GAME_CONFIG } from '@/config/game';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
-import { useLogStore } from '@/store/logStore';
+import { logActivity } from '@/store/logStore';
 import { useProjectStore } from '@/store/projectStore';
 import { getCapacity, useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { getRandomBeaverName } from '@/utils/beaverNames';
@@ -12,13 +12,12 @@ import { colonyTick, type Events } from '@/utils/colonyTick';
 export function simulateTicks(start: number, end: number) {
   const projects = useProjectStore.getState();
   const colony = useBeaverStore.getState();
-  const { addLog } = useLogStore.getState();
   const events: Events = {
     roll: () => Math.random(),
     name: getRandomBeaverName,
-    death: beaver => addLog(`Beaver ${beaver.name} dies for starvation`, 'error'),
-    surveyed: () => addLog('Riverbank surveyed. Surveyors are available for work.', 'success'),
-    arrival: () => addLog('A new beaver has joined the colony!', 'success'),
+    death: (beaver, tick) => logActivity({ kind: 'starvation', name: beaver.name }, 'error', tick),
+    surveyed: (surveyors, tick) => logActivity({ kind: 'surveyCompleted', surveyors }, 'success', tick),
+    arrival: (name, population, tick) => logActivity({ kind: 'arrival', name, population }, 'success', tick),
   };
   const state = {
     ...projects,

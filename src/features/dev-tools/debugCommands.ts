@@ -3,7 +3,7 @@ import { DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED } from '@/config/runtime';
 import { useBeaverStore } from '@/store/beaverStore';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
-import { useLogStore } from '@/store/logStore';
+import { logActivity } from '@/store/logStore';
 import { useProjectStore } from '@/store/projectStore';
 import { getCapacity, useCapacityStore, useMudStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
@@ -60,15 +60,16 @@ export function addDebugStorage(resource: Resource) {
 }
 
 export function resetCalendar() {
+    const { ticks } = useTimeStore.getState();
     const colony = useBeaverStore.getState();
     colony.setBeavers(colony.beavers.map(beaver => ({ ...beaver, birthday: 0 })));
     useTimeStore.setState({ ticks: 0, days: 0 });
-    useLogStore.getState().addLog('Calendar reset to the first day of winter.', 'info');
+    logActivity({ kind: 'calendarReset', previousTick: ticks }, 'info');
 }
 
 export function toggleDebugSpeed() {
     const { timeMultiplier, setTimeMultiplier } = useTimeStore.getState();
     const newMultiplier = timeMultiplier === DEBUG_SPEED ? 1 : DEBUG_SPEED;
     setTimeMultiplier(newMultiplier);
-    useLogStore.getState().addLog(`Time speed set to ${newMultiplier}x`, 'info');
+    logActivity({ kind: 'speedChanged', previous: timeMultiplier, current: newMultiplier }, 'info');
 }

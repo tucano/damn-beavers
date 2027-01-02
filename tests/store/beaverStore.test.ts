@@ -5,7 +5,7 @@ import { useTimeStore } from '@/store/timeStore';
 import { useLogStore } from '@/store/logStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_CHANCE_PER_TICK } from '@/config/game';
+import { DAYS_IN_YEAR, LODGE_CAPACITY, MAX_BEAVER_HEALTH, BEAVER_ARRIVAL_CHANCE_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 describe('useBeaverStore', () => {
   // Reset store state before each test to prevent leakage
@@ -84,7 +84,11 @@ describe('useBeaverStore', () => {
       expect(beavers.length).toBe(0);
 
       const logs = useLogStore.getState().logs;
-      expect(logs[0].message).toBe('Beaver Starving Beaver dies for starvation');
+      expect(logs[0]).toMatchObject({
+        message: 'Starving Beaver died of starvation.',
+        event: { kind: 'starvation', name: 'Starving Beaver' },
+        tick: TICKS_PER_DAY,
+      });
     });
   });
 
@@ -159,7 +163,12 @@ describe('useBeaverStore', () => {
       });
 
       expect(useBeaverStore.getState().beavers.length).toBe(1);
-      expect(useLogStore.getState().logs[0].message).toBe('A new beaver has joined the colony!');
+      const [{ name }] = useBeaverStore.getState().beavers;
+      expect(useLogStore.getState().logs[0]).toMatchObject({
+        message: `${name} joined the colony. Population 1.`,
+        event: { kind: 'arrival', name, population: 1 },
+        tick: 1,
+      });
     });
 
     it('uses a strict arrival threshold', () => {

@@ -105,6 +105,10 @@ describe('DebugPanel Component', () => {
         expect(useTimeStore.getState().timeMultiplier).toBe(DEBUG_SPEED);
         fireEvent.click(screen.getByRole('button', { name: '1x Speed' }));
         expect(useTimeStore.getState().timeMultiplier).toBe(1);
+        expect(useLogStore.getState().logs.map(log => log.event)).toEqual([
+            { kind: 'speedChanged', previous: DEBUG_SPEED, current: 1 },
+            { kind: 'speedChanged', previous: 1, current: DEBUG_SPEED },
+        ]);
     });
 
     it('adds mud and grants science up to its storage capacity', () => {
@@ -142,6 +146,7 @@ describe('DebugPanel Component', () => {
         expect(useBerryStore.getState().berries).toBe(0);
         expect(useWoodStore.getState().wood).toBe(0);
         expect(useMudStore.getState().mud).toBe(0);
+        expect(useLogStore.getState().logs).toEqual([]);
     });
 
     it('resets the colony only after confirming in the Reset All dialog', () => {
@@ -170,7 +175,7 @@ describe('DebugPanel Component', () => {
         expect(useProjectStore.getState().workshop).toBe(false);
         expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused: false, timeMultiplier: 1 });
         expect(useLogStore.getState().logs.map(log => log.message)).toEqual([
-            'System initialized.', 'Welcome to your new colony, Overseer.',
+            'A new colony was founded with no residents.',
         ]);
     });
 
@@ -208,6 +213,10 @@ describe('DebugPanel Component', () => {
         expect(useBeaverStore.getState().beavers).toEqual([{ ...worker, birthday: 0 }]);
         expect(useBerryStore.getState().berries).toBe(80);
         expect(useLodgeStore.getState().lodges).toBe(2);
+        expect(useLogStore.getState().logs[0]).toMatchObject({
+            tick: 0,
+            event: { kind: 'calendarReset', previousTick: 457 },
+        });
         expect(useLogStore.getState().logs[1].message).toBe('Old entry');
     });
 

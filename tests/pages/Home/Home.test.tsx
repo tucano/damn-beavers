@@ -60,8 +60,10 @@ describe('Home Component', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
             fireEvent.click(screen.getByRole('button', { name: /Gather Berries/ }));
             fireEvent.click(villageActions().getByRole('button', { name: /Berry Bush/ }));
+            const log = within(screen.getByRole('region', { name: 'Activity messages' }));
+            expect(log.getByText('Planted Berry Bush #1.')).toBeVisible();
+            expect(log.getByText('Year 1 - Winter - Day 1')).toBeVisible();
             advanceTicks(3 * TICKS_PER_DAY);
-            expect(screen.getByText('Year 1 - Winter - Day 1')).toBeVisible();
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.00$/);
 
             fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
@@ -96,7 +98,8 @@ describe('Home Component', () => {
             vi.spyOn(Math, 'random').mockReturnValueOnce(0).mockReturnValue(0.5);
             advanceTicks(1);
             expect(screen.queryByText(/No activity yet/)).not.toBeInTheDocument();
-            expect(screen.getByText(/A new beaver has joined the colony/)).toBeVisible();
+            const [{ name }] = useBeaverStore.getState().beavers;
+            expect(screen.getByText(`${name} joined the colony. Population 1.`)).toBeVisible();
             expect(screen.getByTestId('beaver-count-header')).toHaveTextContent(/^1$/);
             expect(assign).toBeEnabled();
             expect(screen.queryByTestId('wood-count-header')).not.toBeInTheDocument();

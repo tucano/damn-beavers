@@ -1,5 +1,6 @@
 import { DEBUG_BERRIES, DEBUG_SPEED, DEBUG_WOOD } from '../config/runtime.ts';
 import type { JobId } from '../types/beaver.ts';
+import type { PurchaseItem } from '../types/log.ts';
 import { formatBalance, formatPercent, formatRate } from '../utils/numberFormat.ts';
 
 export const en = {
@@ -213,4 +214,24 @@ export const en = {
   } satisfies Record<JobId, [string, string]>,
   jobAction: (verb: string, count: number | 'all', job: string) => `${verb} ${count} ${job}`,
   log: (message: string) => message,
+  purchases: {
+    berries: count => `Built Berry Store #${count}.`,
+    wood: count => `Built Wood Pile #${count}.`,
+    mud: count => `Built Mud Pit #${count}.`,
+    science: count => `Built Library #${count}.`,
+    berryBush: count => `Planted Berry Bush #${count}.`,
+    lodge: count => `Built Lodge #${count}.`,
+    workshop: () => 'Built the Workshop.',
+    riverbank: count => `Built earthen bank #${count} to protect a berry bush.`,
+    irrigation: () => 'Researched Irrigation. Irrigators are now available.',
+    foodStore: () => 'Built the Food Store. Berries can now be reserved for meals.',
+    sawmill: level => level === 1 ? 'Built the Sawmill (level 1).' : `Upgraded the Sawmill to level ${level}.`,
+    survey: () => 'Funded the riverbank survey. Assign Surveyors to begin work.',
+  } satisfies Record<PurchaseItem, (count: number) => string>,
+  arrivalLog: (name: string, population: number) => `${name} joined the colony. Population ${population}.`,
+  starvationLog: (name: string) => `${name} died of starvation.`,
+  surveyLog: (surveyors: number) => `Riverbank survey completed. ${surveyors} ${surveyors === 1 ? 'Surveyor returned' : 'Surveyors returned'} to the Job Board.`,
+  colonyFoundedLog: 'A new colony was founded with no residents.',
+  calendarResetLog: (date: string) => `Calendar reset from ${date} to the first day of winter.`,
+  speedLog: (previous: number, current: number) => `Time speed changed from ${previous}× to ${current}×.`,
 };

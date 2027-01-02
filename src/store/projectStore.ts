@@ -9,6 +9,7 @@ import {
 import { saveStorage } from '@/saves/saveStorage';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from './lodgeStore';
+import { logActivity } from './logStore';
 import type { ProjectProgress } from '@/types/project';
 
 const initial: ProjectProgress = {
@@ -38,6 +39,7 @@ export const useProjectStore = create<ProjectState>()(persist(
         wood.adjustBalance(-STORE_WOOD);
       }
       set({ [branch]: true, science: state.science - RESEARCH_COST });
+      logActivity({ kind: 'purchase', item: branch === 'storage' ? 'foodStore' : 'irrigation', count: 1 });
     },
     transfer: deposit => {
       const { storage, stored } = get();
@@ -56,6 +58,7 @@ export const useProjectStore = create<ProjectState>()(persist(
       wood.adjustBalance(-SURVEY_WOOD);
       mud.adjustBalance(-SURVEY_MUD);
       set({ survey: 0 });
+      logActivity({ kind: 'purchase', item: 'survey', count: 1 });
     },
     upgradeSawmill: () => {
       const { sawmill, science, survey } = get();
@@ -65,6 +68,7 @@ export const useProjectStore = create<ProjectState>()(persist(
       if (useLodgeStore.getState().lodges < cost.lodges || wood.wood < cost.wood || science < cost.science) return;
       wood.adjustBalance(-cost.wood);
       set({ sawmill: sawmill + 1, science: science - cost.science });
+      logActivity({ kind: 'purchase', item: 'sawmill', count: sawmill + 1 });
     },
     protectBush: () => {
       const { workshop, protectedBushes } = get();
@@ -74,12 +78,14 @@ export const useProjectStore = create<ProjectState>()(persist(
         || mud.mud < cost) return;
       mud.adjustBalance(-cost);
       set({ protectedBushes: protectedBushes + 1 });
+      logActivity({ kind: 'purchase', item: 'riverbank', count: protectedBushes + 1 });
     },
     buildWorkshop: () => {
       const wood = useWoodStore.getState();
       if (get().workshop || !useLodgeStore.getState().lodges || wood.wood < WORKSHOP_COST) return;
       wood.adjustBalance(-WORKSHOP_COST);
       set({ workshop: true });
+      logActivity({ kind: 'purchase', item: 'workshop', count: 1 });
     },
     reset: () => set(initial),
   }),

@@ -1,7 +1,7 @@
 import { useBeaverStore } from './beaverStore';
 import { useBerryBushStore } from './berryBushStore';
 import { useLodgeStore } from './lodgeStore';
-import { useLogStore } from './logStore';
+import { logActivity, useLogStore } from './logStore';
 import { resetPanelPreferences } from './panelPreferencesStore';
 import { useProgressionStore } from './progressionStore';
 import { useProjectStore } from './projectStore';
@@ -21,6 +21,5 @@ export function resetColony() {
     useLodgeStore.getState().reset();
     useBerryBushStore.getState().reset();
     useProgressionStore.getState().reset();
-    useLogStore.getState().addLog('Welcome to your new colony, Overseer.', 'info');
-    useLogStore.getState().addLog('System initialized.', 'info');
+    logActivity({ kind: 'colonyFounded' }, 'info');
 }
