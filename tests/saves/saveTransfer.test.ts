@@ -4,7 +4,7 @@ import { SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { flushSaves, SAVE_KEY } from '@/saves/saveStorage';
 import { exportGameSave, importGameSave, SaveImportError } from '@/saves/saveTransfer';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
 import { useProgressionStore } from '@/store/progressionStore';
@@ -13,7 +13,7 @@ import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/st
 import { useTimeStore } from '@/store/timeStore';
 
 const stores = [
-  useBeaverStore, useBerryFieldStore, useLodgeStore, useLogStore, useProgressionStore,
+  useBeaverStore, useBerryBushStore, useLodgeStore, useLogStore, useProgressionStore,
   useProjectStore, useBerryStore, useCapacityStore, useMudStore, useWoodStore, useTimeStore,
 ];
 
@@ -32,12 +32,12 @@ afterEach(() => {
 
 it('round-trips the live colony through a versioned file and persists the imported state immediately', async () => {
   useBeaverStore.getState().setBeavers([{ name: 'Ash', health: 88, age: 5, birthday: 3, job: 'woodGnawer' }]);
-  useBerryFieldStore.setState({ berryFields: 3 });
+  useBerryBushStore.setState({ berryBushes: 3 });
   useLodgeStore.setState({ lodges: 1 });
   useLogStore.getState().addLog('First lodge', 'success');
-  useProgressionStore.setState({ berryField: true, gnawWood: true, batchWood: true, lodge: true });
+  useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   useProjectStore.setState({
-    workshop: true, survey: SURVEY_WORK, irrigation: true, storage: true, stored: 7, protectedFields: 1, sawmill: 1, science: 12,
+    workshop: true, survey: SURVEY_WORK, irrigation: true, storage: true, stored: 7, protectedBushes: 1, sawmill: 1, science: 12,
   });
   useBerryStore.setState({ berries: 43.5 });
   useCapacityStore.setState({ buildings: { berries: 2, wood: 1, mud: 1, science: 1 } });

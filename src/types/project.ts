@@ -1,6 +1,6 @@
-import type { BerryFieldCounts } from './berryField.ts';
+import type { BerryBushCounts } from './berryBush.ts';
 
-export interface ProjectProgress extends Pick<BerryFieldCounts, 'protectedFields'> {
+export interface ProjectProgress extends Pick<BerryBushCounts, 'protectedBushes'> {
   workshop: boolean;
   survey: number | null;
   sawmill: number;

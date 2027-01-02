@@ -29,8 +29,8 @@ it('matches starting colonies and counts losses even when later arrivals refill 
   for (const plan of preparations) {
     const current = survival(42, false, plan);
     const limited = survival(42, true, plan);
-    const { fields, lodges, banks, irrigators } = current;
-    expect(limited).toMatchObject({ fields, lodges, banks, irrigators });
+    const { bushes, lodges, banks, irrigators } = current;
+    expect(limited).toMatchObject({ bushes, lodges, banks, irrigators });
     expect(limited.winterStock).toBeLessThanOrEqual(storageCapacity('berries', plan.stores));
     expect(limited.cleanWinters).toBeLessThanOrEqual(survivalYears);
     expect(limited.deaths).toBeGreaterThanOrEqual(limited.winterDeaths);
@@ -46,7 +46,7 @@ it('limits production after meals, charges upgrades and preserves food when wood
     beavers: ['researcher', 'mudDigger', 'woodGnawer'].map(job => ({ job, health: MAX_BEAVER_HEALTH, age: 0 })) });
   run.convert();
   expect(run.state.berries).toBe(run.caps.berries);
-  run.state.berryFields = 10;
+  run.state.berryBushes = 10;
   run.advance(0);
   expect(run.metrics().lostBerries).toBeCloseTo((berryHarvestPerTick(run.state, 0) - 3 * BERRY_CONSUMPTION_PER_TICK) * TICKS_PER_DAY);
   expect(run.metrics().lostScience).toBeCloseTo(SCIENCE_PER_TICK * TICKS_PER_DAY);
@@ -65,7 +65,7 @@ it('limits production after meals, charges upgrades and preserves food when wood
 it('uses the run configuration for tick timing, seasonal harvest, feeding and work', () => {
   const config = createGameConfig({
     TICKS_PER_DAY: 2, WINTER_DAYS: 1, FIRST_WINTER_YIELD: 0.5, SPRING_YIELD: 2,
-    BERRY_FIELD_PRODUCTION_PER_DAY: 8, BERRY_CONSUMPTION_PER_DAY: 2,
+    BERRY_BUSH_PRODUCTION_PER_DAY: 8, BERRY_CONSUMPTION_PER_DAY: 2,
     WOOD_GNAWER_PRODUCTION_PER_DAY: 6, WORKSHOP_MULTIPLIER: 2, MAX_BEAVER_HEALTH: 40,
   });
   const run = createRun(42, true, config);
@@ -99,17 +99,17 @@ it('uses custom capacities, prices and meal reserves when spending resources', (
 it('uses the custom calendar and purchase costs in progression', () => {
   const config = createGameConfig({
     TICKS_PER_DAY: 1, WINTER_DAYS: 1, SPRING_DAYS: 1, SUMMER_DAYS: 1, AUTUMN_DAYS: 1,
-    BERRY_FIELD_PRODUCTION_PER_DAY: 10, FIRST_WINTER_YIELD: 1, BERRY_FIELD_BASE_COST: 1,
+    BERRY_BUSH_PRODUCTION_PER_DAY: 10, FIRST_WINTER_YIELD: 1, BERRY_BUSH_BASE_COST: 1,
     BERRIES_PER_WOOD: 1, WOOD_RESERVE_DAYS: 0, LODGE_BASE_COST_WOOD: 1, WORKSHOP_COST: 1,
     BEAVER_ARRIVAL_CHANCE_PER_DAY: 0,
   });
-  const result = progression(42, true, { ...openings[0], fields: 2 }, config);
-  expect(result).toMatchObject({ fields: 2, firstLodge: 2, workshop: 3, secondLodge: 4, berriesDay: 20 });
+  const result = progression(42, true, { ...openings[0], bushes: 2 }, config);
+  expect(result).toMatchObject({ bushes: 2, firstLodge: 2, workshop: 3, secondLodge: 4, berriesDay: 20 });
 });
 
 it('keeps survival metrics finite when the colony is empty before the second winter', () => {
   const config = createGameConfig({
-    FIRST_WINTER_YIELD: 0, SPRING_YIELD: 0, BERRY_FIELD_PRODUCTION_PER_DAY: 0,
+    FIRST_WINTER_YIELD: 0, SPRING_YIELD: 0, BERRY_BUSH_PRODUCTION_PER_DAY: 0,
     STARVATION_DAMAGE_PER_DAY: 100 * TICKS_PER_DAY, BEAVER_ARRIVAL_CHANCE_PER_DAY: 0,
   });
   const result = survival(42, true, preparations[0], config);
@@ -119,7 +119,7 @@ it('keeps survival metrics finite when the colony is empty before the second win
 it.each([3, 10, 20])('keeps daily colony balances across a season change at %i ticks per day', ticks => {
   const config = createGameConfig({
     TICKS_PER_DAY: ticks, WINTER_DAYS: 1, BEAVER_ARRIVAL_CHANCE_PER_DAY: 0,
-    BERRY_FIELD_PRODUCTION_PER_DAY: 12, BERRY_CONSUMPTION_PER_DAY: 2,
+    BERRY_BUSH_PRODUCTION_PER_DAY: 12, BERRY_CONSUMPTION_PER_DAY: 2,
     FIRST_WINTER_YIELD: 0.5, SPRING_YIELD: 1.5, WOOD_GNAWER_PRODUCTION_PER_DAY: 3,
   });
   const run = createRun(42, true, config);

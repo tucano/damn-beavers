@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import { TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
@@ -11,7 +11,7 @@ import { foodReserve, surplusWood } from '@/utils/economy';
 beforeEach(() => {
     useTimeStore.getState().reset();
     useBeaverStore.getState().reset();
-    useBerryFieldStore.getState().reset();
+    useBerryBushStore.getState().reset();
     useLodgeStore.getState().reset();
     useBerryStore.getState().reset();
     useWoodStore.getState().reset();
@@ -63,7 +63,7 @@ it('ignores unusable batch sizes', () => {
     expect(useBerryStore.getState().berries).toBe(1000);
 });
 
-it.each([1, 2])('feeds %i full lodges without fields for the reserved days', lodges => {
+it.each([1, 2])('feeds %i full lodges without bushes for the reserved days', lodges => {
     useLodgeStore.setState({ lodges });
     useBeaverStore.getState().addBeavers(lodges * 2);
     const reserve = foodReserve(lodges, lodges * 2);

@@ -6,7 +6,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { DebugPanel } from '@/features/dev-tools/components/DebugPanel/DebugPanel';
 import { useBerryStore, useCapacityStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 
 import { useTimeStore } from '@/store/timeStore';
 import { useLodgeStore } from '@/store/lodgeStore';
@@ -46,7 +46,7 @@ describe('DebugPanel Component', () => {
         useBeaverStore.setState({ beavers: [] });
         useWoodStore.setState({ wood: 0 });
         useMudStore.setState({ mud: 0 });
-        useBerryFieldStore.setState({ berryFields: 0 });
+        useBerryBushStore.setState({ berryBushes: 0 });
         useCapacityStore.getState().reset();
         useProjectStore.getState().reset();
     });
@@ -122,21 +122,21 @@ describe('DebugPanel Component', () => {
         render(<DebugPanel />);
         const buildings = within(screen.getByRole('group', { name: 'Buildings' }));
         const click = (name: string) => fireEvent.click(buildings.getByRole('button', { name }));
-        expect(buildings.getByRole('button', { name: 'Protect Field' })).toBeDisabled();
-        click('+ Berry Field');
+        expect(buildings.getByRole('button', { name: 'Protect Bush' })).toBeDisabled();
+        click('+ Berry Bush');
         click('Build Lodge');
         click('Build Workshop');
-        click('Protect Field');
+        click('Protect Bush');
         click('Build Sawmill');
         for (let level = 1; level < SAWMILL_LEVELS; level++) click('Upgrade Sawmill');
         expect(buildings.getByRole('button', { name: 'Upgrade Sawmill' })).toBeDisabled();
         click('Build Food Store');
         for (const storage of ['Berry Store', 'Wood Pile', 'Mud Pit', 'Library']) click('+ ' + storage);
 
-        expect(useBerryFieldStore.getState().berryFields).toBe(1);
+        expect(useBerryBushStore.getState().berryBushes).toBe(1);
         expect(useLodgeStore.getState().lodges).toBe(1);
         expect(useProjectStore.getState()).toMatchObject({
-            workshop: true, survey: SURVEY_WORK, protectedFields: 1, sawmill: SAWMILL_LEVELS, storage: true, science: 0,
+            workshop: true, survey: SURVEY_WORK, protectedBushes: 1, sawmill: SAWMILL_LEVELS, storage: true, science: 0,
         });
         expect(useCapacityStore.getState().buildings).toEqual({ berries: 1, wood: 1, mud: 1, science: 1 });
         expect(useBerryStore.getState().berries).toBe(0);
@@ -152,7 +152,7 @@ describe('DebugPanel Component', () => {
         useBeaverStore.setState({ beavers: [{ name: 'Test', age: 0, health: 100, birthday: 0 }] });
         useWoodStore.setState({ wood: 10 });
         useMudStore.setState({ mud: 10 });
-        useBerryFieldStore.setState({ berryFields: 5 });
+        useBerryBushStore.setState({ berryBushes: 5 });
         useProjectStore.setState({ workshop: true });
 
         render(<DebugPanel />);
@@ -165,7 +165,7 @@ describe('DebugPanel Component', () => {
         expect(useBeaverStore.getState().beavers).toHaveLength(0);
         expect(useWoodStore.getState().wood).toBe(0);
         expect(useMudStore.getState().mud).toBe(0);
-        expect(useBerryFieldStore.getState().berryFields).toBe(0);
+        expect(useBerryBushStore.getState().berryBushes).toBe(0);
         expect(useLodgeStore.getState().lodges).toBe(0);
         expect(useProjectStore.getState().workshop).toBe(false);
         expect(useTimeStore.getState()).toMatchObject({ ticks: 0, days: 0, isPaused: false, timeMultiplier: 1 });
@@ -179,7 +179,7 @@ describe('DebugPanel Component', () => {
         useBeaverStore.getState().addBeavers(1);
         useBerryStore.setState({ berries: 88 });
         const stores = [useTimeStore, useBeaverStore, useBerryStore, useWoodStore,
-            useMudStore, useLodgeStore, useBerryFieldStore, useLogStore, useProjectStore, useCapacityStore];
+            useMudStore, useLodgeStore, useBerryBushStore, useLogStore, useProjectStore, useCapacityStore];
         const before = stores.map(store => store.getState());
         render(<DebugPanel />);
         if (label === 'Reset All') {

@@ -10,10 +10,10 @@ test('Italian browser, live language switch and saved preference', async ({ page
   await expect(page.getByRole('contentinfo').getByRole('combobox')).toHaveCount(0);
   const gather = page.getByRole('button', { name: /Raccogli bacche/ });
   for (let i = 0; i < 10; i++) await gather.click();
-  const field = page.getByRole('group', { name: 'Dettagli su Campo di bacche' }).getByRole('button');
-  await field.hover();
+  const bush = page.getByRole('group', { name: 'Dettagli su Cespuglio di bacche' }).getByRole('button');
+  await bush.hover();
   await expect(page.getByRole('tooltip')).toContainText('+3,15 bacche');
-  await field.click();
+  await bush.click();
   await gather.click();
   const berries = page.getByTestId('berry-count-header');
   await expect(berries).toHaveText('1,00');
@@ -33,7 +33,7 @@ test('Italian browser, live language switch and saved preference', async ({ page
 });
 
 test.describe('established colony', () => {
-  test.use({ colony: { lodges: 1, residents: ['Ash'], foodStore: true, fields: 4, berries: 300 } });
+  test.use({ colony: { lodges: 1, residents: ['Ash'], foodStore: true, bushes: 4, berries: 300 } });
 
   test('keeps workers assigned across translations', async ({ page }) => {
     await page.goto('./');

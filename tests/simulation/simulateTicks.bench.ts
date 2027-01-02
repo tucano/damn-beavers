@@ -1,6 +1,6 @@
 import { bench, describe } from 'vitest';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useTimeStore } from '@/store/timeStore';
 
 for (const population of [4, 100]) {
@@ -11,7 +11,7 @@ for (const population of [4, 100]) {
           useBeaverStore.getState().reset();
           useBeaverStore.getState().addBeavers(population);
           useBeaverStore.getState().assignJob('woodGnawer', population);
-          useBerryFieldStore.setState({ berryFields: population * 3 });
+          useBerryBushStore.setState({ berryBushes: population * 3 });
         },
         time: 250,
         warmupTime: 50,

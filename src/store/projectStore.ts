@@ -1,7 +1,7 @@
 import { getCapacity, useBerryStore, useMudStore, useWoodStore } from './resourceStore';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useBerryFieldStore } from './berryFieldStore';
+import { useBerryBushStore } from './berryBushStore';
 import {
   RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, SURVEY_WORK, SURVEY_WOOD, SURVEY_MUD,
   SAWMILL_LEVELS, WORKSHOP_COST,
@@ -12,7 +12,7 @@ import { useLodgeStore } from './lodgeStore';
 import type { ProjectProgress } from '@/types/project';
 
 const initial: ProjectProgress = {
-  workshop: false, sawmill: 0, protectedFields: 0, survey: null,
+  workshop: false, sawmill: 0, protectedBushes: 0, survey: null,
   science: 0, irrigation: false, storage: false, stored: 0,
 };
 
@@ -21,7 +21,7 @@ interface ProjectState extends ProjectProgress {
   transfer: (deposit: boolean) => void;
   upgradeSawmill: () => void;
   startSurvey: () => void;
-  protectField: () => void;
+  protectBush: () => void;
   buildWorkshop: () => void;
   reset: () => void;
 }
@@ -66,14 +66,14 @@ export const useProjectStore = create<ProjectState>()(persist(
       wood.adjustBalance(-cost.wood);
       set({ sawmill: sawmill + 1, science: science - cost.science });
     },
-    protectField: () => {
-      const { workshop, protectedFields } = get();
+    protectBush: () => {
+      const { workshop, protectedBushes } = get();
       const mud = useMudStore.getState();
-      const cost = protectionCost(protectedFields);
-      if (!workshop || protectedFields >= useBerryFieldStore.getState().berryFields
+      const cost = protectionCost(protectedBushes);
+      if (!workshop || protectedBushes >= useBerryBushStore.getState().berryBushes
         || mud.mud < cost) return;
       mud.adjustBalance(-cost);
-      set({ protectedFields: protectedFields + 1 });
+      set({ protectedBushes: protectedBushes + 1 });
     },
     buildWorkshop: () => {
       const wood = useWoodStore.getState();

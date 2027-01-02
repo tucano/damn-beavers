@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/game.fixture';
 
 test.describe('resource storage', () => {
-  test.use({ colony: { berries: 1000, wood: 99.5, fields: 6, lodges: 1, foodStore: true } });
+  test.use({ colony: { berries: 1000, wood: 99.5, bushes: 6, lodges: 1, foodStore: true } });
 
   test('buys all four upgrades and retains prices across reload', async ({ game, page }) => {
     await page.setViewportSize({ width: 390, height: 800 });

@@ -5,7 +5,7 @@ import { act, render, screen } from '@testing-library/react';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useTimeStore } from '@/store/timeStore';
@@ -41,20 +41,20 @@ describe('Statistics Component', () => {
         expect(screen.queryByText(/mud/i)).not.toBeInTheDocument();
         expect(screen.queryByTestId('mud-count-stats')).not.toBeInTheDocument();
 
-        expect(screen.getByText('Berry Fields')).toBeInTheDocument();
-        expect(screen.getByTestId('berry-field-count-stats')).toHaveTextContent('0');
+        expect(screen.getByText('Berry Bushes')).toBeInTheDocument();
+        expect(screen.getByTestId('berry-bush-count-stats')).toHaveTextContent('0');
     });
 
-    it('renders berry fields count when updated', () => {
-        useBerryFieldStore.setState({ berryFields: 5 });
+    it('renders berry bushes count when updated', () => {
+        useBerryBushStore.setState({ berryBushes: 5 });
         render(<Statistics />);
-        expect(screen.getByTestId('berry-field-count-stats')).toHaveTextContent('5');
+        expect(screen.getByTestId('berry-bush-count-stats')).toHaveTextContent('5');
     });
 });
 
-it('shows daily production, demand and a warning when fields cannot feed the colony', () => {
+it('shows daily production, demand and a warning when bushes cannot feed the colony', () => {
     useBerryStore.setState({ berries: 0 });
-    useBerryFieldStore.setState({ berryFields: 1 });
+    useBerryBushStore.setState({ berryBushes: 1 });
     useBeaverStore.setState({ beavers: [{ name: 'Ash', age: 0, health: 100, birthday: 0 }] });
     render(<Statistics />);
     expect(screen.getByText('+3.15 − 8.50')).toBeInTheDocument();
@@ -63,7 +63,7 @@ it('shows daily production, demand and a warning when fields cannot feed the col
 });
 
 it('distinguishes reserves from a partial ration after the next harvest', () => {
-    useBerryFieldStore.setState({ berryFields: 5 });
+    useBerryBushStore.setState({ berryBushes: 5 });
     useBeaverStore.getState().reset();
     useBeaverStore.getState().addBeavers(2);
     useBerryStore.setState({ berries: 0.13 });
@@ -77,7 +77,7 @@ it('distinguishes reserves from a partial ration after the next harvest', () => 
 });
 
 it('forecasts recovery only for injured beavers with a complete next meal', () => {
-    useBerryFieldStore.getState().reset();
+    useBerryBushStore.getState().reset();
     useBeaverStore.getState().setBeavers([{ name: 'Ash', age: 0, health: 80, birthday: 0 }]);
     useBerryStore.setState({ berries: BERRY_CONSUMPTION_PER_TICK });
     const { unmount } = render(<Statistics />);
@@ -93,7 +93,7 @@ it('forecasts recovery only for injured beavers with a complete next meal', () =
 it('uses stored food and the next season when forecasting arrivals', () => {
     const springStart = WINTER_DAYS * TICKS_PER_DAY;
     useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: springStart - 2 });
-    useBerryFieldStore.setState({ berryFields: 1 });
+    useBerryBushStore.setState({ berryBushes: 1 });
     useBerryStore.setState({ berries: 0 });
     useLodgeStore.setState({ lodges: 1 });
     useProjectStore.setState({ stored: 1.4 });

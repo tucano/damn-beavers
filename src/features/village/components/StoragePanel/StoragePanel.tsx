@@ -2,7 +2,7 @@ import { Warehouse } from 'lucide-react';
 import { Panel } from '@/components/common/Panel/Panel';
 import { BERRIES_PER_WOOD, SURVEY_WORK } from '@/config/game';
 import { useMessages } from '@/i18n';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import {
   buildStorage, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
 } from '@/store/resourceStore';
@@ -13,7 +13,7 @@ import { resources, storageCapacity, storageCost } from '@/utils/storage';
 export function StoragePanel() {
   const t = useMessages();
   const buildings = useCapacityStore(state => state.buildings);
-  const fields = useBerryFieldStore(state => state.berryFields);
+  const bushes = useBerryBushStore(state => state.berryBushes);
   const discovered = useProgressionStore(state => state.gnawWood);
   const wood = useWoodStore(state => state.wood);
   const berries = useBerryStore(state => state.berries);
@@ -22,7 +22,7 @@ export function StoragePanel() {
   const woodLimit = storageCapacity('wood', buildings.wood);
   const woodMaxed = storageCost('wood', buildings.wood) > Math.max(woodLimit, wood);
   const balances = { wood, berries, mud, science };
-  if (!fields && !discovered && !wood && berries < BERRIES_PER_WOOD && !workshop) return null;
+  if (!bushes && !discovered && !wood && berries < BERRIES_PER_WOOD && !workshop) return null;
   return (
     <Panel panelId="resource-storage" title={t.storageTitle} icon={Warehouse}>
       <p className="mb-3 text-xs text-muted">{t.storageHint}</p>

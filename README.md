@@ -28,16 +28,16 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
 
 ## Start a colony
 
-1. Gather 10 berries and buy a **Berry Field**. It grows berries automatically. Plant more as you go.
+1. Gather 10 berries and plant a **Berry Bush**. It grows berries automatically. Plant more as you go.
 2. Use **Convert surplus** in batches to turn 100 berries into 1 wood. It reserves 10 days of food, which may fall short in winter. **Gnaw Wood** can spend that reserve.
 3. Build a **Lodge** for 50 wood. Keep food available so beavers can move in. Assign them as Wood Gnawers on the **Job Board**.
-4. Spend 25 wood on a **Workshop** to multiply Wood Gnawer output by 2 and unlock Mud Diggers. Use mud to protect fields or survey the riverbank to unlock research.
+4. Spend 25 wood on a **Workshop** to multiply Wood Gnawer output by 2 and unlock Mud Diggers. Use mud to protect bushes or survey the riverbank to unlock research.
 
 Hover over an action or focus it for details. Compare the third lodge’s cost (153 wood) with your starting capacity (100 wood). Buy a **Wood Pile** if needed. Excess production is lost when storage fills.
 
 ## Survive winter
 
-Winter lasts 100 days. A full lodge of 2 beavers consumes 17 berries a day. To feed them from harvest alone, grow **6 ordinary fields in the first winter, 11 in later winters, or 3 protected fields in any winter**.
+Winter lasts 100 days. A full lodge of 2 beavers consumes 17 berries a day. To feed them from harvest alone, grow **6 ordinary bushes in the first winter, 11 in later winters, or 3 protected bushes in any winter**.
 
 Check **Village Actions** before converting berries. Its warning covers current residents. The Lodge forecast assumes full housing. Berries in the **Food Store** are reserved for meals until withdrawn.
 

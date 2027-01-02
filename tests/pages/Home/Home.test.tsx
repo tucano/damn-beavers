@@ -3,7 +3,7 @@ import { useProgressionStore } from '@/store/progressionStore';
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLogStore } from '@/store/logStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
@@ -30,7 +30,7 @@ describe('Home Component', () => {
     beforeEach(() => {
         useTimeStore.getState().reset();
         useTimeStore.getState().setPaused(true);
-        useBerryFieldStore.getState().reset();
+        useBerryBushStore.getState().reset();
         useLogStore.getState().reset();
         useLodgeStore.getState().reset();
         useWoodStore.getState().reset();
@@ -59,7 +59,7 @@ describe('Home Component', () => {
             render(<Home />);
             fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
             fireEvent.click(screen.getByRole('button', { name: /Gather Berries/ }));
-            fireEvent.click(villageActions().getByRole('button', { name: /Berry Field/ }));
+            fireEvent.click(villageActions().getByRole('button', { name: /Berry Bush/ }));
             advanceTicks(3 * TICKS_PER_DAY);
             expect(screen.getByText('Year 1 - Winter - Day 1')).toBeVisible();
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^0\.00$/);
@@ -70,16 +70,16 @@ describe('Home Component', () => {
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^3\.15$/);
         });
 
-        it('finishes the winter harvest before showing the spring field yield', () => {
+        it('finishes the winter harvest before showing the spring bush yield', () => {
             useTimeStore.setState({ days: WINTER_DAYS - 1, ticks: WINTER_DAYS * TICKS_PER_DAY - 1 });
-            useBerryFieldStore.setState({ berryFields: 2 });
+            useBerryBushStore.setState({ berryBushes: 2 });
             useBerryStore.setState({ berries: 20 });
             render(<Home />);
-            const field = villageActions().getByRole('button', { name: /Berry Field/ });
-            expect(field).toHaveAccessibleDescription(/3.15 berries\/day/);
+            const bush = villageActions().getByRole('button', { name: /Berry Bush/ });
+            expect(bush).toHaveAccessibleDescription(/3.15 berries\/day/);
             advanceTicks(1);
             expect(screen.getByText('Year 1 - Spring - Day 1')).toBeVisible();
-            expect(field).toHaveAccessibleDescription(/9.45 berries\/day/);
+            expect(bush).toHaveAccessibleDescription(/9.45 berries\/day/);
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^20\.63$/);
             advanceTicks(1);
             expect(screen.getByTestId('berry-count-header')).toHaveTextContent(/^22\.52$/);

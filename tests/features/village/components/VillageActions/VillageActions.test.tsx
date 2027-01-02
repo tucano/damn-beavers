@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { trackVillageProgression } from '@/features/village/villageProgression';
 
@@ -28,7 +28,7 @@ beforeEach(() => {
     useBeaverStore.getState().reset();
     useBerryStore.getState().reset();
     useWoodStore.getState().reset();
-    useBerryFieldStore.getState().reset();
+    useBerryBushStore.getState().reset();
     useLodgeStore.getState().reset();
     stopProgression = trackVillageProgression();
 });
@@ -37,7 +37,7 @@ describe('VillageActions Component', () => {
     beforeEach(() => {
         useBerryStore.setState({ berries: 0 });
         useWoodStore.setState({ wood: 0 });
-        useBerryFieldStore.setState({ berryFields: 0 });
+        useBerryBushStore.setState({ berryBushes: 0 });
         useLodgeStore.setState({ lodges: 0 });
     });
 
@@ -53,8 +53,8 @@ describe('VillageActions Component', () => {
         expect(useBerryStore.getState().berries).toBe(1);
     });
 
-    it('hides "Gnaw Wood" even with fields when berries are insufficient', () => {
-        useBerryFieldStore.setState({ berryFields: 1 });
+    it('hides "Gnaw Wood" even with bushes when berries are insufficient', () => {
+        useBerryBushStore.setState({ berryBushes: 1 });
         useBerryStore.setState({ berries: 50 });
         render(<VillageActions />);
         expect(screen.queryByRole('button', { name: /gnaw wood/i })).not.toBeInTheDocument();
@@ -103,25 +103,25 @@ describe('VillageActions Component', () => {
         expect(useBerryStore.getState().berries).toBe(340);
     });
 
-    it('hides "Berry Field" when berries are insufficient', () => {
+    it('hides "Berry Bush" when berries are insufficient', () => {
         useBerryStore.setState({ berries: 5 }); // Cost is 10
         render(<VillageActions />);
-        expect(screen.queryByRole('button', { name: /berry field/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /berry bush/i })).not.toBeInTheDocument();
     });
 
-    it('enables "Berry Field" button when berries are sufficient', () => {
+    it('enables "Berry Bush" button when berries are sufficient', () => {
         useBerryStore.setState({ berries: 10 }); // Cost is 10
         render(<VillageActions />);
-        const button = screen.getByRole('button', { name: /berry field/i });
+        const button = screen.getByRole('button', { name: /berry bush/i });
         expect(button).not.toBeDisabled();
     });
 
-    it('updates balances after "Berry Field"', () => {
+    it('updates balances after "Berry Bush"', () => {
         useBerryStore.setState({ berries: 10 });
         render(<VillageActions />);
-        fireEvent.click(screen.getByRole('button', { name: /Berry Field/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Berry Bush/i }));
         expect(useBerryStore.getState().berries).toBe(0);
-        expect(useBerryFieldStore.getState().berryFields).toBe(1);
+        expect(useBerryBushStore.getState().berryBushes).toBe(1);
     });
 
     it('disables "Lodge" button when wood is insufficient', () => {
@@ -148,14 +148,14 @@ describe('VillageActions Component', () => {
 });
 
 it('rejects fractional balances below the price even when they round up', () => {
-    useBerryFieldStore.setState({ berryFields: 0 });
+    useBerryBushStore.setState({ berryBushes: 0 });
     useLodgeStore.setState({ lodges: 0 });
     useBerryStore.setState({ berries: 9.999 });
     useWoodStore.setState({ wood: 49.999 });
     render(<VillageActions />);
-    expect(screen.queryByRole('button', { name: /Berry Field/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Berry Bush/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lodge/ })).toBeDisabled();
-    useBerryFieldStore.getState().buildBerryField();
+    useBerryBushStore.getState().plantBerryBush();
     useLodgeStore.getState().buildLodge();
     expect(useBerryStore.getState().berries).toBe(9.999);
     expect(useWoodStore.getState().wood).toBe(49.999);
@@ -166,20 +166,20 @@ it.each([[0, '3.15'], [100, '9.45'], [200, '6.30']])('previews benefits before b
     useBerryStore.setState({ berries: 100 });
     useWoodStore.setState({ wood: 1 });
     render(<VillageActions />);
-    expect(screen.getByRole('button', { name: /Berry Field/ })).toHaveAccessibleDescription(new RegExp(`${yieldText} berries/day this season`));
+    expect(screen.getByRole('button', { name: /Berry Bush/ })).toHaveAccessibleDescription(new RegExp(`${yieldText} berries/day this season`));
     expect(screen.getByRole('button', { name: /Lodge/ })).toHaveAccessibleDescription(/Adds 2 housing places/);
 });
 
 it('keeps wood actions hidden after planting until the required berries are available', () => {
     useBerryStore.getState().reset();
     useWoodStore.getState().reset();
-    useBerryFieldStore.getState().reset();
+    useBerryBushStore.getState().reset();
     useLodgeStore.getState().reset();
     render(<VillageActions />);
     expect(screen.queryByRole('button', { name: /Gnaw Wood/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Lodge/ })).not.toBeInTheDocument();
     act(() => useBerryStore.setState({ berries: 10 }));
-    fireEvent.click(screen.getByRole('button', { name: /Berry Field/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Berry Bush/ }));
     expect(screen.queryByRole('button', { name: /Gnaw Wood/ })).not.toBeInTheDocument();
     act(() => useBerryStore.setState({ berries: 100 }));
     fireEvent.click(screen.getByRole('button', { name: /Gnaw Wood/ }));
@@ -204,14 +204,14 @@ it('uses exact balances for each conversion threshold', async () => {
     expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeDisabled();
 });
 
-it('keeps the discovered field visible and enables it at the exact next price', () => {
-    useBerryFieldStore.setState({ berryFields: 0 });
+it('keeps the discovered bush visible and enables it at the exact next price', () => {
+    useBerryBushStore.setState({ berryBushes: 0 });
     useBerryStore.setState({ berries: 10 });
     render(<VillageActions />);
-    fireEvent.click(screen.getByRole('button', { name: /Berry Field/ }));
-    expect(screen.getByRole('button', { name: /Berry Field/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Berry Bush/ }));
+    expect(screen.getByRole('button', { name: /Berry Bush/ })).toBeDisabled();
     act(() => useBerryStore.setState({ berries: 10.999 }));
-    expect(screen.getByRole('button', { name: /Berry Field/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Berry Bush/ })).toBeDisabled();
     act(() => useBerryStore.setState({ berries: 11 }));
-    expect(screen.getByRole('button', { name: /Berry Field/ })).toHaveTextContent('Cost: 11 Berries');
+    expect(screen.getByRole('button', { name: /Berry Bush/ })).toHaveTextContent('Cost: 11 Berries');
 });

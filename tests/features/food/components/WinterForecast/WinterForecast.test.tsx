@@ -3,13 +3,13 @@ import { expect, it } from 'vitest';
 import { useTimeStore } from '@/store/timeStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore } from '@/store/resourceStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { TICKS_PER_DAY, WINTER_DAYS } from '@/config/game';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
 
 it('counts stored food toward the final winter day for projected residents', () => {
   useTimeStore.setState({ ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY });
-  useBerryFieldStore.setState({ berryFields: 0 });
+  useBerryBushStore.setState({ berryBushes: 0 });
   useBerryStore.setState({ berries: 1 });
   useProjectStore.setState({ stored: 7.5 });
   render(<WinterForecast population={1} />);
@@ -18,13 +18,13 @@ it('counts stored food toward the final winter day for projected residents', () 
 });
 
 it('changes the housing forecast for later winters independently of stocks', () => {
-  useBerryFieldStore.setState({ berryFields: 1 });
-  useProjectStore.setState({ protectedFields: 0, irrigation: false, stored: 0 });
+  useBerryBushStore.setState({ berryBushes: 1 });
+  useProjectStore.setState({ protectedBushes: 0, irrigation: false, stored: 0 });
   useTimeStore.setState({ ticks: 696 });
   useBerryStore.setState({ berries: 105.8 });
   const { container } = render(<WinterForecast population={2} preview />);
   expect(screen.getByText(/If all 2 housing places are filled/)).toBeVisible();
-  expect(screen.getByText(/Winter food needed/)).toHaveTextContent('17.00 berries/day · Fields produce: 3.15/day');
+  expect(screen.getByText(/Winter food needed/)).toHaveTextContent('17.00 berries/day · Bushes produce: 3.15/day');
   expect(screen.getByText(/Daily shortfall/)).toHaveTextContent('13.85 berries');
   const before = container.textContent;
   act(() => {
@@ -35,6 +35,6 @@ it('changes the housing forecast for later winters independently of stocks', () 
   expect(container.textContent).toBe(before);
   act(() => useTimeStore.setState({ ticks: 1000 }));
   expect(screen.getByText(/Winter food needed/)).toHaveTextContent('1.575/day');
-  act(() => useBerryFieldStore.setState({ berryFields: 12 }));
+  act(() => useBerryBushStore.setState({ berryBushes: 12 }));
   expect(screen.getByText(/Daily surplus/)).toHaveTextContent('1.90 berries');
 });

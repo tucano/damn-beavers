@@ -2,10 +2,10 @@ import { useCapacity, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
 import { Panel } from '@/components/common/Panel/Panel';
 import { Survey } from '../Survey/Survey';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { Hammer, Shield } from 'lucide-react';
 import { useTimeStore } from '@/store/timeStore';
-import { berryFieldCost, protectionCost } from '@/utils/buildingCosts';
+import { berryBushCost, protectionCost } from '@/utils/buildingCosts';
 import { berryHarvestPerTick, winterWindow } from '@/utils/food';
 import { MUD_PER_TICK, TICKS_PER_DAY, WORKSHOP_COST, WORKSHOP_MULTIPLIER } from '@/config/game';
 import { useProjectStore } from '@/store/projectStore';
@@ -14,16 +14,16 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 export function RiverProjects() {
   const t = useMessages();
-  const fields = useBerryFieldStore(state => state.berryFields);
+  const bushes = useBerryBushStore(state => state.berryBushes);
   const mud = useMudStore(state => state.mud);
-  const { workshop, buildWorkshop, protectedFields, protectField } = useProjectStore();
+  const { workshop, buildWorkshop, protectedBushes, protectBush } = useProjectStore();
   const rate = useProjectStore(woodPerTick);
   const mudLimit = useCapacity('mud');
-  const cost = protectionCost(protectedFields);
+  const cost = protectionCost(protectedBushes);
   const winter = useTimeStore(state => winterWindow(state.ticks).startDay);
   const digging = Math.ceil(Math.max(0, cost - mud) / MUD_PER_TICK);
-  const winterField = berryHarvestPerTick({ berryFields: 1, protectedFields: 0 }, winter) * TICKS_PER_DAY;
-  const winterGain = berryHarvestPerTick({ berryFields: 1, protectedFields: 1 }, winter) * TICKS_PER_DAY - winterField;
+  const winterBushYield = berryHarvestPerTick({ berryBushes: 1, protectedBushes: 0 }, winter) * TICKS_PER_DAY;
+  const winterGain = berryHarvestPerTick({ berryBushes: 1, protectedBushes: 1 }, winter) * TICKS_PER_DAY - winterBushYield;
   const affordable = useWoodStore(state => state.wood >= WORKSHOP_COST);
   return (
     <Panel panelId="riverbank-projects" title={t.projects} icon={Hammer}>
@@ -32,24 +32,24 @@ export function RiverProjects() {
           <p className="text-sm text-moss">{t.built(WORKSHOP_MULTIPLIER)}</p>
           <div className="flex flex-wrap justify-between gap-1 text-sm tabular-nums">
             <span className="text-bark">{t.mud} {t.formatBalance(mud)}</span>
-            <span>{t.protected(protectedFields, fields)}</span>
+            <span>{t.protected(protectedBushes, bushes)}</span>
           </div>
-          {fields > 0 && (
-            <VillageActionButton label={t.protect} icon={Shield} variant="field"
-              subLabel={t.bankCost(cost)} onClick={protectField}
-              disabled={fields <= protectedFields || mud < cost}
+          {bushes > 0 && (
+            <VillageActionButton label={t.protect} icon={Shield} variant="bush"
+              subLabel={t.bankCost(cost)} onClick={protectBush}
+              disabled={bushes <= protectedBushes || mud < cost}
               benefit={t.bankBenefit(t.formatRate(winterGain))} />
           )}
-          {fields > protectedFields && (
+          {bushes > protectedBushes && (
             <div className="space-y-1 rounded-lg bg-inset p-3 text-xs text-muted tabular-nums">
-              <p>{t.plant(berryFieldCost(fields), t.formatRate(winterField))}</p>
+              <p>{t.plant(berryBushCost(bushes), t.formatRate(winterBushYield))}</p>
               <p>{cost > mudLimit && mud < cost ? t.expandStorage(t.storageNames.mud) : digging > 0
                 ? t.digTime(digging / TICKS_PER_DAY, (digging * rate).toFixed(2))
                 : t.enoughMud}</p>
             </div>
           )}
-          <p className="text-xs text-muted">{fields <= protectedFields
-            ? t.moreFields
+          <p className="text-xs text-muted">{bushes <= protectedBushes
+            ? t.moreBushes
             : t.dig}</p>
           <Survey />
         </div>

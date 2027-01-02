@@ -1,7 +1,7 @@
 import type { PersistOptions } from 'zustand/middleware';
 import { SAVE_FORMAT_VERSION } from '@/config/runtime';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
 import { useProgressionStore } from '@/store/progressionStore';
@@ -25,7 +25,7 @@ function validMergeFields(key: string, state: Record<string, unknown>) {
     case 'wood-storage': return isNonnegativeNumber(state.wood);
     case 'mud-storage': return isNonnegativeNumber(state.mud);
     case 'progression-storage':
-      return ['berryField', 'gnawWood', 'batchWood', 'lodge'].every(field => typeof state[field] === 'boolean');
+      return ['berryBush', 'gnawWood', 'batchWood', 'lodge'].every(field => typeof state[field] === 'boolean');
     case 'time-storage':
       return isNonnegativeNumber(state.ticks) && Number.isSafeInteger(state.ticks)
         && typeof state.isPaused === 'boolean'
@@ -68,7 +68,7 @@ function saveEntry<State, Persisted>(store: {
 
 const entries = [
   saveEntry(useCapacityStore), saveEntry(useBerryStore), saveEntry(useWoodStore),
-  saveEntry(useMudStore), saveEntry(useBerryFieldStore), saveEntry(useLodgeStore),
+  saveEntry(useMudStore), saveEntry(useBerryBushStore), saveEntry(useLodgeStore),
   saveEntry(useBeaverStore), saveEntry(useProjectStore), saveEntry(useLogStore),
   saveEntry(useProgressionStore), saveEntry(useTimeStore),
 ];

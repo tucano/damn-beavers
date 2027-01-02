@@ -76,7 +76,7 @@ test.describe('lodge planning', () => {
     await game.advanceDays(50);
     await game.gather(1);
     expect(await tooltip.textContent()).toBe(before);
-    await game.button(/Berry Field/).click();
+    await game.button(/Berry Bush/).click();
     await expect(lodge).toHaveAccessibleDescription(/Daily shortfall: 13.85 berries/);
   });
 });

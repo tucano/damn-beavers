@@ -6,7 +6,7 @@ import { Briefcase } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
 import { jobIds, type JobId } from '@/types/beaver';
 import { irrigationBonusPerTick } from '@/utils/food';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { SCIENCE_PER_TICK, SURVEY_WORK, MUD_PER_TICK, TICKS_PER_DAY } from '@/config/game';
 
 interface JobButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -35,7 +35,7 @@ export function JobBoard() {
     const surveying = useProjectStore(state => state.survey !== null && state.survey < SURVEY_WORK);
     const surveyed = useProjectStore(state => state.survey === SURVEY_WORK);
     const irrigation = useProjectStore(state => state.irrigation);
-    const fields = useBerryFieldStore(state => state.berryFields);
+    const bushes = useBerryBushStore(state => state.berryBushes);
     const workersByJob: Record<JobId, number> = {
         woodGnawer: 0, mudDigger: 0, surveyor: 0, researcher: 0, irrigator: 0,
     };
@@ -66,7 +66,7 @@ export function JobBoard() {
                     const workers = workersByJob[id];
                     // Allow a stranded worker to leave a job if its unlock record was damaged.
                     if (locked && !workers) return null;
-                    const output = id === 'irrigator' ? irrigationBonusPerTick(fields, workers) : workers * production;
+                    const output = id === 'irrigator' ? irrigationBonusPerTick(bushes, workers) : workers * production;
                     return (
                         <div key={id} role="group" aria-label={label} className="bg-raised rounded-lg p-4 border border-line">
                             <div className="flex justify-between items-center mb-2">

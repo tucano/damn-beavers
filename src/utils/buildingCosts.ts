@@ -1,15 +1,15 @@
 import { DEFAULT_GAME_CONFIG } from '../config/game.ts';
 
-export function berryFieldCost(owned: number, config = DEFAULT_GAME_CONFIG) {
-    return Math.floor(config.BERRY_FIELD_BASE_COST * config.BERRY_FIELD_PRICE_RATIO ** owned);
+export function berryBushCost(owned: number, config = DEFAULT_GAME_CONFIG) {
+    return Math.floor(config.BERRY_BUSH_BASE_COST * config.BERRY_BUSH_PRICE_RATIO ** owned);
 }
 
 export function lodgeCost(owned: number, config = DEFAULT_GAME_CONFIG) {
     return Math.floor(config.LODGE_BASE_COST_WOOD * config.LODGE_PRICE_RATIO ** owned);
 }
 
-export function protectionCost(protectedFields: number, config = DEFAULT_GAME_CONFIG) {
-    const days = Math.ceil(config.FIELD_PROTECTION_BASE_DAYS * config.FIELD_PROTECTION_PRICE_RATIO ** protectedFields);
+export function protectionCost(protectedBushes: number, config = DEFAULT_GAME_CONFIG) {
+    const days = Math.ceil(config.BUSH_PROTECTION_BASE_DAYS * config.BUSH_PROTECTION_PRICE_RATIO ** protectedBushes);
     return days * config.MUD_PER_DAY;
 }
 

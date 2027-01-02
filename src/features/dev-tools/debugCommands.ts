@@ -1,7 +1,7 @@
 import { SAWMILL_LEVELS, SURVEY_WORK } from '@/config/game';
 import { DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED } from '@/config/runtime';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
 import { useProjectStore } from '@/store/projectStore';
@@ -22,8 +22,8 @@ export function grantDebugScience() {
     }));
 }
 
-export function addDebugBerryField() {
-    useBerryFieldStore.setState(({ berryFields }) => ({ berryFields: berryFields + 1 }));
+export function addDebugBerryBush() {
+    useBerryBushStore.setState(({ berryBushes }) => ({ berryBushes: berryBushes + 1 }));
 }
 
 export function addDebugLodge() {
@@ -34,9 +34,9 @@ export function addDebugWorkshop() {
     useProjectStore.setState({ workshop: true });
 }
 
-export function protectDebugField() {
-    useProjectStore.setState(state => state.protectedFields < useBerryFieldStore.getState().berryFields
-        ? { workshop: true, protectedFields: state.protectedFields + 1 }
+export function protectDebugBush() {
+    useProjectStore.setState(state => state.protectedBushes < useBerryBushStore.getState().berryBushes
+        ? { workshop: true, protectedBushes: state.protectedBushes + 1 }
         : state);
 }
 

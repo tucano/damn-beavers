@@ -1,7 +1,7 @@
 import { useBerryStore, useCapacity, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useMessages } from '@/i18n';
 import { useLodgeStore } from '@/store/lodgeStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { SaveWarning } from '@/features/saves/components/SaveWarning/SaveWarning';
 import { Briefcase, Home, Layers, Leaf, Pause, Play, TreePine, UserRound, Wheat, type LucideIcon } from 'lucide-react';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -58,7 +58,7 @@ export function AppBar() {
     const mudLimit = useCapacity('mud');
     const lodges = useLodgeStore(state => state.lodges);
     const berries = useBerryStore(state => state.berries);
-    const berryFields = useBerryFieldStore(state => state.berryFields);
+    const berryBushes = useBerryBushStore(state => state.berryBushes);
     const population = useBeaverStore(state => state.beavers.length);
     const employed = useBeaverStore(state => state.beavers.filter(beaver => beaver.job).length);
     const mud = useMudStore(state => state.mud);
@@ -104,7 +104,7 @@ export function AppBar() {
                     {wood > 0 && <Resource id="wood" limit={woodLimit} label={t.wood} value={t.formatBalance(wood)} color="text-bark" icon={TreePine} />}
                     {mud > 0 && <Resource id="mud" limit={mudLimit} label={t.mud} value={t.formatBalance(mud)} color="text-river" icon={Layers} />}
                     <Resource id="berry" limit={berryLimit} label={t.berries} value={t.formatBalance(berries)} color="text-moss" icon={Leaf}>
-                        <ResourceDetail label={t.fields} value={berryFields} icon={Wheat} />
+                        <ResourceDetail label={t.bushes} value={berryBushes} icon={Wheat} />
                     </Resource>
                 </dl>
                 <AppMenu />

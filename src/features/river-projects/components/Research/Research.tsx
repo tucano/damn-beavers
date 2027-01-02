@@ -3,7 +3,7 @@ import { useMessages } from '@/i18n';
 import { sawmillCost } from '@/utils/buildingCosts';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { Axe, Warehouse, Waves } from 'lucide-react';
-import { SAWMILL_LEVELS, SAWMILL_MULTIPLIER, IRRIGATOR_FIELDS, IRRIGATION_PER_FIELD, RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, TICKS_PER_DAY } from '@/config/game';
+import { SAWMILL_LEVELS, SAWMILL_MULTIPLIER, IRRIGATOR_BUSHES, IRRIGATION_PER_BUSH, RESEARCH_COST, STORE_CAPACITY, STORE_WOOD, TICKS_PER_DAY } from '@/config/game';
 import { useProjectStore } from '@/store/projectStore';
 import { VillageActionButton } from '@/components/common/VillageActionButton/VillageActionButton';
 
@@ -35,9 +35,9 @@ export function Research() {
       {irrigation ? (
         <p className="text-sm text-moss">{t.irrigated}</p>
       ) : (
-        <VillageActionButton label={t.irrigation} icon={Waves} variant="field"
+        <VillageActionButton label={t.irrigation} icon={Waves} variant="bush"
           subLabel={t.scienceCost(RESEARCH_COST)}
-          benefit={t.irrigationBenefit(IRRIGATOR_FIELDS, (IRRIGATION_PER_FIELD * TICKS_PER_DAY).toFixed(2))}
+          benefit={t.irrigationBenefit(IRRIGATOR_BUSHES, (IRRIGATION_PER_BUSH * TICKS_PER_DAY).toFixed(2))}
           disabled={science < RESEARCH_COST} onClick={() => research('irrigation')} />
       )}
       {storage ? (

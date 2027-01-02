@@ -37,7 +37,7 @@ The browser passes `DEFAULT_GAME_CONFIG` to the shared tick engine. In code, pas
 
 ## Documentation
 
-Edit the `.md.in` file beside each generated guide. Use double braces around a [game constant](constants.md), such as `BERRY_FIELD_BASE_COST` for the first field price (see [the README template](../README.md.in)). [The generator](../scripts/docs.ts) also calculates calendar boundaries, real-time durations and food requirements. Keep recorded test and simulation results fixed until the experiments are repeated.
+Edit the `.md.in` file beside each generated guide. Use double braces around a [game constant](constants.md), such as `BERRY_BUSH_BASE_COST` for the first bush price (see [the README template](../README.md.in)). [The generator](../scripts/docs.ts) also calculates calendar boundaries, real-time durations and food requirements. Keep recorded test and simulation results fixed until the experiments are repeated.
 
 Run `npm run docs:build` to refresh the Markdown and commit it alongside the templates. The npm `prebuild` hook also refreshes it before `npm run build`. CI runs `npm run docs:check` before building to catch stale files without rewriting them.
 
@@ -68,13 +68,13 @@ Give players only the goal. Watch what they use to decide. Each linked Chrome te
 
 | Test | Goal | What to check |
 | --- | --- | --- |
-| [J01](../tests/e2e/journeys/first-steps.spec.ts) | Grow food automatically | Do players notice the first field at 10 berries? |
+| [J01](../tests/e2e/journeys/first-steps.spec.ts) | Grow food automatically | Do players notice the first bush at 10 berries? |
 | [J02](../tests/e2e/journeys/first-lodge.spec.ts) | Build a lodge | Can they predict how much food conversion leaves? |
 | [J03](../tests/e2e/journeys/first-worker.spec.ts) | Produce wood | Do they know arrivals need jobs? |
 | [J04](../tests/e2e/journeys/survive-winter.spec.ts) | Feed two beavers until spring | Which numbers guide the last purchase? |
 | [J05](../tests/e2e/journeys/return-to-colony.spec.ts) | Return to a paused colony | Can they tell whether time resumed? |
 
-For a second winter, play through day 500. Record when players build, protect fields and start research. In autumn, note staffing, fields, banks and food before and after conversion. Ask who will survive. Track original residents because arrivals can hide deaths.
+For a second winter, play through day 500. Record when players build, protect bushes and start research. In autumn, note staffing, bushes, banks and food before and after conversion. Ask who will survive. Track original residents because arrivals can hide deaths.
 
 For new tests, use the [game fixture](../tests/e2e/fixtures/game.fixture.ts), player controls and visible outcomes. The browser clock starts frozen. Use `game.advanceDays(1)` to advance a day.
 

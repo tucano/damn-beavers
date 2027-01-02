@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/game.fixture';
 
-test.use({ colony: { fields: 1 } });
+test.use({ colony: { bushes: 1 } });
 
 for (const choice of ['advance', 'skip', 'paused']) {
   test('return after an hour away: ' + choice, async ({ game, page }) => {
@@ -10,7 +10,7 @@ for (const choice of ['advance', 'skip', 'paused']) {
     await page.clock.setSystemTime(new Date('2026-01-01T11:00:06Z'));
     await page.reload();
     if (choice !== 'paused') {
-      await expect(page.getByText(/From Year 2, unprotected fields yield 25%/)).toBeVisible();
+      await expect(page.getByText(/From Year 2, unprotected bushes yield 25%/)).toBeVisible();
       await expect(game.button(/^Advance 400 days$/)).toBeVisible();
       await expect(game.button(/Gather Berries/)).toHaveCount(0);
       await game.button(choice === 'advance' ? /^Advance 400 days$/ : /Skip elapsed time/).click();

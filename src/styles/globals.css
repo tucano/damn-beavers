@@ -62,7 +62,7 @@
 
   .action[data-variant="berries"] { --action-color: theme('colors.gold'); }
   .action[data-variant="wood"] { --action-color: theme('colors.bark'); }
-  .action[data-variant="field"] { --action-color: theme('colors.moss'); }
+  .action[data-variant="bush"] { --action-color: theme('colors.moss'); }
   .action[data-variant="lodge"] { --action-color: theme('colors.river'); }
 
   .action[data-variant="berries"]:not(:disabled) {

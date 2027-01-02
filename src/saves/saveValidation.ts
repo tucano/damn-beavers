@@ -91,12 +91,12 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       }
       if (survey != null && !validSurvey) reportDamage();
       if (typeof state.workshop !== 'boolean') reportDamage();
-      if (state.protectedFields !== undefined && !isCount(state.protectedFields)) reportDamage();
+      if (state.protectedBushes !== undefined && !isCount(state.protectedBushes)) reportDamage();
       const progress: ProjectProgress = {
         ...research,
         survey: validSurvey ? survey : null,
         workshop: state.workshop === true,
-        protectedFields: state.workshop === true && isCount(state.protectedFields) ? state.protectedFields : 0,
+        protectedBushes: state.workshop === true && isCount(state.protectedBushes) ? state.protectedBushes : 0,
       };
       return { version, state: progress };
     }
@@ -105,9 +105,9 @@ export function readSave(key: string, raw: string, reportDamage: () => void) {
       if (!Array.isArray(state.logs) || logs.length !== state.logs.length) reportDamage();
       return { version, state: { logs } };
     }
-    case 'berry-field-storage':
+    case 'berry-bush-storage':
     case 'lodge-storage': {
-      const field = key === 'lodge-storage' ? 'lodges' : 'berryFields';
+      const field = key === 'lodge-storage' ? 'lodges' : 'berryBushes';
       const count = state[field];
       if (!isCount(count)) reportDamage();
       return { version, state: { [field]: isCount(count) ? count : 0 } };

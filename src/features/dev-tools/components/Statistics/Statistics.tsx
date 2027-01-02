@@ -4,7 +4,7 @@ import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useTimeStore } from '@/store/timeStore';
 import { foodStatus } from '@/features/food/foodStatus';
@@ -16,17 +16,17 @@ export function Statistics() {
     const berries = useBerryStore((state) => state.berries);
     const beavers = useBeaverStore((state) => state.beavers);
     const wood = useWoodStore((state) => state.wood);
-    const berryFields = useBerryFieldStore((state) => state.berryFields);
+    const berryBushes = useBerryBushStore((state) => state.berryBushes);
     const lodges = useLodgeStore((state) => state.lodges);
 
     const day = useTimeStore(state => state.days);
     const followingDay = useTimeStore(state => dayAtTick(state.ticks + 1));
     const irrigators = useIrrigators();
     const stored = useProjectStore(state => state.stored);
-    const protectedFields = useProjectStore(state => state.protectedFields);
+    const protectedBushes = useProjectStore(state => state.protectedBushes);
     const totalCapacity = housingCapacity(lodges);
     const { harvest, demand, net, meal, recovering, arrivalsPaused } = foodStatus({
-        beavers, capacity: totalCapacity, fields: { berryFields, protectedFields },
+        beavers, capacity: totalCapacity, bushes: { berryBushes, protectedBushes },
         irrigators, berries, stored, day, followingDay,
     });
 
@@ -59,9 +59,9 @@ export function Statistics() {
                     </div>
                 )}
                 <div className="stat-row">
-                    <span className="text-muted">{t.fields}</span>
-                    <span data-testid="berry-field-count-stats" className="tabular-nums text-ink">
-                        {berryFields}
+                    <span className="text-muted">{t.bushes}</span>
+                    <span data-testid="berry-bush-count-stats" className="tabular-nums text-ink">
+                        {berryBushes}
                     </span>
                 </div>
                 <div className="stat-row">

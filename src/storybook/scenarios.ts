@@ -2,7 +2,7 @@ import { DAYS_IN_YEAR, MAX_BEAVER_HEALTH, SURVEY_WORK, TICKS_PER_DAY } from '@/c
 import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { recoveredSaves, useSaveError } from '@/saves/saveStorage';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import {
   getCapacity, useBerryStore, useCapacityStore, useMudStore, useWoodStore,
 } from '@/store/resourceStore';
@@ -30,7 +30,7 @@ function resetWith<T>(store: { getInitialState: () => T; setState: (state: T, re
 }
 
 const resetStores = [
-  resetWith(useBeaverStore), resetWith(useBerryFieldStore), resetWith(useBerryStore),
+  resetWith(useBeaverStore), resetWith(useBerryBushStore), resetWith(useBerryStore),
   resetWith(useCapacityStore), resetWith(useLodgeStore), resetWith(useLogStore),
   resetWith(useMudStore), resetWith(useProgressionStore), resetWith(useProjectStore),
   resetWith(useTimeStore), resetWith(useWoodStore), resetWith(usePanelPreferencesStore), resetWith(useSaveError),
@@ -71,16 +71,16 @@ export function seedPreview({
   }
   useBeaverStore.setState({ beavers });
   useLodgeStore.setState({ lodges: surveyed ? 2 : 1 });
-  useBerryFieldStore.setState({ berryFields: 6 });
+  useBerryBushStore.setState({ berryBushes: 6 });
   useBerryStore.setState({ berries: fullStorage ? getCapacity('berries') : winter ? 12 : 480 });
   useWoodStore.setState({ wood: fullStorage ? getCapacity('wood') : 70 });
   useMudStore.setState({ mud: fullStorage ? getCapacity('mud') : workshop ? 14 : 0 });
   useProjectStore.setState({
     workshop, survey, science: surveyed ? 25 : 0,
-    protectedFields: stage === 'research' ? 2 : 0,
+    protectedBushes: stage === 'research' ? 2 : 0,
     irrigation: stage === 'research', storage: stage === 'research', stored: stage === 'research' ? 150 : 0,
   });
-  useProgressionStore.setState({ berryField: true, gnawWood: true, batchWood: true, lodge: true });
+  useProgressionStore.setState({ berryBush: true, gnawWood: true, batchWood: true, lodge: true });
   const timestamp = Date.UTC(2026, 0, 1, 12);
   useLogStore.setState({ logs: [
     { id: 'preview-1', message: winter ? 'Food reserves are running low.' : 'Willow joined the colony.',

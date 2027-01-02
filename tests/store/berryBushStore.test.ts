@@ -1,71 +1,71 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { useBeaverStore } from '@/store/beaverStore';
 import {
     FIRST_WINTER_YIELD,
     SPRING_YIELD,
-    BERRY_FIELD_BASE_COST,
-    BERRY_FIELD_PRODUCTION_PER_TICK,
+    BERRY_BUSH_BASE_COST,
+    BERRY_BUSH_PRODUCTION_PER_TICK,
     TICKS_PER_DAY,
     WINTER_DAYS,
     SPRING_DAYS,
     SUMMER_DAYS
 } from '@/config/game';
 
-describe('useBerryFieldStore', () => {
+describe('useBerryBushStore', () => {
   beforeEach(() => {
     act(() => {
-      useBerryFieldStore.getState().reset();
+      useBerryBushStore.getState().reset();
       useBerryStore.getState().reset();
       useTimeStore.getState().reset();
       useBeaverStore.getState().reset();
     });
   });
 
-  it('should have 0 berry fields initially', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
-    expect(result.current.berryFields).toBe(0);
+  it('should have 0 berry bushes initially', () => {
+    const { result } = renderHook(() => useBerryBushStore());
+    expect(result.current.berryBushes).toBe(0);
   });
 
-  it('should not build a berry field if not enough berries', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+  it('should not build a berry bush if not enough berries', () => {
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      result.current.buildBerryField();
+      result.current.plantBerryBush();
     });
 
-    expect(result.current.berryFields).toBe(0);
+    expect(result.current.berryBushes).toBe(0);
   });
 
-  it('should build a berry field if enough berries', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+  it('should build a berry bush if enough berries', () => {
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
+      useBerryStore.getState().adjustBalance(BERRY_BUSH_BASE_COST);
     });
 
     act(() => {
-      result.current.buildBerryField();
+      result.current.plantBerryBush();
     });
 
-    expect(result.current.berryFields).toBe(1);
+    expect(result.current.berryBushes).toBe(1);
     expect(useBerryStore.getState().berries).toBe(0);
   });
 
-  it('should increase berries daily based on fields and season', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+  it('should increase berries daily based on bushes and season', () => {
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
-      result.current.buildBerryField();
+      useBerryStore.getState().adjustBalance(BERRY_BUSH_BASE_COST);
+      result.current.plantBerryBush();
       // Reset berries after build to easily track production
       useBerryStore.getState().reset();
     });
 
-    expect(result.current.berryFields).toBe(1);
+    expect(result.current.berryBushes).toBe(1);
 
     // Day 0 is Winter.
     // Tick to Day 1.
@@ -74,15 +74,15 @@ describe('useBerryFieldStore', () => {
     });
 
     // Daily production = PER_TICK * TICKS_PER_DAY
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * FIRST_WINTER_YIELD);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_BUSH_PRODUCTION_PER_TICK * TICKS_PER_DAY * FIRST_WINTER_YIELD);
   });
 
   it('should use Spring modifier', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
-      result.current.buildBerryField();
+      useBerryStore.getState().adjustBalance(BERRY_BUSH_BASE_COST);
+      result.current.plantBerryBush();
 
       // Jump to Spring
       useTimeStore.getState().advanceDays(WINTER_DAYS);
@@ -96,15 +96,15 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().advanceDays(1);
     });
 
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * SPRING_YIELD);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_BUSH_PRODUCTION_PER_TICK * TICKS_PER_DAY * SPRING_YIELD);
   });
 
   it('should use Summer modifier (1.0x)', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
-      result.current.buildBerryField();
+      useBerryStore.getState().adjustBalance(BERRY_BUSH_BASE_COST);
+      result.current.plantBerryBush();
 
       // Jump to Summer
       useTimeStore.getState().advanceDays(WINTER_DAYS + SPRING_DAYS);
@@ -117,15 +117,15 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().advanceDays(1);
     });
 
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_BUSH_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);
   });
 
   it('should use Autumn modifier (1.0x)', () => {
-    const { result } = renderHook(() => useBerryFieldStore());
+    const { result } = renderHook(() => useBerryBushStore());
 
     act(() => {
-      useBerryStore.getState().adjustBalance(BERRY_FIELD_BASE_COST);
-      result.current.buildBerryField();
+      useBerryStore.getState().adjustBalance(BERRY_BUSH_BASE_COST);
+      result.current.plantBerryBush();
 
       // Jump to Autumn
       useTimeStore.getState().advanceDays(WINTER_DAYS + SPRING_DAYS + SUMMER_DAYS);
@@ -138,6 +138,6 @@ describe('useBerryFieldStore', () => {
       useTimeStore.getState().advanceDays(1);
     });
 
-    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_FIELD_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);
+    expect(useBerryStore.getState().berries).toBeCloseTo(BERRY_BUSH_PRODUCTION_PER_TICK * TICKS_PER_DAY * 1.0);
   });
 });

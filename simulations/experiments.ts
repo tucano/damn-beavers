@@ -1,16 +1,16 @@
 import { DEFAULT_GAME_CONFIG } from '../src/config/game.ts';
 import type { JobId } from '../src/types/beaver.ts';
-import { berryFieldCost, lodgeCost, sawmillCost } from '../src/utils/buildingCosts.ts';
+import { berryBushCost, lodgeCost, sawmillCost } from '../src/utils/buildingCosts.ts';
 import { berryHarvestPerTick } from '../src/utils/food.ts';
 import { housingCapacity, woodPerTick } from '../src/utils/economy.ts';
 import { createRun, draw } from './model.ts';
 
 export const openings = [
-  { strategy: 'farm', fields: 28, stores: 0, mills: 0, workshopAfter: 1 },
-  { strategy: 'housing', fields: 12, stores: 0, mills: 0, workshopAfter: 2 },
-  { strategy: 'storage', fields: 20, stores: 2, mills: 0, workshopAfter: 1 },
-  { strategy: 'research', fields: 20, stores: 0, mills: 'max' as const, workshopAfter: 1 },
-  { strategy: 'balanced', fields: 20, stores: 1, mills: 1, workshopAfter: 1 },
+  { strategy: 'farm', bushes: 28, stores: 0, mills: 0, workshopAfter: 1 },
+  { strategy: 'housing', bushes: 12, stores: 0, mills: 0, workshopAfter: 2 },
+  { strategy: 'storage', bushes: 20, stores: 2, mills: 0, workshopAfter: 1 },
+  { strategy: 'research', bushes: 20, stores: 0, mills: 'max' as const, workshopAfter: 1 },
+  { strategy: 'balanced', bushes: 20, stores: 1, mills: 1, workshopAfter: 1 },
 ];
 
 export function progression(seed: number, limited: boolean, plan: typeof openings[number], config = DEFAULT_GAME_CONFIG) {
@@ -28,11 +28,11 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
     return c.wood >= cost;
   }
   function purchase(day: number) {
-    if (c.berryFields < plan.fields) {
-      const cost = berryFieldCost(c.berryFields, config);
+    if (c.berryBushes < plan.bushes) {
+      const cost = berryBushCost(c.berryBushes, config);
       if (c.berries < cost) return false;
       c.berries -= cost;
-      c.berryFields++;
+      c.berryBushes++;
       return true;
     }
     if (limited && run.buildings.berries < plan.stores) {
@@ -93,7 +93,7 @@ export function progression(seed: number, limited: boolean, plan: typeof opening
   if (!dates.fourthLodge) longestWait = Math.max(longestWait, config.DAYS_IN_YEAR - lastPurchase);
   return {
     ...run.metrics(), strategy: plan.strategy, ...dates, reachedFour: Number(!!dates.fourthLodge),
-    idleDays, longestWait, fields: c.berryFields, lodges: c.lodges, mills: c.sawmill,
+    idleDays, longestWait, bushes: c.berryBushes, lodges: c.lodges, mills: c.sawmill,
     berriesDay: berryHarvestPerTick(c, config.DAYS_IN_YEAR - 1, 0, config) * config.TICKS_PER_DAY,
     woodDay: c.beavers.filter(b => b.job === 'woodGnawer').length * woodPerTick(c, config) * config.TICKS_PER_DAY,
     winterStock: c.berries,
@@ -114,9 +114,9 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
   const c = run.state;
   // Matched established colonies at the beginning of spring, before stockpiling.
   const sample = (index: number, max: number) => Math.floor(draw(seed, -index) * (max + 1));
-  c.berryFields = 12 + sample(1, 16);
+  c.berryBushes = 12 + sample(1, 16);
   c.lodges = 3 + sample(2, 2);
-  c.protectedFields = sample(3, plan.banks);
+  c.protectedBushes = sample(3, plan.banks);
   const irrigators = sample(4, plan.irrigators);
   c.irrigation = true;
   c.workshop = true;
@@ -163,8 +163,8 @@ export function survival(seed: number, limited: boolean, plan: typeof preparatio
     }
   }
   return {
-    ...run.metrics(), strategy: plan.strategy, fields: c.berryFields, lodges: c.lodges,
-    banks: c.protectedFields, irrigators, winterStock, winterDeaths, noDeaths: Number(!winterDeaths),
+    ...run.metrics(), strategy: plan.strategy, bushes: c.berryBushes, lodges: c.lodges,
+    banks: c.protectedBushes, irrigators, winterStock, winterDeaths, noDeaths: Number(!winterDeaths),
     springHealth, recovered, cleanWinters,
   };
 }

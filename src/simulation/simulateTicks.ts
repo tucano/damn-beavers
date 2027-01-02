@@ -1,6 +1,6 @@
 import { DEFAULT_GAME_CONFIG } from '@/config/game';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useLogStore } from '@/store/logStore';
 import { useProjectStore } from '@/store/projectStore';
@@ -23,7 +23,7 @@ export function simulateTicks(start: number, end: number) {
   const state = {
     ...projects,
     beavers: colony.beavers,
-    berryFields: useBerryFieldStore.getState().berryFields,
+    berryBushes: useBerryBushStore.getState().berryBushes,
     lodges: useLodgeStore.getState().lodges,
     berries: useBerryStore.getState().berries,
     wood: useWoodStore.getState().wood,

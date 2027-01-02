@@ -1,6 +1,6 @@
 import { test, expect, type Game } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, berries: 4170, fields: 6, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { lodges: 1, berries: 4170, bushes: 6, residents: ['Ash', 'Fir'] } });
 
 async function fundSurvey(game: Game, remainingWood = '0.00') {
   await game.button(/Convert surplus/).click();
@@ -32,7 +32,7 @@ test('survey work survives pause and reload and releases both workers', async ({
 });
 
 test.describe('research after surveying', () => {
-  test.use({ colony: { lodges: 1, berries: 6170, fields: 6, residents: ['Ash', 'Fir'] } });
+  test.use({ colony: { lodges: 1, berries: 6170, bushes: 6, residents: ['Ash', 'Fir'] } });
 
   test('research both branches, irrigate and safeguard loose berries', async ({ game, page }) => {
     await fundSurvey(game, '20.00');

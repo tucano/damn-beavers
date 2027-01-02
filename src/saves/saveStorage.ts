@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type { PersistStorage, StorageValue } from 'zustand/middleware';
 import { isRecord, readSave } from './saveValidation';
 
-export const SAVE_KEY = `${storagePrefix}:save`;
+export const SAVE_KEY = `${storagePrefix}:save:v${SAVE_FORMAT_VERSION}`;
 export type SaveRecords = Record<string, string>;
 type SaveError = 'read' | 'version' | 'quota' | 'denied' | 'write' | null;
 class UnsupportedSaveVersion extends Error {}

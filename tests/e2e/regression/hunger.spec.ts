@@ -6,7 +6,7 @@ test.use({ viewport: { width: 390, height: 800 } });
 test.beforeEach(async ({ page, saveKey }) => {
   const value = saveSnapshot({
     'time-storage': { ticks: (WINTER_DAYS - 1) * TICKS_PER_DAY, isPaused: true },
-    'berry-field-storage': { berryFields: 5 },
+    'berry-bush-storage': { berryBushes: 5 },
     'lodge-storage': { lodges: 1 },
     'beaver-storage': { beavers: [
       { name: 'Ash', health: 100, age: 99, birthday: 0, job: 'woodGnawer' },

@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, berries: 2670, fields: 6, residents: ['Ash', 'Fir'] } });
+test.use({ colony: { lodges: 1, berries: 2670, bushes: 6, residents: ['Ash', 'Fir'] } });
 
 test('build a workshop once and keep its boost on reload', async ({ game, page }) => {
   if (test.info().project.name === 'development') {
@@ -21,23 +21,23 @@ test('build a workshop once and keep its boost on reload', async ({ game, page }
   await expect(game.stat('wood')).toHaveText('0.72');
 });
 
-test('dig mud and protect a winter field across reload', async ({ game, page }) => {
+test('dig mud and protect a winter bush across reload', async ({ game, page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await expect(game.button(/^Assign 1 Mud Digger$/)).toHaveCount(0);
   await game.button(/Convert surplus/).click();
   await game.button(/Build Workshop/).click();
   await expect(page.getByText(/Switching a Wood Gnawer/)).toContainText('2.16 wood');
   await game.button(/^Assign 1 Mud Digger$/).click();
-  await expect(game.button(/Protect Field/)).toBeDisabled();
+  await expect(game.button(/Protect Bush/)).toBeDisabled();
   await game.advanceDays(6);
   const counter = page.getByTestId('mud-count-header');
   await expect(counter).toHaveText('7.50');
   await expect(page.getByText('Mud 7.50')).toBeVisible();
-  await game.button(/Protect Field/).click();
+  await game.button(/Protect Bush/).click();
   await expect(counter).toHaveCount(0);
   await page.reload();
-  await expect(game.button(/Protect Field/)).toContainText('8.75 Mud');
-  await expect(page.getByText('Protected fields 1/6')).toBeVisible();
+  await expect(game.button(/Protect Bush/)).toContainText('8.75 Mud');
+  await expect(page.getByText('Protected bushes 1/6')).toBeVisible();
   await expect(page.getByText('Mud 0.00')).toBeVisible();
   if (test.info().project.name === 'development') {
     await expect(page.getByText('+22.05 − 17.00')).toBeVisible();

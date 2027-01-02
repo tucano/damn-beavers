@@ -6,7 +6,7 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 it('keeps costs visible while disabled and handles enabled clicks', () => {
   const onClick = vi.fn();
-  const props = { label: 'Plant', subLabel: '10 berries', icon: Wheat, variant: 'field' as const, onClick };
+  const props = { label: 'Plant', subLabel: '10 berries', icon: Wheat, variant: 'bush' as const, onClick };
   const { rerender } = render(<VillageActionButton {...props} disabled />);
   const button = screen.getByRole('button', { name: /Plant/ });
   expect(button).toHaveTextContent('10 berries');
@@ -19,7 +19,7 @@ it('keeps costs visible while disabled and handles enabled clicks', () => {
 
 it('shows extra details on focus for disabled actions and dismisses them with Escape', async () => {
   const user = userEvent.setup();
-  render(<VillageActionButton label="Plant" subLabel="10 berries" icon={Wheat} variant="field"
+  render(<VillageActionButton label="Plant" subLabel="10 berries" icon={Wheat} variant="bush"
     disabled onClick={() => {}} tooltip="Produces berries each day." />);
   const button = screen.getByRole('button', { name: /Plant/ });
   expect(button).toHaveAccessibleDescription('Produces berries each day.');

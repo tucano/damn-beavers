@@ -53,12 +53,12 @@ test('grows a colony and preserves jobs and mud on reload', async ({ game, page,
   const resume = game.button(/^Resume$/);
   await expect(game.jobs).toHaveCount(0);
   await expect(mud).toHaveText('37.00');
-  await expect(game.button(/Berry Field/)).toHaveCount(0);
+  await expect(game.button(/Berry Bush/)).toHaveCount(0);
   await expect(game.button(/Lodge/)).toHaveCount(0);
   await pause.click();
   await game.gather(92);
-  for (let i = 0; i < 6; i++) await game.button(/Berry Field/).click();
-  await expect(game.button(/Berry Field/)).toBeDisabled();
+  for (let i = 0; i < 6; i++) await game.button(/Berry Bush/).click();
+  await expect(game.button(/Berry Bush/)).toBeDisabled();
   await expect(game.stat('berry')).toHaveText('1.00');
   await resume.click();
   await game.advanceDays(100);

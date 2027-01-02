@@ -11,7 +11,7 @@ interface VillageActionButtonProps {
     tooltip?: React.ReactNode;
     children?: React.ReactNode;
     icon: LucideIcon;
-    variant: 'berries' | 'wood' | 'field' | 'lodge';
+    variant: 'berries' | 'wood' | 'bush' | 'lodge';
 }
 
 export function VillageActionButton({

@@ -3,14 +3,14 @@ import { readSave } from '@/saves/saveValidation';
 
 it.each([
   [{ workshop: true }, true, 0, false],
-  [{ workshop: true, protectedFields: 3 }, true, 3, false],
-  [{ workshop: true, protectedFields: -1 }, true, 0, true],
-  [{ workshop: 'true', protectedFields: 3 }, false, 0, true],
-  [{ workshop: false, protectedFields: 0 }, false, 0, false],
-] as const)('restores project data safely from %j', (state, workshop, protectedFields, damaged) => {
+  [{ workshop: true, protectedBushes: 3 }, true, 3, false],
+  [{ workshop: true, protectedBushes: -1 }, true, 0, true],
+  [{ workshop: 'true', protectedBushes: 3 }, false, 0, true],
+  [{ workshop: false, protectedBushes: 0 }, false, 0, false],
+] as const)('restores project data safely from %j', (state, workshop, protectedBushes, damaged) => {
   const report = vi.fn();
   const raw = JSON.stringify({ state: { ...state, reset: 'invalid' } });
-  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedFields, survey: null, sawmill: 0, science: 0, stored: 0, irrigation: false, storage: false });
+  expect(readSave('project-storage', raw, report)?.state).toEqual({ workshop, protectedBushes, survey: null, sawmill: 0, science: 0, stored: 0, irrigation: false, storage: false });
   expect(report).toHaveBeenCalledTimes(Number(damaged));
 });
 

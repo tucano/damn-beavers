@@ -4,7 +4,7 @@ import { expect, it, beforeEach } from 'vitest';
 import { useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { AppBar } from '@/components/layout/AppBar/AppBar';
 import { exportGameSave } from '@/saves/saveTransfer';
 import { LODGE_CAPACITY } from '@/config/game';
@@ -15,7 +15,7 @@ beforeEach(() => {
     useWoodStore.getState().reset();
     useLodgeStore.getState().reset();
     useBeaverStore.getState().reset();
-    useBerryFieldStore.getState().reset();
+    useBerryBushStore.getState().reset();
 });
 
 it('shows only berries until balances or housing make other counters relevant', () => {
@@ -35,19 +35,19 @@ it('shows only berries until balances or housing make other counters relevant', 
     expect(screen.getAllByRole('term').map(term => term.textContent)).toEqual(['Beavers', 'Berries']);
 });
 
-it('updates housing, employment and berry field counts as the colony grows', () => {
+it('updates housing, employment and berry bush counts as the colony grows', () => {
     render(<AppBar />);
-    expect(screen.getByTitle('Berry Fields')).toHaveTextContent('Berry Fields 0');
+    expect(screen.getByTitle('Berry Bushes')).toHaveTextContent('Berry Bushes 0');
 
     act(() => {
         useLodgeStore.setState({ lodges: 1 });
-        useBerryFieldStore.setState({ berryFields: 3 });
+        useBerryBushStore.setState({ berryBushes: 3 });
         useBeaverStore.getState().addBeavers(2);
     });
     expect(screen.getByTestId('beaver-count-header').parentElement).toHaveTextContent(`2 / ${LODGE_CAPACITY}`);
     expect(screen.getByTitle('Employed')).toHaveTextContent('Employed 0');
     expect(screen.getByTitle('Unemployed')).toHaveTextContent('Unemployed 2');
-    expect(screen.getByTitle('Berry Fields')).toHaveTextContent('Berry Fields 3');
+    expect(screen.getByTitle('Berry Bushes')).toHaveTextContent('Berry Bushes 3');
 
     act(() => {
         useLodgeStore.setState({ lodges: 2 });

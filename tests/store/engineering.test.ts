@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from 'vitest';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
 import { useProjectStore } from '@/store/projectStore';
@@ -10,7 +10,7 @@ function setup() {
   useTimeStore.getState().reset();
   useProjectStore.getState().reset();
   useProjectStore.setState({ workshop: true, survey: SURVEY_WORK });
-  useBerryFieldStore.setState({ berryFields: 6 });
+  useBerryBushStore.setState({ berryBushes: 6 });
   useBerryStore.setState({ berries: 0 });
   useBeaverStore.getState().reset();
   useBeaverStore.getState().addBeavers(4);

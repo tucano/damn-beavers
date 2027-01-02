@@ -61,7 +61,7 @@ test('Reset All requires confirmation and restarts an empty colony at normal spe
   await reset(page, 'Reset All', true);
   await expect(page.getByTestId('beaver-count-header')).toHaveCount(0);
   await expect(game.jobs).toHaveCount(0);
-  for (const action of [/Berry Field/, /Gnaw Wood/, /Convert surplus/, /Build Lodge/]) {
+  for (const action of [/Berry Bush/, /Gnaw Wood/, /Convert surplus/, /Build Lodge/]) {
     await expect(game.button(action)).toHaveCount(0);
   }
   await expect(game.button(/^Gather Berries/)).toBeVisible();

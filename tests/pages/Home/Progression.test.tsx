@@ -3,7 +3,7 @@ import { usePanelPreferencesStore } from '@/store/panelPreferencesStore';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { useLodgeStore } from '@/store/lodgeStore';
 import { useProjectStore } from '@/store/projectStore';
@@ -27,7 +27,7 @@ beforeEach(() => {
   useBerryStore.getState().reset();
   useLodgeStore.getState().reset();
   useProjectStore.getState().reset();
-  useBerryFieldStore.setState({ berryFields: 1 });
+  useBerryBushStore.setState({ berryBushes: 1 });
 });
 
 it.each([true, false])('waits for the return decision, advance = %s', advance => {
@@ -40,7 +40,7 @@ it.each([true, false])('waits for the return decision, advance = %s', advance =>
   expect(useBerryStore.getState().berries).toBeCloseTo(advance ? 1000 : 0);
 });
 
-it('unlocks digging, updates the winter balance and stops at the last field', () => {
+it('unlocks digging, updates the winter balance and stops at the last bush', () => {
   useTimeStore.getState().setPaused(true);
   useLodgeStore.setState({ lodges: 1 });
   useWoodStore.setState({ wood: 25 });
@@ -52,14 +52,14 @@ it('unlocks digging, updates the winter balance and stops at the last field', ()
   fireEvent.click(screen.getByRole('button', { name: 'Assign 1 Mud Digger' }));
   expect(screen.getByTestId('beaver-item-0')).toHaveTextContent('Mud Digger');
   expect(screen.getByText(/Assign a Mud Digger/)).toBeVisible();
-  const protect = projects.getByRole('button', { name: /Protect Field/ });
+  const protect = projects.getByRole('button', { name: /Protect Bush/ });
   expect(screen.getByText(/Enough mud to protect/)).toBeVisible();
   expect(protect).toHaveTextContent('+3.15 berries per winter day');
   fireEvent.click(protect);
   expect(screen.getByText('+6.30 − 8.50')).toBeVisible();
   expect(screen.getByText('Mud 2.50')).toBeVisible();
   expect(protect).toBeDisabled();
-  expect(screen.getByText(/Plant another field/)).toBeVisible();
+  expect(screen.getByText(/Plant another bush/)).toBeVisible();
 });
 
 it('takes a colony from survey funding to both research branches and protected meals', () => {

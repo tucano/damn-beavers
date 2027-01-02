@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { saveStorage } from '@/saves/saveStorage';
 
-const initial = { berryField: false, gnawWood: false, batchWood: false, lodge: false };
+const initial = { berryBush: false, gnawWood: false, batchWood: false, lodge: false };
 type Discoveries = typeof initial;
 
 interface ProgressionState extends Discoveries {
@@ -16,12 +16,12 @@ export const useProgressionStore = create<ProgressionState>()(persist(
         discover: available => {
             const current = get();
             const next = {
-                berryField: current.berryField || available.berryField,
+                berryBush: current.berryBush || available.berryBush,
                 gnawWood: current.gnawWood || available.gnawWood,
                 batchWood: current.batchWood || available.batchWood,
                 lodge: current.lodge || available.lodge,
             };
-            if (next.berryField === current.berryField && next.gnawWood === current.gnawWood
+            if (next.berryBush === current.berryBush && next.gnawWood === current.gnawWood
                 && next.batchWood === current.batchWood && next.lodge === current.lodge) return;
             set(next);
         },
@@ -34,7 +34,7 @@ export const useProgressionStore = create<ProgressionState>()(persist(
             const data = saved as Partial<Discoveries> | undefined;
             return {
                 ...current,
-                berryField: data?.berryField === true,
+                berryBush: data?.berryBush === true,
                 gnawWood: data?.gnawWood === true,
                 batchWood: data?.batchWood === true,
                 lodge: data?.lodge === true,

@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/game.fixture';
 
-test.use({ colony: { lodges: 1, residents: ['Ash'], fields: 2, berries: 100 } });
+test.use({ colony: { lodges: 1, residents: ['Ash'], bushes: 2, berries: 100 } });
 
 test('arrivals wait for enough food and resume in spring', async ({ game, page }) => {
   await page.evaluate(() => { Math.random = () => 0.5; });

@@ -3,7 +3,7 @@ import {
   SURVEY_WOOD, SURVEY_WORK, TICKS_PER_DAY, WOOD_GNAWER_PRODUCTION_PER_TICK, WORKSHOP_COST, WORKSHOP_MULTIPLIER,
 } from '@/config/game';
 import { protectionCost, sawmillCost } from '@/utils/buildingCosts';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBerryStore, useMudStore, useWoodStore } from '@/store/resourceStore';
 import { expect, it } from 'vitest';
 import { useProjectStore } from '@/store/projectStore';
@@ -36,24 +36,24 @@ it('requires a lodge and full payment, charges once and boosts live and batched 
   expect(useProjectStore.getState().workshop).toBe(false);
 });
 
-it('protects only unprotected fields with sufficient mud and a workshop', () => {
-  const { protectField, reset } = useProjectStore.getState();
+it('protects only unprotected bushes with sufficient mud and a workshop', () => {
+  const { protectBush, reset } = useProjectStore.getState();
   reset();
-  useBerryFieldStore.setState({ berryFields: 1 });
+  useBerryBushStore.setState({ berryBushes: 1 });
   useMudStore.setState({ mud: 20 });
-  protectField();
+  protectBush();
   expect(useMudStore.getState().mud).toBe(20);
   useProjectStore.setState({ workshop: true });
   useMudStore.setState({ mud: protectionCost(0) - 0.01 });
-  protectField();
-  expect(useProjectStore.getState().protectedFields).toBe(0);
+  protectBush();
+  expect(useProjectStore.getState().protectedBushes).toBe(0);
   useMudStore.setState({ mud: 20 });
-  protectField();
-  protectField();
+  protectBush();
+  protectBush();
   expect(useMudStore.getState().mud).toBe(20 - protectionCost(0));
-  expect(useProjectStore.getState().protectedFields).toBe(1);
+  expect(useProjectStore.getState().protectedBushes).toBe(1);
   reset();
-  expect(useProjectStore.getState().protectedFields).toBe(0);
+  expect(useProjectStore.getState().protectedBushes).toBe(0);
 });
 
 it('charges for survey work once, only after the Workshop and sufficient stocks', () => {

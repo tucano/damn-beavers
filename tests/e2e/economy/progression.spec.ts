@@ -1,30 +1,30 @@
 import type { Page } from '@playwright/test';
 import { test, expect, type Game } from '../fixtures/game.fixture';
 import { berryHarvestPerTick } from '../../../src/utils/food';
-import { berryFieldCost, lodgeCost, protectionCost, sawmillCost } from '../../../src/utils/buildingCosts';
+import { berryBushCost, lodgeCost, protectionCost, sawmillCost } from '../../../src/utils/buildingCosts';
 import { storageCapacity, storageCost } from '../../../src/utils/storage';
 import { woodPerTick } from '../../../src/utils/economy';
 import {
-  BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, BERRY_FIELD_BASE_COST, MUD_PER_TICK, SPRING_DAYS, SURVEY_MUD, SURVEY_WORK, DAYS_IN_YEAR, GAME_TICK_TIME, SAWMILL_LEVELS, SCIENCE_PER_TICK,
+  BERRY_CAPACITY, BERRY_CONSUMPTION_PER_TICK, BERRY_BUSH_BASE_COST, MUD_PER_TICK, SPRING_DAYS, SURVEY_MUD, SURVEY_WORK, DAYS_IN_YEAR, GAME_TICK_TIME, SAWMILL_LEVELS, SCIENCE_PER_TICK,
   SURVEY_WOOD, TICKS_PER_DAY, WINTER_DAYS, WOOD_CAPACITY, WORKSHOP_COST,
 } from '../../../src/config/game';
 
 async function start(game: Game, page: Page, target: number, first: number) {
-  const field = game.button(/Berry Field/);
+  const bush = game.button(/Berry Bush/);
   const batch = game.button(/Convert surplus/);
-  await game.gather(BERRY_FIELD_BASE_COST);
-  await field.click();
-  let fields = 1;
+  await game.gather(BERRY_BUSH_BASE_COST);
+  await bush.click();
+  let bushes = 1;
   let day = 0;
-  while (fields < target && day < first) {
+  while (bushes < target && day < first) {
     day++;
     await game.advanceDays(1);
-    if (await field.isEnabled()) {
-      await field.click();
-      fields++;
+    if (await bush.isEnabled()) {
+      await bush.click();
+      bushes++;
     }
   }
-  expect(fields).toBe(target);
+  expect(bushes).toBe(target);
   await collect(game, first - day - 1, target);
   expect(await game.balance('wood')).toBeLessThan(lodgeCost(0));
   await game.advanceDays(1);
@@ -38,9 +38,9 @@ async function start(game: Game, page: Page, target: number, first: number) {
 
 // Make room before the next harvest. Even in spring, leave space for
 // the housing reserve and the fractional remainder of the last conversion.
-async function collect(game: Game, days: number, fields: number) {
+async function collect(game: Game, days: number, bushes: number) {
   const batch = game.button(/Convert surplus/);
-  const step = Math.max(1, Math.floor(700 / (berryHarvestPerTick({ berryFields: fields, protectedFields: 0 }, WINTER_DAYS) * TICKS_PER_DAY)));
+  const step = Math.max(1, Math.floor(700 / (berryHarvestPerTick({ berryBushes: bushes, protectedBushes: 0 }, WINTER_DAYS) * TICKS_PER_DAY)));
   while (days > 0) {
     const n = Math.min(days, step);
     await game.advanceDays(n);
@@ -63,7 +63,7 @@ async function fillLodge(game: Game, page: Page, convert = false) {
   await page.evaluate(() => { Math.random = () => 0.5; });
 }
 
-test('first year with twenty fields and capped production', async ({ game, page }) => {
+test('first year with twenty bushes and capped production', async ({ game, page }) => {
   await start(game, page, 20, 109);
   await game.advanceDays(DAYS_IN_YEAR - 121);
   await expect(game.stat('berry')).toHaveText(BERRY_CAPACITY.toFixed(2));
@@ -76,10 +76,10 @@ test('first year with twenty fields and capped production', async ({ game, page 
   await expect(game.stat('wood')).toHaveText(WOOD_CAPACITY.toFixed(2));
 });
 
-for (const [fields, first, second] of [[6, 162, 307], [12, 120, 187], [20, 109, 152]]) {
-  test('second lodge and next winter with ' + fields + ' fields', async ({ game, page }) => {
-    await start(game, page, fields, first);
-    await collect(game, second - first - 12 - 1, fields);
+for (const [bushes, first, second] of [[6, 162, 307], [12, 120, 187], [20, 109, 152]]) {
+  test('second lodge and next winter with ' + bushes + ' bushes', async ({ game, page }) => {
+    await start(game, page, bushes, first);
+    await collect(game, second - first - 12 - 1, bushes);
     const batch = game.button(/Convert surplus/);
     expect(await availableWood(game)).toBeLessThan(lodgeCost(1));
     await game.advanceDays(1);
@@ -92,9 +92,9 @@ for (const [fields, first, second] of [[6, 162, 307], [12, 120, 187], [20, 109, 
     await expect(game.stat('beaver')).toHaveText('4');
     // No replacement arrivals. Count the original residents who survive winter.
     await game.advanceDays(WINTER_DAYS);
-    await expect(game.stat('beaver')).toHaveText(fields === 6 ? '0' : '4');
-    if (fields > 6) {
-      for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText(fields === 12 ? '25%' : '100%');
+    await expect(game.stat('beaver')).toHaveText(bushes === 6 ? '0' : '4');
+    if (bushes > 6) {
+      for (let i = 0; i < 4; i++) await expect(page.getByTestId('beaver-item-' + i)).toContainText(bushes === 12 ? '25%' : '100%');
     }
   });
 }
@@ -105,44 +105,44 @@ async function availableWood(game: Game) {
   return units + await game.balance('wood');
 }
 
-for (const [fields, first, workshop, second] of [
+for (const [bushes, first, workshop, second] of [
   [6, 162, 198, 292], [12, 120, 141, 192], [20, 109, 122, 158],
 ]) {
   for (const strategy of ['plant', 'protect']) {
-    test(strategy + ' after the Workshop with ' + fields + ' fields', async ({ game, page }) => {
-      await start(game, page, fields, first);
-      await collect(game, workshop - first - 13, fields);
+    test(strategy + ' after the Workshop with ' + bushes + ' bushes', async ({ game, page }) => {
+      await start(game, page, bushes, first);
+      await collect(game, workshop - first - 13, bushes);
       expect(await availableWood(game)).toBeLessThan(WORKSHOP_COST);
       await game.advanceDays(1);
       if (await game.button(/Convert surplus/).isEnabled()) await game.button(/Convert surplus/).click();
       await game.button(/Build Workshop/).click();
-      await collect(game, second - workshop - 1, fields);
+      await collect(game, second - workshop - 1, bushes);
       expect(await availableWood(game)).toBeLessThan(lodgeCost(1));
       await game.advanceDays(1);
       if (await game.button(/Convert surplus/).isEnabled()) await game.button(/Convert surplus/).click();
       await game.button(/Lodge/).click();
       await expect(game.button(/Build Lodge/)).toHaveAccessibleDescription(/Owned: 2/);
       await fillLodge(game, page);
-      if (fields === 20) {
+      if (bushes === 20) {
         await game.advanceDays(20);
         await game.button(/Berry Store/).click();
       }
       const upgrades = [0, 1, 2, 3, 4];
       const protectionDays = upgrades.map(i => Math.round(protectionCost(i) / (MUD_PER_TICK * TICKS_PER_DAY)));
       const autumnDays = protectionDays.reduce((sum, days) => sum + days, 0);
-      await game.advanceDays(DAYS_IN_YEAR - autumnDays - second - 12 - (fields === 20 ? 20 : 0));
+      await game.advanceDays(DAYS_IN_YEAR - autumnDays - second - 12 - (bushes === 20 ? 20 : 0));
       const balance = (id: string) => game.balance(id);
       const berries = await balance('berry');
       const wood = await balance('wood');
       if (strategy === 'plant') {
-        for (let i = 0; i < 5; i++) await game.button(/Berry Field/).click();
+        for (let i = 0; i < 5; i++) await game.button(/Berry Bush/).click();
         await game.advanceDays(autumnDays);
       } else {
         await game.button(/^Unassign 1 Wood Gnawer$/).click();
         await game.button(/^Assign 1 Mud Digger$/).click();
         for (const days of protectionDays) {
           await game.advanceDays(days);
-          await game.button(/Protect Field/).click();
+          await game.button(/Protect Bush/).click();
         }
         await game.button(/^Unassign 1 Mud Digger$/).click();
         await game.button(/^Assign 1 Wood Gnawer$/).click();
@@ -150,12 +150,12 @@ for (const [fields, first, workshop, second] of [
       await game.advanceDays(WINTER_DAYS);
       await expect(game.stat('beaver')).toHaveText('4');
       const planting = strategy === 'plant';
-      const cost = planting ? upgrades.reduce((sum, i) => sum + berryFieldCost(fields + i), 0) : 0;
-      const total = fields + (planting ? upgrades.length : 0);
+      const cost = planting ? upgrades.reduce((sum, i) => sum + berryBushCost(bushes + i), 0) : 0;
+      const total = bushes + (planting ? upgrades.length : 0);
       const demand = 4 * BERRY_CONSUMPTION_PER_TICK;
-      const autumn = (berryHarvestPerTick({ berryFields: total, protectedFields: 0 }, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
-      const winter = (berryHarvestPerTick({ berryFields: total, protectedFields: planting ? 0 : upgrades.length }, DAYS_IN_YEAR) - demand) * TICKS_PER_DAY;
-      const cap = storageCapacity('berries', fields === 20 ? 1 : 0);
+      const autumn = (berryHarvestPerTick({ berryBushes: total, protectedBushes: 0 }, DAYS_IN_YEAR - 1) - demand) * TICKS_PER_DAY;
+      const winter = (berryHarvestPerTick({ berryBushes: total, protectedBushes: planting ? 0 : upgrades.length }, DAYS_IN_YEAR) - demand) * TICKS_PER_DAY;
+      const cap = storageCapacity('berries', bushes === 20 ? 1 : 0);
       const stock = Math.min(cap, berries + autumn * autumnDays - cost);
       expect(await balance('berry')).toBeCloseTo(Math.min(cap, Math.max(0, stock + winter * WINTER_DAYS)));
       const workerDays = 4 * (autumnDays + WINTER_DAYS) - (planting ? 0 : autumnDays);
@@ -166,7 +166,7 @@ for (const [fields, first, workshop, second] of [
 }
 
 for (const mills of [false, true]) {
-  test('four lodges with twenty fields ' + (mills ? 'with sawmills' : 'without sawmills'), async ({ game, page }) => {
+  test('four lodges with twenty bushes ' + (mills ? 'with sawmills' : 'without sawmills'), async ({ game, page }) => {
     await start(game, page, 20, 109);
     let day = 121;
     const batch = game.button(/Convert surplus/);

@@ -7,11 +7,11 @@ const meta = {
   title: 'Common/VillageActionButton',
   component: VillageActionButton,
   args: {
-    label: 'Berry Field',
+    label: 'Berry Bush',
     subLabel: 'Cost: 10 berries',
     benefit: '+3.15 berries/day this winter',
     icon: Sprout,
-    variant: 'field',
+    variant: 'bush',
     onClick: fn(),
   },
   render: args => <div className="max-w-sm"><VillageActionButton {...args} /></div>,
@@ -25,6 +25,6 @@ export const Disabled: Story = { args: { disabled: true } };
 export const Tooltip: Story = {
   args: {
     disabled: true,
-    tooltip: 'Gather more berries to build this field. Hover or focus to see these details.',
+    tooltip: 'Gather more berries to plant this bush. Hover or focus to see these details.',
   },
 };

@@ -4,15 +4,15 @@ import { Panel } from '@/components/common/Panel/Panel';
 import { DEFAULT_GAME_CONFIG, SAWMILL_LEVELS } from '@/config/game';
 import { DEBUG_BERRIES, DEBUG_MUD, DEBUG_SCIENCE, DEBUG_SPEED, DEBUG_WOOD } from '@/config/runtime';
 import {
-    addDebugBerryField, addDebugFoodStore, addDebugLodge, addDebugSawmillLevel, addDebugStorage,
-    addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugField, resetCalendar, toggleDebugSpeed,
+    addDebugBerryBush, addDebugFoodStore, addDebugLodge, addDebugSawmillLevel, addDebugStorage,
+    addDebugWorkshop, grantDebugMud, grantDebugScience, protectDebugBush, resetCalendar, toggleDebugSpeed,
 } from '@/features/dev-tools/debugCommands';
 import { Statistics } from '@/features/dev-tools/components/Statistics/Statistics';
 import { SaveTransfer } from '@/features/saves/components/SaveTransfer';
 import { ResetColonyDialog } from '@/features/village/components/ResetColonyDialog';
 import { useMessages } from '@/i18n';
 import { useBeaverStore } from '@/store/beaverStore';
-import { useBerryFieldStore } from '@/store/berryFieldStore';
+import { useBerryBushStore } from '@/store/berryBushStore';
 import { useProjectStore } from '@/store/projectStore';
 import { useBerryStore, useWoodStore } from '@/store/resourceStore';
 import { useTimeStore } from '@/store/timeStore';
@@ -30,17 +30,17 @@ export function DebugPanel() {
     const adjustBerries = useBerryStore(state => state.adjustBalance);
     const adjustWood = useWoodStore(state => state.adjustBalance);
     const timeMultiplier = useTimeStore(state => state.timeMultiplier);
-    const fields = useBerryFieldStore(state => state.berryFields);
-    const { workshop, sawmill, storage, protectedFields } = useProjectStore();
+    const bushes = useBerryBushStore(state => state.berryBushes);
+    const { workshop, sawmill, storage, protectedBushes } = useProjectStore();
     const dialog = useRef<HTMLDialogElement>(null);
     const housingHintId = useId();
     const buildingHintId = useId();
     const accelerated = timeMultiplier === DEBUG_SPEED;
     const buildings = [
-        { label: '+ ' + t.field, action: addDebugBerryField },
+        { label: '+ ' + t.bush, action: addDebugBerryBush },
         { label: t.buildLodge, action: addDebugLodge },
         { label: t.workshop, action: addDebugWorkshop, disabled: workshop },
-        { label: t.protect, action: protectDebugField, disabled: protectedFields >= fields },
+        { label: t.protect, action: protectDebugBush, disabled: protectedBushes >= bushes },
         { label: sawmill ? t.upgrade : t.sawmill, action: addDebugSawmillLevel, disabled: sawmill >= SAWMILL_LEVELS },
         { label: t.buildStore, action: addDebugFoodStore, disabled: storage },
         ...resources.map(resource => ({ label: '+ ' + t.storageNames[resource], action: () => addDebugStorage(resource) })),
