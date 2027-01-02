@@ -2,9 +2,26 @@
 
 [Player guide](../README.md) · [Rates and costs](constants.md) · [Test setup](development.md#checks)
 
+## First settlement compared with Kittens Game
+
+In a fresh Kittens Game save on version `1.6.1.12.r184`, ten Gather catnip clicks paid for the first Catnip Field. The field started producing immediately. Reinvesting the harvest brought the total to 12 fields at 11.25 catnip per second in spring. The first refinement yielded one wood, the Hut appeared at two wood, and building it for five wood opened the Outpost with two empty slots. Once both kittens arrived, assigning one as a Woodcutter added 0.09 wood per second. This was one playthrough with manual gathering and reinvestment. The timing estimates below are separate from that run. [Kittens Game](https://kittensgame.com/web/#)
+
+| Milestone | Kittens Game | Damn Beavers |
+| --- | --- | --- |
+| First passive food | A field costs 10 catnip. Later fields use a 1.12 price ratio. Spring boosts the base yield by 50%. | A bush costs {{ BERRY_BUSH_BASE_COST }} berries. Later bushes use a {{ BERRY_BUSH_PRICE_RATIO }} price ratio, with prices rounded down. The opening winter halves the base yield of {{ BERRY_BUSH_PRODUCTION_PER_DAY }} berries per bush per day. |
+| Food to wood | Refine is visible from the start. Each conversion spends 100 catnip for one wood. Starting catnip storage holds 5,000. | Gnaw Wood appears at {{ BERRIES_PER_WOOD }} berries and produces one wood. Convert surplus batches conversions while keeping {{ WOOD_RESERVE_DAYS }} days of food for at least one full lodge. Starting berry storage holds {{ BERRY_CAPACITY }}. |
+| First housing and jobs | Five wood buys two slots. Woodcutters can produce wood once kittens arrive. | {{ LODGE_BASE_COST_WOOD }} wood buys {{ LODGE_CAPACITY }} slots. Beavers arrive randomly when food allows and can be assigned as Wood Gnawers. |
+| First research and winter preparation | A Library unlocks Scholars and Science. Agriculture unlocks Farmers, whose output is independent of seasons. | A {{ WORKSHOP_COST }}-wood Workshop doubles Wood Gnawer output and unlocks Mud Diggers. Mud can protect bushes or fund the Riverbank Survey alongside wood. Completing the survey unlocks research. |
+
+Reference rules beyond the playthrough come from the Kittens Game wiki. [Bonfire buildings](https://wiki.kittensgame.com/en/game-tabs/bonfire) · [Outpost jobs](https://wiki.kittensgame.com/en/game-tabs/outpost) · [Seasons and clock](https://wiki.kittensgame.com/en/general-information/game-mechanics)
+
+- **The long stretch is between the first wood and the first resident.** The conversion rate is identical, so the first hut costs 500 catnip in conversions and the first lodge costs 5,000 berries, before planting costs or food reserves. The first hut fits within one full catnip stockpile. The first lodge takes at least five full berry stockpiles' worth of harvest, even before retaining food. Damn Beavers shows the housing goal at the first positive wood balance, but workers arrive only after the lodge is built.
+- **Spring changes the pace in opposite ways.** Kittens Game uses 2 seconds per day and starts in spring. Its 12 fields produce enough for two kittens in spring, then fall from 11.25 to 7.5 catnip per second in summer against a base demand of 8.5. Damn Beavers uses {{ SECONDS_PER_DAY }} second per day and starts in winter. All three openings below reach their first lodge in the following spring, after the 100-day opening winter. The next winter cuts ordinary bush output to a quarter of base yield, so the full-lodge winter forecast gives a different answer from the {{ WOOD_RESERVE_DAYS }}-day conversion reserve. [Kittens' base food demand](https://wiki.kittensgame.com/en/general-information/resources/kittens)
+- **Playtest the gap before housing.** Record the time and number of interactions from first wood to first assigned Wood Gnawer, and check whether players reinvest in bushes or wait for the lodge. One candidate is to show progress toward the lodge and the benefit of planting another bush where players already convert berries. After settlement, observe when players choose to keep making wood, protect bushes or start the survey.
+
 ## Opening strategies
 
-Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one bush daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is {{ SECONDS_PER_DAY }} s per day. The [Kittens Game](https://kittensgame.com/web/) estimates assume spring, one starting bush and no bonuses or input delay.
+Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one bush daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is {{ SECONDS_PER_DAY }} s per day. The existing Kittens Game estimates use the same field targets, assume spring and one starting field, and exclude extra bonuses and input delay. The test timings use a controlled clock and fixed arrivals.
 
 | Bushes | Reference hut, estimated seconds | First lodge, seconds | Workshop day | Second lodge without Workshop | Second lodge with Workshop |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -12,7 +29,7 @@ Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/eco
 | 12 | 100 | 120 | 141 | 187 | 192 |
 | 20 | 114 | 109 | 122 | 152 | 158 |
 
-The Workshop speeds up the second lodge only in the six-bush opening. With 11 Wood Piles, capacity is {{ ELEVEN_PILES_CAPACITY }} wood. Compare that with the next pile ({{ TWELFTH_PILE_COST }} wood) and the seventh lodge ({{ SEVENTH_LODGE_COST }} wood) to check whether expansion is possible.
+The gap to first housing narrows as the Damn Beavers opening plants more bushes. At 20 bushes the tested lodge time is close to the estimated 20-field hut time, even though housing takes more conversions. The Workshop speeds up the second lodge only in the six-bush opening. With 11 Wood Piles, capacity is {{ ELEVEN_PILES_CAPACITY }} wood. Compare that with the next pile ({{ TWELFTH_PILE_COST }} wood) and the seventh lodge ({{ SEVENTH_LODGE_COST }} wood) to check whether expansion is possible.
 
 ## Winter risk
 
