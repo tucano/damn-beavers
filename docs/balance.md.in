@@ -35,6 +35,19 @@ Damn Beavers reached first wood earlier, then spent about 91 seconds funding the
 
 For 12 fields, the existing Kittens Game estimate below puts the hut at 100 seconds. The observed hut took 115 seconds. That estimate covers housing only. With 12 bushes, the controlled Damn Beavers browser test reaches the first lodge at 120 seconds and forces the first arrival and assignment six game days later, equivalent to 126 seconds at default speed. The live run reached those milestones at 121 and 127 seconds.
 
+### First-lodge preview comparison
+
+Two fresh Chrome profiles ran the 0.6.1 interface and the first-lodge previews at normal speed. The script gathered ten berries, planted 12 bushes, gnawed one wood and converted whenever the batch reached seven wood. It built the lodge as soon as possible and assigned the first arrival to wood production.
+
+| Metric | 0.6.1 interface | First-lodge previews |
+| --- | ---: | ---: |
+| Convert surplus clicks | 7 | 7 |
+| First Gather click to first lodge | 119.3 s | 119.4 s |
+| First wood to first lodge | 96.4 s | 96.0 s |
+| First arrival to job assignment | 0.1 s | 0.1 s |
+
+This comparison checked that both interfaces support the same opening. The script fixed the decisions and assigned the job as soon as an arrival appeared. A playtest with new players can show whether the previews change when people plant, convert or assign jobs.
+
 ## Opening strategies
 
 Run `npm run test:e2e -- tests/e2e/economy`. The [Chrome tests](../tests/e2e/economy/progression.spec.ts) buy up to one bush daily, convert in batches and assign workers 6 and 12 days after each lodge. Game speed is {{ SECONDS_PER_DAY }} s per day. The existing Kittens Game estimates use the same field targets, assume spring and one starting field, and exclude extra bonuses and input delay. The test timings use a controlled clock and fixed arrivals.

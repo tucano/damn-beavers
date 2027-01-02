@@ -4,6 +4,7 @@ import { useMessages } from '@/i18n';
 import { useProgressionStore } from '@/store/progressionStore';
 import { Panel } from '@/components/common/Panel/Panel';
 import { WinterForecast } from '@/features/food/components/WinterForecast/WinterForecast';
+import { useIrrigators } from '@/features/food/hooks/useIrrigators';
 import { Barrel, Pickaxe, Wheat, TreePine, Home } from 'lucide-react';
 import { useBerryBushStore } from '@/store/berryBushStore';
 import { useBeaverStore } from '@/store/beaverStore';
@@ -12,7 +13,7 @@ import { convertSurplusToWood, gnawWood } from '@/features/village/woodConversio
 import { foodReserve, housingCapacity, surplusWood } from '@/utils/economy';
 import { useLodgeStore } from '@/store/lodgeStore';
 
-import { berryHarvestPerTick } from '@/utils/food';
+import { berryHarvestPerTick, irrigationBonusPerTick } from '@/utils/food';
 import { useTimeStore } from '@/store/timeStore';
 import { BERRIES_PER_WOOD, LODGE_CAPACITY, TICKS_PER_DAY, WOOD_RESERVE_DAYS } from '@/config/game';
 import { berryBushCost, lodgeCost } from '@/utils/buildingCosts';
@@ -20,10 +21,14 @@ import { VillageActionButton } from '@/components/common/VillageActionButton/Vil
 
 export function VillageActions() {
     const t = useMessages();
-    const bushYield = useTimeStore(state => berryHarvestPerTick({ berryBushes: 1, protectedBushes: 0 }, state.days) * TICKS_PER_DAY);
+    const ordinaryBushYield = useTimeStore(state => berryHarvestPerTick({ berryBushes: 1, protectedBushes: 0 }, state.days));
     const adjustBerries = useBerryStore((state) => state.adjustBalance);
     const berryBushes = useBerryBushStore((state) => state.berryBushes);
     const plantBerryBush = useBerryBushStore((state) => state.plantBerryBush);
+    const irrigators = useIrrigators();
+    const nextBushYield = (ordinaryBushYield
+        + irrigationBonusPerTick(berryBushes + 1, irrigators)
+        - irrigationBonusPerTick(berryBushes, irrigators)) * TICKS_PER_DAY;
     const lodges = useLodgeStore((state) => state.lodges);
     const buildLodge = useLodgeStore((state) => state.buildLodge);
 
@@ -35,6 +40,8 @@ export function VillageActions() {
     const berryFull = useBerryStore(state => state.berries >= berryLimit);
     const space = useWoodStore(state => woodSpace(state.wood, woodLimit));
     const batch = useBerryStore(state => Math.min(space, surplusWood(state.berries, reserve)));
+    const batchCost = batch * BERRIES_PER_WOOD;
+    const berriesAfterBatch = useBerryStore(state => batch > 0 ? t.formatBalance(state.berries - batchCost) : null);
     const nextBushCost = berryBushCost(berryBushes);
     const nextLodgeWoodCost = lodgeCost(lodges);
     const nextHousingCapacity = housingCapacity(lodges + 1);
@@ -43,7 +50,7 @@ export function VillageActions() {
     const discoveries = useProgressionStore();
     const canAffordGnaw = useBerryStore((state) => state.berries >= BERRIES_PER_WOOD);
     const canAffordBush = useBerryStore((state) => state.berries >= nextBushCost);
-    const canAffordLodge = useWoodStore((state) => state.wood >= nextLodgeWoodCost);
+    const canAffordLodge = wood >= nextLodgeWoodCost;
 
     const available = availableDiscoveries({ canAffordBush, canAffordGnaw, berryBushes, wood, hasHousing, batch });
     const showBush = discoveries.berryBush || available.berryBush;
@@ -73,23 +80,29 @@ export function VillageActions() {
                         variant="wood"
                     />
                 )}
-                {showBatch && (
+                {showBatch && <>
                     <VillageActionButton
                         onClick={() => convertSurplusToWood(batch)}
                         disabled={batch === 0}
                         label={t.convert}
                         subLabel={!space ? t.needWoodSpace : batch > 0
-                            ? t.batch(batch, batch * BERRIES_PER_WOOD)
+                            ? t.batch(batch, batchCost)
                             : t.required(reserve + BERRIES_PER_WOOD)}
                         tooltip={<>
-                            {!space ? t.needWoodSpace : batch > 0 ? t.spend(batch * BERRIES_PER_WOOD) : t.requires(reserve + BERRIES_PER_WOOD)}{' '}
+                            {!space ? t.needWoodSpace : batch > 0 ? t.spend(batchCost) : t.requires(reserve + BERRIES_PER_WOOD)}{' '}
                             {t.keep(reserve, WOOD_RESERVE_DAYS)}
                         </>}
                         icon={TreePine}
                         variant="wood"
                     />
-                )}
-                {population > 0 && <WinterForecast population={population} spending={batch * BERRIES_PER_WOOD} />}
+                    {(berriesAfterBatch !== null || showBush) && (
+                        <div className="px-3 text-xs text-muted tabular-nums">
+                            {berriesAfterBatch !== null && <p>{t.berriesAfterConversion(berriesAfterBatch)}</p>}
+                            {showBush && <p>{t.nextBushYield(t.formatRate(nextBushYield))}</p>}
+                        </div>
+                    )}
+                </>}
+                {population > 0 && <WinterForecast population={population} spending={batchCost} />}
             </div>
 
             {(showBush || showBuildingActions) && (
@@ -101,7 +114,7 @@ export function VillageActions() {
                             label={t.bush}
                             subLabel={t.bushCost(nextBushCost)}
                             benefit={!canAffordBush && nextBushCost > berryLimit ? t.expandStorage(t.storageNames.berries) : undefined}
-                            tooltip={t.yield(berryBushes, t.formatRate(bushYield))}
+                            tooltip={t.yield(berryBushes, t.formatRate(nextBushYield))}
                             icon={Wheat}
                             variant="bush"
                         />
@@ -111,7 +124,9 @@ export function VillageActions() {
                             onClick={buildLodge}
                             disabled={!canAffordLodge}
                             label={t.buildLodge}
-                            subLabel={t.woodCost(nextLodgeWoodCost)}
+                            subLabel={lodges === 0
+                                ? t.lodgeWoodProgress(Math.floor(wood), nextLodgeWoodCost)
+                                : t.woodCost(nextLodgeWoodCost)}
                             benefit={!canAffordLodge && nextLodgeWoodCost > woodLimit
                                 ? pileCost > Math.max(wood, woodLimit) ? t.woodLimitReached : t.expandStorage(t.storageNames.wood)
                                 : undefined}

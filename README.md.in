@@ -27,8 +27,8 @@ Grow a beaver colony and keep it fed through winter in this incremental game ins
 ## Start a colony
 
 1. Gather {{ BERRY_BUSH_BASE_COST }} berries and plant a **Berry Bush**. It grows berries automatically. Plant more as you go.
-2. Use **Convert surplus** in batches to turn {{ BERRIES_PER_WOOD }} berries into 1 wood. It reserves {{ WOOD_RESERVE_DAYS }} days of food, which may fall short in winter. **Gnaw Wood** can spend that reserve.
-3. Build a **Lodge** for {{ LODGE_BASE_COST_WOOD }} wood. Keep food available so beavers can move in. Assign them as Wood Gnawers on the **Job Board**.
+2. Use **Convert surplus** in batches to turn {{ BERRIES_PER_WOOD }} berries into 1 wood. Below the action, check how many berries the batch leaves and how much one more bush would yield each day this season. Conversion reserves {{ WOOD_RESERVE_DAYS }} days of food, which may fall short in winter. **Gnaw Wood** can spend that reserve.
+3. After you make your first wood, **Build Lodge** shows your progress toward the {{ LODGE_BASE_COST_WOOD }} wood needed. Keep food available so beavers can move in. Assign them as Wood Gnawers on the **Job Board**.
 4. Spend {{ WORKSHOP_COST }} wood on a **Workshop** to multiply Wood Gnawer output by {{ WORKSHOP_MULTIPLIER }} and unlock Mud Diggers. Use mud to protect bushes or survey the riverbank to unlock research.
 
 Hover over an action or focus it for details. Compare the third lodge’s cost ({{ THIRD_LODGE_COST }} wood) with your starting capacity ({{ WOOD_CAPACITY }} wood). Buy a **Wood Pile** if needed. Excess production is lost when storage fills.

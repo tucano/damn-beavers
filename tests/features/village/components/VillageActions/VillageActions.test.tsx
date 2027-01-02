@@ -1,7 +1,7 @@
 import { useBeaverStore } from '@/store/beaverStore';
 import { useProgressionStore } from '@/store/progressionStore';
 import { useTimeStore } from '@/store/timeStore';
-import { TICKS_PER_DAY } from '@/config/game';
+import { DAYS_IN_YEAR, TICKS_PER_DAY, WINTER_DAYS, WOOD_CAPACITY } from '@/config/game';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { VillageActions } from '@/features/village/components/VillageActions/VillageActions';
@@ -73,6 +73,7 @@ describe('VillageActions Component', () => {
         fireEvent.click(screen.getByRole('button', { name: /Gnaw Wood/i }));
         expect(useBerryStore.getState().berries).toBe(0);
         expect(useWoodStore.getState().wood).toBe(1);
+        expect(screen.getByRole('button', { name: /Build Lodge/ })).toHaveTextContent('1 / 50 Wood');
     });
 
     it('shows the cost and protected balance, then converts the surplus in one click', async () => {
@@ -81,10 +82,13 @@ describe('VillageActions Component', () => {
         const button = screen.getByRole('button', { name: /Convert surplus/ });
         expect(button).toHaveTextContent('+50 Wood');
         expect(button).toHaveAccessibleDescription(/Spend 5000 berries.*190 berries/);
+        expect(screen.getByText('After conversion: 190.25 berries left')).toBeVisible();
         fireEvent.click(button);
         expect(useWoodStore.getState().wood).toBe(50);
         expect(useBerryStore.getState().berries).toBe(190.25);
         expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();
+        expect(screen.queryByText(/After conversion:/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Build Lodge/ })).toHaveTextContent('50 / 50 Wood');
         expect(screen.getByRole('button', { name: /Gnaw Wood/ })).toBeEnabled();
     });
 
@@ -101,6 +105,20 @@ describe('VillageActions Component', () => {
         expect(available).toHaveAccessibleDescription(/Spend 100 berries.*380 berries/);
         fireEvent.click(available);
         expect(useBerryStore.getState().berries).toBe(380);
+    });
+
+    it('previews the berries left when wood storage limits conversion', async () => {
+        await act(async () => {
+            useWoodStore.setState({ wood: WOOD_CAPACITY - 1 });
+            useBerryStore.setState({ berries: 500.5 });
+        });
+        render(<VillageActions />);
+        const button = screen.getByRole('button', { name: /Convert surplus/ });
+        expect(button).toHaveTextContent('+1 Wood');
+        expect(screen.getByText('After conversion: 400.50 berries left')).toBeVisible();
+        fireEvent.click(button);
+        expect(useBerryStore.getState().berries).toBe(400.5);
+        expect(screen.getByRole('button', { name: /Convert surplus/ })).toBeDisabled();
     });
 
     it('hides "Berry Bush" when berries are insufficient', () => {
@@ -155,17 +173,19 @@ it('rejects fractional balances below the price even when they round up', () => 
     render(<VillageActions />);
     expect(screen.queryByRole('button', { name: /Berry Bush/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Lodge/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Lodge/ })).toHaveTextContent('49 / 50 Wood');
     useBerryBushStore.getState().plantBerryBush();
     useLodgeStore.getState().buildLodge();
     expect(useBerryStore.getState().berries).toBe(9.999);
     expect(useWoodStore.getState().wood).toBe(49.999);
 });
 
-it.each([[0, '3.15'], [100, '9.45'], [200, '6.30']])('previews benefits before buying on day %i', (days, yieldText) => {
+it.each([[WINTER_DAYS - 1, '3.15'], [WINTER_DAYS, '9.45'], [200, '6.30'], [DAYS_IN_YEAR, '1.575']])('previews benefits before buying on day %i', (days, yieldText) => {
     useTimeStore.setState({ days, ticks: days * TICKS_PER_DAY });
-    useBerryStore.setState({ berries: 100 });
+    useBerryStore.setState({ berries: 290 });
     useWoodStore.setState({ wood: 1 });
     render(<VillageActions />);
+    expect(screen.getByText(`One more bush: +${yieldText} berries/day this season`)).toBeVisible();
     expect(screen.getByRole('button', { name: /Berry Bush/ })).toHaveAccessibleDescription(new RegExp(`${yieldText} berries/day this season`));
     expect(screen.getByRole('button', { name: /Lodge/ })).toHaveAccessibleDescription(/Adds 2 housing places/);
 });
